@@ -7,6 +7,7 @@ import { swingStudy } from './swing.js';
 import { downEvents, upEvents, rangeEvents } from './regimes.js';
 import { sweepArms } from './sweepentry.js';
 import { postStopArms, stopBarIndex } from './poststop.js';
+import { scaleArms } from './scaleout.js';
 import { fetchNewsHistory, newsCounts } from './newshist.js';
 import { DYN_STOPS, DYN_TARGETS, DYN_CONFIRM } from './config.js';
 import { isoNy, nyToUtc, addDays, ny, hmToMin, minToHm } from './clock.js';
@@ -405,6 +406,7 @@ async function labDay(sess, env) {
             hd: holdSim(bars, fillAt, p, flatMs), gap: +((bars[first].o / dc.pc - 1) * 100).toFixed(2), rs: +(((ctx.last.c / dc.pc - 1) * 100) - chgAt(spy, spyPc, fillAt)).toFixed(2),
             ea: emaAlign(bars.slice(first, i + 1).map((b) => b.c)), ed: dailyAlign(daily[s], day, ctx.last.c),
             fa: fillAt, sw: sweepFeat(ctx, dc), aft: afterStop(bars, fillAt, p, flatMs), sd: stopDip(bars, fillAt, p, flatMs), pd: postStopArms(bars, stopBarIndex(bars, fillAt, p.stop), p.stop, ctx.a5, flatMs), lv: s0.lvl || null,
+            so: scaleArms(bars, fillAt, p, flatMs, cfg.timeStopMin),
           });
         }
         if (!todo.length || fails.length) continue;
