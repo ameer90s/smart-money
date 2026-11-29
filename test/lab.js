@@ -67,6 +67,7 @@ try {
     for (const r of rows) {
       assert.equal(r.hd.length, 4); assert.ok(r.hd[0] >= -1.01 && r.hd[1] >= -1.01, JSON.stringify(r.hd)); assert.ok(r.hd[0] >= -1.01 && r.hd[1] >= -1.01 && r.hd[2] >= r.hd[3]);
       assert.ok(typeof r.gap === 'number' && typeof r.rs === 'number');
+      assert.ok(typeof r.ss === 'number' && Number.isFinite(r.ss), 'sector strength against SPY at entry');
     }
   });
   await t('moving-average stack strings and the stocks-in-play breakout file', async () => {
