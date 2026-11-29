@@ -12,7 +12,7 @@ const startIso = process.env.SIM_START || `${DAY}T14:20:00Z`; // 09:20 New York 
 const env = {
   ...process.env,
   SIM_START: startIso, SIM_SPEED: process.env.SIM_SPEED || '20', MOCK_DAY: DAY, MOCK_PORT: String(PORT),
-  ALPACA_KEY: 'k', ALPACA_SECRET: 's',
+  ALPACA_KEY: 'k', ALPACA_SECRET: 's', ALPACA_FEED: 'iex',
   ALPACA_DATA_URL: `http://localhost:${PORT}`, ALPACA_TRADING_URL: `http://localhost:${PORT}`, ALPACA_STREAM_URL: `ws://localhost:${PORT}`,
   FINNHUB_KEY: 'f', FINNHUB_URL: `http://localhost:${PORT}/fh`,
   NTFY_TOPIC: 'test', NTFY_URL: `http://localhost:${PORT}/ntfy`,
@@ -61,7 +61,7 @@ const checks = [
   ['scanner minute log written', scanner.length >= 10],
   ['each record tagged with strategy version', recs.every((r) => r.version) && signals.every((s) => s.version)],
   ['history uses consolidated (SIP) bars', (cap.feeds.sip || 0) > 0],
-  ['learning phase: no signal is held back as shadow or paused', signals.every((s) => !(s.why || []).some((w) => w === 'shadow' || w === 'paused'))],
+  ['learning phase: nothing is held back as shadow; only the paused setups (ORB5, PDH, FLAG) are blocked as paused', signals.every((s) => !(s.why || []).includes('shadow') && (!(s.why || []).includes('paused') || ['ORB5', 'PDH', 'FLAG'].includes(s.setup)))],
   ['statistical gates are logged, not blocking (weak)', signals.every((s) => !s.accepted || (s.why || []).every((w) => w === 'ev' || w === 'prob')) && signals.every((s) => s.accepted === (s.why || []).every((w) => w === 'ev' || w === 'prob'))],
   ['the first recommendation counts; later overlapping ones are tracked only', (() => { const a = recs.slice().sort((x, y) => x.firedAt - y.firedAt); if (!a.length) return false; if (a[0].counted === false) return false; return a.every((r, i) => { if (r.counted !== false) return a.slice(0, i).every((q) => q.counted === false || !(q.closedAt > r.firedAt)); return a.slice(0, i).some((q) => q.counted !== false && (q.closedAt || Infinity) > r.firedAt); }); })()],
   ['tracked recs are outside the stats, the week and phone alerts', (() => { const tr = recs.filter((r) => r.counted === false); const st = liveObj && liveObj.stats && liveObj.stats.today; const cnt = recs.filter((r) => r.counted !== false); return !st || (st.issued === cnt.length && st.monitored === tr.length) ; })()],

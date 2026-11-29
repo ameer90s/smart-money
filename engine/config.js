@@ -54,6 +54,14 @@ export const DEFAULTS = {
   recSetups: ['ORB5', 'ORB15', 'VWAP', 'FLAG', 'EMA', 'DIP', 'PMH', 'PDH'], // setups that may become recommendations
   recMinN: 30,                 // other setups qualify once the model has this many trades for them...
   recMinEv: 0.10,              // ...and their expected value (R, shrunk, adjusted for the market state) reaches this
+  // 28 Nov 2026 (lab: scale-out comparison, 6038 trades): a near first target at nearR·R sells a third and moves the stop to
+  // break-even; the old targets stay for the rest. Same average result, more wins and smaller losses (plan A3).
+  nearR: 1.25,
+  // 28 Nov 2026 (one week of live recs, 8 learning days): ORB5, PDH and FLAG are not recommended (tracked as shadow only);
+  // at most sectorCapDay recommendations per sector per day; after stopStreakBrake stop-outs in a row no new ones that day.
+  pausedSetups: ['ORB5', 'PDH', 'FLAG'],
+  sectorCapDay: 3,
+  stopStreakBrake: 3,
   fixedR: { DIP: 1.5 },        // single target at k·R, sell everything there (as tested in the lab)
   stopAtrMinBy: { DIP: 1.0 },  // per-setup minimum stop distance in 5-minute ATRs
   trialGross: true,            // trial week: probability/value gates before fees (fees still shown and charged)
@@ -81,6 +89,7 @@ export const DEFAULTS = {
 
 const env = process.env;
 export const ENV = {
+  alpacaFeed: (env.ALPACA_FEED || 'auto').toLowerCase(), // auto: real-time SIP if the plan allows it, else IEX; or force 'iex' / 'sip'
   alpacaKey: env.ALPACA_KEY || '',
   alpacaSecret: env.ALPACA_SECRET || '',
   alpacaData: env.ALPACA_DATA_URL || 'https://data.alpaca.markets',

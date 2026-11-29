@@ -1,5 +1,5 @@
 // Wide scan: one snapshot pass over the tradable universe, scored for intraday potential.
-import { alpaca } from './alpaca.js';
+import { alpaca, liveFeed } from './alpaca.js';
 import { volumeShare, percentile } from './indicators.js';
 import { snapPrice, prevClose, isToday, isTodayDaily, effectiveSpread } from './market.js';
 
@@ -10,7 +10,8 @@ export function features(sym, snap, u, minAfterOpen, today) {
   if (!price || !pc) return null;
   const d = isTodayDaily(snap.dailyBar, today) ? snap.dailyBar : null;
   const vol = d ? d.v : 0;
-  const expected = u.avgIexVol * volumeShare(Math.max(1, minAfterOpen));
+  const sipLive = liveFeed.name === 'sip'; // real-time SIP: volumes are market-wide, no IEX scaling
+  const expected = (sipLive ? u.avgVol : u.avgIexVol) * volumeShare(Math.max(1, minAfterOpen));
   const rvol = expected > 0 ? vol / expected : null;
   const range = d ? d.h - d.l : 0;
   const q = snap.latestQuote;
@@ -19,7 +20,7 @@ export function features(sym, snap, u, minAfterOpen, today) {
   if (iexSpread != null) iexSpread = +iexSpread.toFixed(4);
   const spread = +effectiveSpread(price, iexSpread, u.adv).toFixed(4);
   // IEX carries a few percent of all volume; this scales IEX bar volume to the whole market.
-  const volK = u.avgVol > 0 && u.avgIexVol > 0 ? Math.max(1, Math.min(400, u.avgVol / u.avgIexVol)) : 1;
+  const volK = !sipLive && u.avgVol > 0 && u.avgIexVol > 0 ? Math.max(1, Math.min(400, u.avgVol / u.avgIexVol)) : 1;
   const mb = snap.minuteBar;
   const perMin = vol / Math.max(1, minAfterOpen);
   return {

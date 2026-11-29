@@ -1,6 +1,6 @@
 // Focused watchlist (≤ watchMax names) on the real-time stream. Holds today's 1-minute bars,
 // re-detects setups on every closed bar and fires a signal once price holds above a trigger.
-import { alpaca } from './alpaca.js';
+import { alpaca, liveFeed } from './alpaca.js';
 import { buildCtx, detect } from './setups.js';
 import { isoNy, ny, now } from './clock.js';
 import { ms } from './indicators.js';
@@ -9,7 +9,7 @@ import { warn } from './log.js';
 
 // The free plan serves consolidated (SIP) bars only when they are over 15 minutes old;
 // newer minutes come from IEX alone, whose volume is scaled up to the whole market.
-const SIP_LAG = 16 * 60000;
+const sipLag = () => liveFeed.lag; // 16 minutes on the free plan, one minute with real-time SIP
 const SIP_REFRESH = 5 * 60000;
 
 function mergeBars(base, better) {
@@ -19,10 +19,10 @@ function mergeBars(base, better) {
 }
 const scaleVol = (bars, k) => (k === 1 ? bars : bars.map((b) => ({ ...b, v: b.v * k })));
 
-// Today's 1-minute bars: SIP up to SIP_LAG ago, IEX (volume scaled) after that.
+// Today's 1-minute bars: SIP up to the SIP lag ago (16 minutes on the free plan, one minute with real-time SIP), then the live feed (volume scaled when it is IEX).
 export async function todayBars(syms, today, volK = {}) {
   const startMs = Date.parse(isoNy(today, '04:00'));
-  const cut = now() - SIP_LAG;
+  const cut = now() - sipLag();
   const out = {};
   let sip = {};
   if (cut > startMs + 60000) {
@@ -31,7 +31,7 @@ export async function todayBars(syms, today, volK = {}) {
   }
   const iexFrom = sip ? Math.max(startMs, cut - 60000) : startMs;
   let iex = {};
-  try { iex = await alpaca.bars(syms, { timeframe: '1Min', start: new Date(iexFrom).toISOString(), end: new Date(now()).toISOString(), feed: 'iex' }); }
+  try { iex = await alpaca.bars(syms, { timeframe: '1Min', start: new Date(iexFrom).toISOString(), end: new Date(now()).toISOString(), feed: liveFeed.name }); }
   catch (e) { warn('iex bars', e); }
   for (const s of syms) {
     const tail = scaleVol(iex[s] || [], volK[s] || 1);
@@ -108,7 +108,7 @@ export class Watchlist {
     const items = this.all();
     if (!items.length || now() - (this.sipAt || 0) < SIP_REFRESH) return;
     this.sipAt = now();
-    const cut = now() - SIP_LAG;
+    const cut = now() - sipLag();
     const from = Math.min(...items.map((it) => it.sipUntil || cut));
     if (cut - from < 60000) return;
     let r;

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { DEFAULTS, ENV, VERSION, APP_VERSION, EXIT_FAMILIES } from './config.js';
 import { now, ny, sleep, nyToUtc, hmToMin, minToHm, fallbackSession, addDays } from './clock.js';
 import { log, warn, recentErrors } from './log.js';
-import { alpaca } from './alpaca.js';
+import { alpaca, detectFeed } from './alpaca.js';
 import { callsPerMinute } from './http.js';
 import { Stream } from './stream.js';
 import { readJSON, writeJSON, DayCollection, dayRel, listDays } from './store.js';
@@ -96,7 +96,7 @@ function compactRec(r) {
   return {
     id: r.id, day: r.day, sym: r.sym, name: r.name, setup: r.setup, label: r.label, sector: r.sector, version: r.version,
     firedAt: r.firedAt, firedNy: r.firedNy, validUntil: r.validUntil, status: r.status, stopNow: r.stopNow,
-    t1: r.t1, t2: r.t2, t3: r.t3, last: r.last, maxP: r.maxP, minP: r.minP, plan: r.plan, sh: r.sh,
+    tn: r.tn, t1: r.t1, t2: r.t2, t3: r.t3, last: r.last, maxP: r.maxP, minP: r.minP, plan: r.plan, sh: r.sh,
     reasons: r.reasons, timeline: r.timeline, result: r.result || null, exit: r.exit || null, exitReason: r.exitReason || null,
     user: r.user, sip: r.sip ? { r: r.sip.r, best: r.sip.best, reason: r.sip.reason } : null, nValues: countValues(r.snapshot),
   };
@@ -194,6 +194,8 @@ async function runDay(day, sess) {
   const flatMs = Math.min(nyToUtc(day, cfg.flatAt), closeMs - 5 * 60000);
   const recToMin = Math.min(hmToMin(cfg.recTo), hmToMin(sess.close) - 30);
 
+  const feed = await detectFeed();
+  log(`data feed: ${feed.name === 'sip' ? 'SIP real time (all US exchanges)' : 'IEX real time + SIP delayed 15 min (free plan)'}`);
   const u = await prepare(day);
   if (!u) { warn('day', 'no universe'); await sleep(10 * 60000); return; }
   let list = tradable(u, cfg.allowDoubtful);
@@ -250,7 +252,7 @@ async function runDay(day, sess) {
       }
       const p = makePlan(setup, it.ctx, { spread: it.spread }, eff, { score: it.score, regime });
       const SOFT = cfg.learnPhase ? new Set(['ev', 'prob']) : new Set(); // logged, not blocking, in the learning phase
-      const why = [...p.fails, ...recs.guard(it.sym, eff, setup.type)];
+      const why = [...p.fails, ...recs.guard(it.sym, eff, setup.type, it.sector)];
       // Sanity floors: even in the learning phase the extreme tail (near-zero probability, hopeless value) is blocked.
       if (cfg.learnPhase) {
         if (p.targets[0].prob < cfg.learnProbFloor) why.push('probFloor');

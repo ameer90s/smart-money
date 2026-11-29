@@ -364,7 +364,7 @@ async function labDay(sess, env) {
         if (!todo.length && !firstOfType) continue;
         const regime = regimeAt(spy, spyPc, fillAt, openMs);
         const mstate = stateAt(spy, spyPc, fillAt, openMs);
-        const p = makePlan(s0, ctx, { spread: spread(s0.trigger) }, cfg, { score: sc, regime });
+        const p = makePlan(s0, ctx, { spread: spread(s0.trigger) }, { ...cfg, nearR: 0 }, { score: sc, regime }); // lab baseline: no near target
         const fails = p.fails.filter((f) => STRUCTURAL.has(f));
         const out = {};
         let mgReason = null;

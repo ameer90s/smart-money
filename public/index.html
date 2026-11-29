@@ -356,6 +356,7 @@ function recScreen() {
   const chg = (last / P.entry - 1) * 100;
   const full = P.exit === 'full';
   const tiles = [
+    ...(P.near && !full ? [{ k: 0, name: 'الهدف القريب · بيع ثلث', t: { ...P.near, why: 'بيع الثلث ورفع الوقف إلى التعادل' }, c: 'cyan', hit: r.tn }] : []),
     { k: 1, name: full ? 'الهدف · بيع كامل' : 'الهدف 1', t: T[0], c: 'up', hit: r.t1 },
     { k: 2, name: full ? 'مستوى أعلى' : 'الهدف 2', t: T[1], c: full ? 'muted' : 'gold', hit: r.t2, info: full },
     { k: 3, name: full ? 'مستوى أعلى' : 'الهدف 3', t: T[2], c: full ? 'muted' : 'orange', hit: r.t3, info: full },

@@ -29,7 +29,7 @@ export class Recs {
     return { issued: mine.length, monitored: this.all().length - mine.length, closed: closed.length, active: this.active().length, net: +net.toFixed(2), wins: closed.filter((r) => r.result.net > 0).length, losses: closed.filter((r) => r.result.net <= 0).length, lossStreak: streak };
   }
 
-  guard(sym, cfgOverride = {}, setupType = null) {
+  guard(sym, cfgOverride = {}, setupType = null, sector = null) {
     const cfg = { ...this.cfg, ...cfgOverride };
     const m = ny().min;
     const why = [];
@@ -38,6 +38,15 @@ export class Recs {
     if (st.issued >= cfg.maxRecsDay) why.push('max');
     if (st.net <= -cfg.dailyLossStop) why.push('dailyLoss');
     if (now() < this.cooldownUntil) why.push('cooldown');
+    if (setupType && (cfg.pausedSetups || []).includes(setupType)) why.push('paused');
+    // Concentration: at most sectorCapDay recommendations (counted or tracked) per sector per day.
+    if (sector && cfg.sectorCapDay && this.all().filter((r) => r.sector === sector).length >= cfg.sectorCapDay) why.push('sector');
+    // Brake: stopStreakBrake stop-outs in a row (in closing order, all recommendations) stop new ones for the day.
+    if (cfg.stopStreakBrake) {
+      let streak = 0;
+      for (const r of this.all().filter((x) => x.status === 'closed').sort((a, b) => a.closedAt - b.closedAt)) streak = /ضرب الوقف/.test(r.exitReason || '') ? streak + 1 : 0;
+      if (streak >= cfg.stopStreakBrake) why.push('brake');
+    }
     // One open counted trade at a time. In the learning phase a new recommendation is still issued (tracked only).
     if (!cfg.learnPhase && this.active().length) why.push('busy');
     if (this.all().some((r) => r.sym === sym && (!cfg.learnPhase || !setupType || r.setup === setupType))) why.push('dup');
@@ -52,7 +61,7 @@ export class Recs {
       id: `${this.day}-${it.sym}-${setup.type}`, counted, day: this.day, sym: it.sym, name: it.name, version: VERSION,
       firedAt: t, firedNy: ny(t).hm, validUntil: t + 15 * 60000,
       setup: setup.type, label: setup.label, sector: it.sector,
-      plan, status: 'active', stopNow: plan.stop, t1: false, t2: false, t3: false,
+      plan, status: 'active', stopNow: plan.stop, tn: false, t1: false, t2: false, t3: false,
       maxP: plan.entry, minP: plan.entry, last: plan.entry,
       sh: sh ? { st: sh.st, why: sh.why, dr: sh.dr, cr: sh.cr } : null,
       reasons: reasonsOf(it, plan, feats, market),
@@ -82,14 +91,19 @@ export class Recs {
 
   closeRec(r, p, reason, t) {
     const sh = r.plan.sizing.shares;
-    const half = r.t1 && !r.full ? sh / 2 : 0;
-    const rest = sh - half;
-    const gross = (half ? half * (r.plan.targets[0].price - r.plan.entry) : 0) + rest * (p - r.plan.entry);
+    let gross;
+    if (r.plan.near && !r.full) { // thirds: near target, target 1, the rest at the exit
+      const third = sh / 3, wn = r.tn ? third : 0, w1 = r.t1 ? third : 0;
+      gross = wn * (r.plan.near.price - r.plan.entry) + w1 * (r.plan.targets[0].price - r.plan.entry) + (sh - wn - w1) * (p - r.plan.entry);
+    } else {
+      const half = r.t1 && !r.full ? sh / 2 : 0;
+      gross = (half ? half * (r.plan.targets[0].price - r.plan.entry) : 0) + (sh - half) * (p - r.plan.entry);
+    }
     const net = gross - r.plan.sizing.fees;
     const rMult = (gross / sh) / r.plan.R;
     r.status = 'closed';
     r.closedAt = t; r.exit = +p.toFixed(4); r.exitReason = reason;
-    r.result = { net: +net.toFixed(2), r: +rMult.toFixed(2), best: r.t3 ? 3 : r.t2 ? 2 : r.t1 ? 1 : 0 };
+    r.result = { net: +net.toFixed(2), r: +rMult.toFixed(2), best: r.t3 ? 3 : r.t2 ? 2 : r.t1 ? 1 : 0, ...(r.plan.near ? { near: !!r.tn } : {}) };
     r.timeline.push({ t, what: reason, note: `الصافي ${net >= 0 ? '+' : ''}${net.toFixed(2)}$` });
     if (net < 0 && r.counted !== false) {
       const st = this.stats();
@@ -103,16 +117,22 @@ export class Recs {
     for (const r of this.active().filter((x) => x.sym === sym)) {
       const P = r.plan, T = P.targets;
       r.last = p; r.maxP = Math.max(r.maxP, p); r.minP = Math.min(r.minP, p);
-      if (p <= r.stopNow) { this.closeRec(r, r.stopNow, r.t1 ? 'وقف على التعادل' : 'ضرب الوقف', t); continue; }
+      if (p <= r.stopNow) { this.closeRec(r, r.stopNow, r.t1 || r.tn ? 'وقف على التعادل' : 'ضرب الوقف', t); continue; }
       if (P.exit === 'full') { // single target: sell everything there; time stop regardless of price
         if (p >= T[0].price) { r.t1 = true; r.full = true; this.closeRec(r, T[0].price, 'وصل الهدف ✓ (بيع كامل)', t); continue; }
         if ((t - r.firedAt) / 60000 >= this.cfg.timeStopMin) this.closeRec(r, p, 'خروج زمني', t);
         continue;
       }
-      if (!r.t1 && p >= T[0].price) {
-        r.t1 = true; r.stopNow = P.entry;
-        r.timeline.push({ t, what: 'وصل الهدف 1', note: `بيع النصف · الوقف رُفع إلى ${fmt(P.entry)} (التعادل)` });
-        if (this.cfg.notifyMgmt && r.counted !== false) notify({ title: `${sym}: وصل الهدف 1 ✓`, message: `${fmt(T[0].price)} · بِع النصف وارفع الوقف إلى ${fmt(P.entry)}`, priority: 4, tags: ['dart'] });
+      const near = P.near;
+      if (near && !r.tn && p >= near.price) {
+        r.tn = true; r.stopNow = P.entry;
+        r.timeline.push({ t, what: 'وصل الهدف القريب', note: `بيع الثلث · الوقف رُفع إلى ${fmt(P.entry)} (التعادل)` });
+        if (this.cfg.notifyMgmt && r.counted !== false) notify({ title: `${sym}: وصل الهدف القريب ✓`, message: `${fmt(near.price)} · بِع الثلث وارفع الوقف إلى ${fmt(P.entry)}`, priority: 4, tags: ['dart'] });
+      }
+      if (!r.t1 && p >= T[0].price && (!near || r.tn)) {
+        r.t1 = true; r.stopNow = near ? Math.max(r.stopNow, near.price) : P.entry;
+        r.timeline.push({ t, what: 'وصل الهدف 1', note: near ? `بيع ثلث آخر · الوقف رُفع إلى ${fmt(near.price)}` : `بيع النصف · الوقف رُفع إلى ${fmt(P.entry)} (التعادل)` });
+        if (this.cfg.notifyMgmt && r.counted !== false) notify({ title: `${sym}: وصل الهدف 1 ✓`, message: near ? `${fmt(T[0].price)} · بِع ثلثاً آخر وارفع الوقف إلى ${fmt(near.price)}` : `${fmt(T[0].price)} · بِع النصف وارفع الوقف إلى ${fmt(P.entry)}`, priority: 4, tags: ['dart'] });
       }
       if (r.t1 && !r.t2 && p >= T[1].price) {
         r.t2 = true; r.stopNow = Math.max(r.stopNow, T[0].price);
@@ -121,7 +141,7 @@ export class Recs {
       }
       if (r.t2 && p >= T[2].price) { r.t3 = true; this.closeRec(r, T[2].price, 'وصل الهدف 3', t); continue; }
       const mins = (t - r.firedAt) / 60000;
-      if (!r.t1 && mins >= this.cfg.timeStopMin && p < P.entry + 0.3 * P.R) this.closeRec(r, p, 'خروج زمني', t);
+      if (!r.t1 && !r.tn && mins >= this.cfg.timeStopMin && p < P.entry + 0.3 * P.R) this.closeRec(r, p, 'خروج زمني', t);
     }
     this.col.dirty = true;
   }

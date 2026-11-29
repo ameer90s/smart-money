@@ -74,6 +74,12 @@ export function plan(setup, ctx, q, cfg, feats = {}) {
       ev: round(pr.p * netR - (1 - pr.p) * (1 + costR)),
     };
   });
+  // Near first target (scale-out plans only): sell a third at nearR·R, stop to break-even; the targets above stay as they are.
+  let near = null;
+  if (!fixedK && cfg.nearR && entry + cfg.nearR * R < t1.p - 0.2 * R) {
+    const price = entry + cfg.nearR * R, pr = model.prob(setup.type, cfg.nearR, fe), nr = cfg.nearR - costR;
+    near = { price: round(price), r: round(cfg.nearR), pct: round(((price - entry) / entry) * 100), prob: round(pr.p, 3), n: pr.n, netR: round(nr), netUsd: round(shares * (price - entry) - fees) };
+  }
   let best = targets.reduce((b, t) => (t.ev > b.ev ? t : b), targets[0]);
   let fixedInfo = null;
   if (fixedK) {
@@ -105,7 +111,7 @@ export function plan(setup, ctx, q, cfg, feats = {}) {
     setup: setup.type, label: setup.label,
     entry: round(entry), maxBuy: round(entry + 0.2 * R), stop: round(stop), R: round(R, 3),
     rPct: round((R / entry) * 100), atr5: round(a, 3), stopAtr: round(R / a),
-    targets, expected: best.k, ev: fixedK && cfg.trialGross ? targets[0].evGross : best.ev, exit: fixedK ? 'full' : 'scale', ...(fixedInfo || {}),
+    targets, ...(near ? { near } : {}), expected: best.k, ev: fixedK && cfg.trialGross ? targets[0].evGross : best.ev, exit: fixedK ? 'full' : 'scale', ...(fixedInfo || {}),
     stopProb: round(1 - targets[0].prob, 3),
     sizing: { shares, cost: round(shares * entry), riskUsd: round(shares * R + fees), fees },
     costR: round(costR, 3), spread: round(spread, 4), ext: round(setup.ext),

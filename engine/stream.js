@@ -1,9 +1,10 @@
 // Alpaca real-time stream (IEX on the free plan, max 30 symbols). Node 22 global WebSocket.
 import { ENV } from './config.js';
+import { liveFeed } from './alpaca.js';
 import { log, warn } from './log.js';
 
 export class Stream {
-  constructor({ feed = 'iex', onTrade, onBar } = {}) {
+  constructor({ feed = liveFeed.name, onTrade, onBar } = {}) {
     this.feed = feed;
     this.onTrade = onTrade || (() => {});
     this.onBar = onBar || (() => {});

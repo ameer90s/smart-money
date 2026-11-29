@@ -1,6 +1,6 @@
 // Market and sector context from SPY/QQQ and the SPDR sector funds (used only as
 // context, never traded).
-import { alpaca } from './alpaca.js';
+import { alpaca, liveFeed } from './alpaca.js';
 import { ny, isoNy, nyToUtc } from './clock.js';
 import { marketState } from './regime.js';
 import { warn } from './log.js';
@@ -49,7 +49,7 @@ export async function marketContext() {
     try {
       const openMs = nyToUtc(today, '09:30');
       const pc = prevClose(snaps.SPY, today);
-      const bars = await alpaca.bars(['SPY'], { timeframe: '1Min', start: isoNy(today, '09:30'), end: new Date().toISOString(), feed: 'iex' });
+      const bars = await alpaca.bars(['SPY'], { timeframe: '1Min', start: isoNy(today, '09:30'), end: new Date().toISOString(), feed: liveFeed.name });
       stateInfo = marketState(bars.SPY || [], pc, Date.now(), openMs);
       state = stateInfo ? stateInfo.state : null;
     } catch (e) { warn('marketState', e); }

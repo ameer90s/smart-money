@@ -6,6 +6,23 @@ import { request, qs } from './http.js';
 const H = () => ({ 'APCA-API-KEY-ID': ENV.alpacaKey, 'APCA-API-SECRET-KEY': ENV.alpacaSecret, Accept: 'application/json' });
 const DATA_PER_MIN = Number(process.env.ALPACA_PER_MIN || 180); // free plan allows 200/min
 
+// Live feed in use: 'sip' (all US exchanges, real time; paid plan) or 'iex' (free plan: IEX only, SIP only when 15 minutes old).
+export const liveFeed = { name: 'iex', lag: 16 * 60000 };
+const DATA = (p, params) => request(`${ENV.alpacaData}${p}${qs(params)}`, { headers: H(), perMin: DATA_PER_MIN });
+// Probes the account once per run: a request for SIP bars up to now is refused (403) on the free plan.
+export async function detectFeed() {
+  const want = ENV.alpacaFeed;
+  liveFeed.name = 'iex'; liveFeed.lag = 16 * 60000;
+  if (want === 'iex') return liveFeed;
+  try {
+    const end = new Date(), start = new Date(end.getTime() - 20 * 60000);
+    await DATA('/v2/stocks/bars', { symbols: 'SPY', timeframe: '1Min', start: start.toISOString(), end: end.toISOString(), feed: 'sip', limit: 3 });
+    liveFeed.name = 'sip'; liveFeed.lag = 60000;
+  } catch (e) {
+    if (want === 'sip') throw new Error(`ALPACA_FEED=sip but real-time SIP is not available on this account: ${e.message}`);
+  }
+  return liveFeed;
+}
 const data = (p, params) => request(`${ENV.alpacaData}${p}${qs(params)}`, { headers: H(), perMin: DATA_PER_MIN });
 // Paper and live keys use different trading hosts; try the configured one, then the other.
 let tradingBase = ENV.alpacaTrading;
@@ -29,7 +46,7 @@ export const alpaca = {
   calendar: (start, end) => trade('/v2/calendar', { start, end }),
   assets: () => trade('/v2/assets', { status: 'active', asset_class: 'us_equity' }),
 
-  async snapshots(symbols, feed = 'iex') {
+  async snapshots(symbols, feed = liveFeed.name) {
     const out = {};
     for (const part of chunks([...new Set(symbols)], 200)) {
       const r = await data('/v2/stocks/snapshots', { symbols: part.join(','), feed });
@@ -39,7 +56,7 @@ export const alpaca = {
   },
 
   // Multi-symbol bars with pagination. Returns { SYM: [{t,o,h,l,c,v,vw,n}] }.
-  async bars(symbols, { timeframe = '1Min', start, end, feed = 'iex', limit = 10000, per = 100 } = {}) {
+  async bars(symbols, { timeframe = '1Min', start, end, feed = liveFeed.name, limit = 10000, per = 100 } = {}) {
     const out = {};
     for (const part of chunks([...new Set(symbols)], per)) {
       let token;
