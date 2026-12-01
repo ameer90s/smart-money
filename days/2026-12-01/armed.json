@@ -1,0 +1,1 @@
+[{"sym":"VICR","type":"DIP","trigger":150.625,"stop":150.2346,"inplay":false,"t":1796143440076,"until":1796143620076,"outcome":"gapped","endAt":1796143443017,"price":150.81},{"sym":"VICR","type":"DIP","trigger":150.97,"stop":149.8263,"inplay":false,"t":1796143800103,"until":1796143980103,"outcome":"fired","endAt":1796143815288,"price":151.1499}]
