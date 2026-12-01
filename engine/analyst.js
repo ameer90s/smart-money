@@ -143,9 +143,10 @@ async function claudeReport(day, base) {
     const r = await request(`${ENV.anthropicUrl}/v1/messages`, {
       method: 'POST',
       headers: { 'x-api-key': ENV.anthropicKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      // Thinking off: the report is a short summary of structured data, and thinking was using the whole budget.
-      body: JSON.stringify({ model: ENV.anthropicModel, max_tokens: 6000, thinking: { type: 'disabled' }, messages: [{ role: 'user', content: prompt }] }),
-      perMin: 5, tries: 2, timeout: 60000,
+      // Sonnet 5.5: adaptive thinking at the configured effort (default high). 'disabled' and budget_tokens are rejected (400)
+      // on this model. max_tokens covers thinking plus the answer, so it is generous.
+      body: JSON.stringify({ model: ENV.anthropicModel, max_tokens: 16000, thinking: { type: 'adaptive' }, output_config: { effort: ENV.anthropicEffort }, messages: [{ role: 'user', content: prompt }] }),
+      perMin: 5, tries: 2, timeout: 240000,
     });
     const blocks = Array.isArray(r.content) ? r.content : [];
     const text = blocks.filter((c) => c.type === 'text').map((c) => c.text || '').join('');

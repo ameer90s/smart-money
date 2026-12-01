@@ -61,7 +61,7 @@ export class Watchlist {
     const back = this.inplay.get(c.sym);
     if (back) { // back on the list: keep its bars and what it already fired today
       this.inplay.delete(c.sym);
-      Object.assign(back, { inplay: false, addedAt: now(), scoreAtAdd: c.score, score: c.score, trend: [c.score], feats: pickFeats(c), why: c.flags || [], direct, spread: c.spread ?? back.spread });
+      Object.assign(back, { inplay: false, addedAt: now(), priceAtAdd: c.price, scoreAtAdd: c.score, score: c.score, trend: [c.score], feats: pickFeats(c), why: c.flags || [], direct, spread: c.spread ?? back.spread });
       this.items.set(c.sym, back);
       this.recompute(back);
       this.stream.set(this.streamSymbols());
@@ -71,7 +71,7 @@ export class Watchlist {
     const volK = c.volK || 1;
     const r = await todayBars([c.sym], this.today, { [c.sym]: volK });
     const it = {
-      sym: c.sym, name: c.name, sector: c.sector, addedAt: now(), scoreAtAdd: c.score, score: c.score, trend: [c.score],
+      sym: c.sym, name: c.name, sector: c.sector, addedAt: now(), priceAtAdd: c.price, scoreAtAdd: c.score, score: c.score, trend: [c.score],
       feats: pickFeats(c), why: c.flags || [], direct,
       bars: r.bars[c.sym] || [], sipUntil: r.sipUntil, volK, ctx: null, armed: [], cross: {}, fired: new Set(), last: c.price, spread: c.spread,
       pdh: c.pdh, atrD: c.atrD, hasRec: false,

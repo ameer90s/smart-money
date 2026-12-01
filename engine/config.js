@@ -35,8 +35,15 @@ export const DEFAULTS = {
   extMaxAtr5: 2.0,        // max distance above VWAP, in 5-minute ATRs
   stopAtrMin: 0.5,
   stopAtrMax: 1.5,
-  spreadMaxPct: 0.5,
+  spreadMaxPct: 0.2,        // 1 Dec 2026: tightened from 0.5 (Pro Scalper rule)
   spreadMaxR: 0.15,
+  // 1 Dec 2026: Pro Scalper rule set, recorded on every signal as sig.pro ({ pass, fails }) and sig.chase (move since the
+  // name entered the watchlist). Shadow only (proScalperGate false): it never blocks; set true to make it a hard gate.
+  proScalperGate: false,
+  proMinNetUsd: 2,        // net profit of target 1 after fees, USD
+  proMinNetRR: 0.75,      // net target-1 profit / net loss at the stop
+  proChasePct: 0.8,       // entry price more than this % above the price when the name entered the watchlist
+  proChaseAtr: 0.5,       // ...or more than this many 5-minute ATRs above it
   confirmSec: 20,         // price must hold above the trigger this long
   timeStopMin: 60,
   // S1.3 — from the walk-forward lab (31 Oct): only the dip setup showed an edge before costs.
@@ -103,7 +110,8 @@ export const ENV = {
   gistToken: env.GIST_TOKEN || '',
   githubApi: env.GITHUB_API_URL || 'https://api.github.com',
   anthropicKey: env.ANTHROPIC_API_KEY || '',
-  anthropicModel: env.ANTHROPIC_MODEL || 'claude-haiku-5-5',
+  anthropicModel: env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',   // 1 Dec 2026: from haiku to the latest Sonnet
+  anthropicEffort: env.ANTHROPIC_EFFORT || 'high',               // adaptive thinking effort: low, medium, high, xhigh, max
   anthropicUrl: env.ANTHROPIC_URL || 'https://api.anthropic.com',
   ffUrl: env.FF_CALENDAR_URL || 'https://nfs.faireconomy.media/ff_calendar_thisweek.json',
   appUrl: env.APP_URL || '',

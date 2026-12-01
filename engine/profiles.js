@@ -57,3 +57,18 @@ export function profilesSummary(cfg) {
     return { id: p.id, setup: p.setup, desc: p.desc, lab: p.lab, exit: p.exit, n, avgR: n ? +(T.reduce((a, x) => a + x.r, 0) / n).toFixed(3) : null, win: n ? +(T.filter((x) => x.r > 0).length / n).toFixed(3) : null, last: T.slice(-5) };
   });
 }
+
+// Pro Scalper rule set (1 Dec 2026). Pure function: returns { pass, fails[], chase } for one signal. The chase figure is the
+// move from the price when the name entered the watchlist to the planned entry, in % and in 5-minute ATRs.
+export function proScalper(cfg, { plan, it, now }) {
+  const fails = [];
+  const t1 = (plan.targets || [])[0] || {};
+  const risk = plan.sizing ? plan.sizing.riskUsd : null;
+  const p0 = it && it.priceAtAdd;
+  const chase = p0 > 0 ? { pct: +(((plan.entry / p0) - 1) * 100).toFixed(2), atr: plan.atr5 > 0 ? +((plan.entry - p0) / plan.atr5).toFixed(2) : null, sinceMin: +(((now - it.addedAt) / 60000)).toFixed(1) } : null;
+  if (plan.spread / plan.entry * 100 > 0.2) fails.push('spread');
+  if (t1.netUsd != null && t1.netUsd < cfg.proMinNetUsd) fails.push('netUsd');
+  if (t1.netUsd != null && risk > 0 && t1.netUsd / risk < cfg.proMinNetRR) fails.push('netRR');
+  if (chase && (chase.pct > cfg.proChasePct || (chase.atr != null && chase.atr > cfg.proChaseAtr))) fails.push('chase');
+  return { pass: fails.length === 0, fails, chase };
+}

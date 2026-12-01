@@ -7,6 +7,7 @@ import { swingStudy } from './swing.js';
 import { downEvents, upEvents, rangeEvents } from './regimes.js';
 import { sweepArms } from './sweepentry.js';
 import { postStopArms, stopBarIndex } from './poststop.js';
+import { proScalper } from './profiles.js';
 import { scaleArms } from './scaleout.js';
 import { fetchNewsHistory, newsCounts } from './newshist.js';
 import { DYN_STOPS, DYN_TARGETS, DYN_CONFIRM } from './config.js';
@@ -397,7 +398,7 @@ async function labDay(sess, env) {
           env.rows.push({
             d: day, s, ty: s0.type, fams: c.fams, w: inWatch ? 1 : 0, e: p.entry, R: +p.R.toFixed(4), sp: p.spread, a5: +ctx.a5.toFixed(4),
             ext: +s0.ext.toFixed(2), chg: +((ctx.last.c / dc.pc - 1) * 100).toFixed(2), rv: rvol == null ? null : +rvol.toFixed(2), sc, ma: Math.round(ctx.minAfterOpen), rg: regime, st: mstate,
-            dv: +((ctx.vwap - ctx.last.c) / ctx.a5).toFixed(2), fails,
+            dv: +((ctx.vwap - ctx.last.c) / ctx.a5).toFixed(2), fails, pro: proScalper(cfg, { plan: p, it: null, now: 0 }).fails, // Pro Scalper rules without the chase part (no watchlist in the lab)
             et: +(ny(fillAt).min / 60).toFixed(2), xr: mgReason, // entry time (NY hour) and how the managed exit ended
             x: Object.fromEntries(Object.entries(out).map(([k, v]) => [k, +v.toFixed(3)])),
             w1: wide(Math.max(p.R, ctx.a5)), w2: wide(Math.max(p.R, 0.01 * p.entry)),
