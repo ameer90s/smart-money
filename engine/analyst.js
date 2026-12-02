@@ -165,7 +165,7 @@ async function claudeReport(day, base) {
 // Shape of the key only, never the key: length, prefix check and stray characters. Tells a wrong paste from a dead key.
 export function keyShape(k) {
   if (!k) return 'مفتاح: فاضي (السر ما وصل للبرنامج)';
-  const bits = [`طول ${k.length}`, k.startsWith('sk-ant-') ? 'بداية sk-ant- صحيحة' : 'البداية مب sk-ant-'];
+  const bits = [`طول ${k.length}`, k.startsWith('sk-ant-') ? 'بداية sk-ant- صحيحة' : 'البداية مب sk-ant-', `آخر 4 أحرف: ${k.slice(-4)}`];
   if (/^apikey_/.test(k)) bits.push('هذا رقم المفتاح (apikey_) مب المفتاح نفسه');
   if (/\s/.test(k)) bits.push('فيه مسافات');
   if (/["'`]/.test(k)) bits.push('فيه علامات اقتباس');
