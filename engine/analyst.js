@@ -129,6 +129,12 @@ export function rulesReport(day) {
   return { day, at: Date.now(), source: 'rules', bullets, causes: causeList, proposals: props, losers: losers.length, filters: filterCompare(sig), filtersWeek: filterCompare(weekSig(day)) };
 }
 
+const AUTH_WAYS = [
+  { name: 'bearer', headers: (k) => ({ authorization: `Bearer ${k}`, 'anthropic-version': '2023-06-01' }) },
+  { name: 'x-api-key', headers: (k) => ({ 'x-api-key': k, 'anthropic-version': '2023-06-01' }) },
+  { name: 'bearer+version-2026-10-21', headers: (k) => ({ authorization: `Bearer ${k}`, 'anthropic-version': '2026-10-21' }) },
+];
+
 async function claudeReport(day, base) {
   if (!ENV.anthropicKey) return { error: 'ما فيه مفتاح ANTHROPIC_API_KEY' };
   const { recs, sig } = recent(5);
@@ -140,20 +146,25 @@ async function claudeReport(day, base) {
   };
   const prompt = `أنت محلل تداول يومي لأسهم أمريكية شرعية (شراء فقط). هذه بيانات اليوم من برنامج Smart Money بصيغة JSON.\nحلّل أسباب الخسارة والفرص الضائعة واقترح تحسينات في أي جانب (الاكتشاف، التوقيت، نمط الدخول، الوقف، الأهداف، الإدارة، القطاعات)، وليس فقط تشديد أو تخفيف الشروط. اعتمد على الأرقام فقط ولا تخترع.\nأرجع JSON فقط بالشكل: {"bullets":["..."],"proposals":[{"aspect":"...","text":"...","why":"السبب بالأرقام","effect":"شو بيتغير لو انطبق"}]} باللهجة الخليجية المختصرة.\n\n${JSON.stringify(compact)}`;
   try {
-    const r = await request(`${ENV.anthropicUrl}/v1/messages`, {
-      method: 'POST',
-      headers: { 'x-api-key': ENV.anthropicKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      // Sonnet 5.5: adaptive thinking at the configured effort (default high). 'disabled' and budget_tokens are rejected (400)
-      // on this model. max_tokens covers thinking plus the answer, so it is generous.
-      body: JSON.stringify({ model: ENV.anthropicModel, max_tokens: 16000, thinking: { type: 'adaptive' }, output_config: { effort: ENV.anthropicEffort }, messages: [{ role: 'user', content: prompt }] }),
-      perMin: 5, tries: 2, timeout: 240000,
-    });
+    // Sonnet 5.5: adaptive thinking at the configured effort (default high). 'disabled' and budget_tokens are rejected (400)
+    // on this model. max_tokens covers thinking plus the answer, so it is generous.
+    const body = JSON.stringify({ model: ENV.anthropicModel, max_tokens: 16000, thinking: { type: 'adaptive' }, output_config: { effort: ENV.anthropicEffort }, messages: [{ role: 'user', content: prompt }] });
+    // How the key is sent: Anthropic documents 'Authorization: Bearer' as the main way and 'x-api-key' as the legacy one. A 401
+    // moves to the next way, and the way that worked is written in the report.
+    let r, authUsed = null, last401 = null;
+    for (const a of AUTH_WAYS) {
+      try {
+        r = await request(`${ENV.anthropicUrl}/v1/messages`, { method: 'POST', headers: { ...a.headers(ENV.anthropicKey), 'content-type': 'application/json' }, body, perMin: 5, tries: 2, timeout: 240000 });
+        authUsed = a.name; break;
+      } catch (e) { if (e && e.status === 401) { last401 = e; continue; } throw e; }
+    }
+    if (!r) throw last401;
     const blocks = Array.isArray(r.content) ? r.content : [];
     const text = blocks.filter((c) => c.type === 'text').map((c) => c.text || '').join('');
     // No text back: say what came back instead of a bare JSON parse error.
     if (!text.includes('{')) throw new Error(`رد Claude بدون نص (stop=${r.stop_reason || '-'}, blocks=${blocks.map((c) => c.type).join(',') || '-'}${r.error ? `, ${r.error.type}: ${r.error.message}` : ''})`);
     const j = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
-    return { bullets: (j.bullets || []).slice(0, 8), proposals: (j.proposals || []).slice(0, 6).map((p, i) => ({ id: `ai-${day}-${i}`, aspect: p.aspect, text: p.text, why: p.why, effect: p.effect, by: 'claude' })) };
+    return { auth: authUsed, bullets: (j.bullets || []).slice(0, 8), proposals: (j.proposals || []).slice(0, 6).map((p, i) => ({ id: `ai-${day}-${i}`, aspect: p.aspect, text: p.text, why: p.why, effect: p.effect, by: 'claude' })) };
   } catch (e) {
     // Keep the reason in the report so a failed key, empty balance or bad model name is visible
     // (the HTTP error carries the status and the start of Anthropic's message, never the key).
@@ -544,7 +555,7 @@ export async function runAnalyst(day) {
   if (weekly) for (const p of Object.values(byId)) if (p.status === 'new' && p.by !== 'claude' && !fresh.has(p.id)) { p.status = 'expired'; p.expiredAt = Date.now(); }
   const proposals = applyReverts(applyMonitor(Object.values(byId))).slice(-40);
   writeJSON('proposals.json', proposals);
-  const report = { ...base, kind: weekly ? 'weekly' : 'daily', bullets: ai ? [...ai.bullets] : base.bullets, source: ai ? 'claude' : 'rules', ...(res && res.error ? { claudeError: res.error } : {}) };
+  const report = { ...base, kind: weekly ? 'weekly' : 'daily', bullets: ai ? [...ai.bullets] : base.bullets, source: ai ? 'claude' : 'rules', ...(ai && ai.auth ? { claudeAuth: ai.auth } : {}), ...(res && res.error ? { claudeError: res.error } : {}) };
   const led = errorsLedger();
   report.repeated = led.repeated;
   if (led.repeated.length) report.bullets = [...report.bullets, `أخطاء تتكرر بين الأسابيع: ${led.repeated.slice(0, 3).map((r) => `${r.label} (${r.weeks.length} أسابيع، ${r.total} حالة)`).join(' · ')}.`];
