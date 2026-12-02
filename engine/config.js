@@ -40,6 +40,10 @@ export const DEFAULTS = {
   // 1 Dec 2026: Pro Scalper rule set, recorded on every signal as sig.pro ({ pass, fails }) and sig.chase (move since the
   // name entered the watchlist). Shadow only (proScalperGate false): it never blocks; set true to make it a hard gate.
   proScalperGate: false,
+  // 2 Dec 2026: the chase rule alone is a hard gate (the other Pro Scalper rules stay shadow). A signal whose planned entry is more
+  // than proChasePct above the price when the name entered the watchlist, or more than proChaseAtr 5-minute ATRs, is rejected with
+  // reason 'chase' (still audited with its simulated outcome, so the rule keeps being measured). 1 Dec live: 3 chasers -2.99R, 2 others +2.22R.
+  chaseGate: true,
   proMinNetUsd: 2,        // net profit of target 1 after fees, USD
   proMinNetRR: 0.75,      // net target-1 profit / net loss at the stop
   proChasePct: 0.8,       // entry price more than this % above the price when the name entered the watchlist
@@ -109,7 +113,7 @@ export const ENV = {
   gistId: env.GIST_ID || '',
   gistToken: env.GIST_TOKEN || '',
   githubApi: env.GITHUB_API_URL || 'https://api.github.com',
-  anthropicKey: env.ANTHROPIC_API_KEY || '',
+  anthropicKey: (env.ANTHROPIC_API_KEY || '').trim(),   // trimmed: a stray space or newline from pasting makes the key invalid
   anthropicModel: env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',   // 1 Dec 2026: from haiku to the latest Sonnet
   anthropicEffort: env.ANTHROPIC_EFFORT || 'high',               // adaptive thinking effort: low, medium, high, xhigh, max
   anthropicUrl: env.ANTHROPIC_URL || 'https://api.anthropic.com',

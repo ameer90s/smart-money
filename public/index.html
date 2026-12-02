@@ -458,7 +458,7 @@ ${rows.length ? rows.map((x) => `<article class="card" style="flex-direction:row
 }
 
 // ---------- AI ----------
-const FILTER_AR = { ev: 'القيمة المتوقعة', prob: 'الاحتمال', cost: 'التكلفة', shadow: 'نمط للمراقبة فقط', earnings: 'يوم أرباح', busy: 'صفقة مفتوحة', probFloor: 'احتمال شبه معدوم', evFloor: 'قيمة متوقعة سيئة جداً', paused: 'نمط موقوف', window: 'خارج النافذة', cooldown: 'فترة تهدئة', other: 'أخرى' };
+const FILTER_AR = { ev: 'القيمة المتوقعة', prob: 'الاحتمال', cost: 'التكلفة', shadow: 'نمط للمراقبة فقط', earnings: 'يوم أرباح', busy: 'صفقة مفتوحة', probFloor: 'احتمال شبه معدوم', evFloor: 'قيمة متوقعة سيئة جداً', paused: 'نمط موقوف', chase: 'مطاردة', window: 'خارج النافذة', cooldown: 'فترة تهدئة', other: 'أخرى' };
 function aiScreen() {
   const a = L && L.analyst;
   const props = ((L && L.proposals) || []).slice().reverse();

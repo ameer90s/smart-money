@@ -9,7 +9,7 @@ import { STATES } from './regime.js';
 import { warn } from './log.js';
 
 const CAUSE_AR = { noise: 'وقف داخل ضجيج السهم', ext: 'دخول ممتد بعد دفعة', market: 'السوق انعكس', late: 'اكتشاف متأخر', spread: 'سيولة أو سبريد', time: 'لم يتحرك (خروج بالوقت)', other: 'أخرى' };
-const FAIL_AR = { prob: 'الاحتمال', ev: 'القيمة المتوقعة', rr: 'العائد للمخاطرة', cost: 'التكلفة', stop: 'وقف بعيد', spread: 'السبريد', ext: 'الامتداد', window: 'خارج الوقت', max: 'الحد اليومي', dailyLoss: 'حد الخسارة', cooldown: 'التهدئة', dup: 'تكرار', earnings: 'يوم أرباح', market: 'السوق هابط', shadow: 'نمط للمراقبة فقط', paused: 'نمط موقوف بقرارك', busy: 'صفقة مفتوحة', probFloor: 'احتمال شبه معدوم', evFloor: 'قيمة متوقعة سيئة جداً' };
+const FAIL_AR = { prob: 'الاحتمال', ev: 'القيمة المتوقعة', rr: 'العائد للمخاطرة', cost: 'التكلفة', stop: 'وقف بعيد', spread: 'السبريد', ext: 'الامتداد', window: 'خارج الوقت', max: 'الحد اليومي', dailyLoss: 'حد الخسارة', cooldown: 'التهدئة', dup: 'تكرار', earnings: 'يوم أرباح', market: 'السوق هابط', shadow: 'نمط للمراقبة فقط', paused: 'نمط موقوف بقرارك', chase: 'مطاردة (السعر ارتفع بعد دخول المراقبة)', busy: 'صفقة مفتوحة', probFloor: 'احتمال شبه معدوم', evFloor: 'قيمة متوقعة سيئة جداً' };
 
 // Arabic counted nouns: 3–10 take the plural, 11 and up the singular.
 const cn = (k, plural, singular) => `${k} ${k >= 3 && k <= 10 ? plural : singular}`;
@@ -158,8 +158,18 @@ async function claudeReport(day, base) {
     // Keep the reason in the report so a failed key, empty balance or bad model name is visible
     // (the HTTP error carries the status and the start of Anthropic's message, never the key).
     warn('claude analyst', e);
-    return { error: String((e && e.message) || e).slice(0, 240) };
+    return { error: (String((e && e.message) || e).slice(0, 200) + ' | ' + keyShape(ENV.anthropicKey)).slice(0, 300) };
   }
+}
+
+// Shape of the key only, never the key: length, prefix check and stray characters. Tells a wrong paste from a dead key.
+export function keyShape(k) {
+  if (!k) return 'مفتاح: فاضي (السر ما وصل للبرنامج)';
+  const bits = [`طول ${k.length}`, k.startsWith('sk-ant-') ? 'بداية sk-ant- صحيحة' : 'البداية مب sk-ant-'];
+  if (/^apikey_/.test(k)) bits.push('هذا رقم المفتاح (apikey_) مب المفتاح نفسه');
+  if (/\s/.test(k)) bits.push('فيه مسافات');
+  if (/["'`]/.test(k)) bits.push('فيه علامات اقتباس');
+  return 'مفتاح: ' + bits.join('، ');
 }
 
 // Every audited signal, grouped by setup and market state. Only cells with enough signals can name a best setup.

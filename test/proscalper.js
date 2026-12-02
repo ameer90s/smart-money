@@ -6,6 +6,7 @@ const cfg = { ...DEFAULTS };
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('PASS', name); };
 const plan = (o = {}) => ({ entry: 10, spread: 0.01, atr5: 0.2, sizing: { riskUsd: 12 }, targets: [{ netUsd: 10 }], ...o });
 const it = (o = {}) => ({ priceAtAdd: 10, addedAt: 0, ...o });
+t('config: chase is a hard gate, the full Pro Scalper set is shadow', () => { assert.equal(cfg.chaseGate, true); assert.equal(cfg.proScalperGate, false); });
 t('config: spread cap is 0.2%', () => assert.equal(cfg.spreadMaxPct, 0.2));
 t('clean signal passes and reports no chase', () => { const r = proScalper(cfg, { plan: plan(), it: it(), now: 120000 }); assert.equal(r.pass, true); assert.equal(r.chase.pct, 0); assert.equal(r.chase.sinceMin, 2); });
 t('spread above 0.2% fails', () => assert.ok(proScalper(cfg, { plan: plan({ spread: 0.03 }), it: it(), now: 0 }).fails.includes('spread')));

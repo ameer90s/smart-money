@@ -283,6 +283,7 @@ async function runDay(day, sess) {
       const stateBad = cfg.learnPhase && se.n >= cfg.stateMinN && se.ev <= cfg.stateBadEv;
       const pro = proScalper(cfg, { plan: p, it, now: t });
       if (cfg.proScalperGate && !pro.pass) why.push('pro');
+      else if (cfg.chaseGate && pro.fails.includes('chase')) why.push('chase');
       const accepted = why.every((w) => SOFT.has(w));
       const weak = why.filter((w) => SOFT.has(w));
       const profile = matchProfile(cfg, { setup: setup.type, plan: p, minAfterOpen: it.ctx.minAfterOpen, feats: it.feats, regime });
