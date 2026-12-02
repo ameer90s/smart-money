@@ -8,11 +8,14 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'auto = trading day, maintenance = universe/Shariah/history refresh'
+        description: 'auto = trading day, maintenance = universe/Shariah/history refresh, lab = research, report = redo the analyst report for report_day'
         default: 'auto'
       max_min:
         description: 'Minutes before handing over to a new run'
         default: '340'
+      report_day:
+        description: 'report mode only: day YYYY-MM-DD (empty = previous trading day)'
+        default: ''
       until_ny:
         description: 'Stop at New York time HH:MM'
         default: '16:45'
@@ -63,6 +66,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
           ANTHROPIC_EFFORT: ${{ vars.ANTHROPIC_EFFORT }}
+          REPORT_DAY: ${{ github.event.inputs.report_day }}
           APP_URL: ${{ vars.APP_URL }}
           DATA_DIR: data
           GIT_SYNC: '1'

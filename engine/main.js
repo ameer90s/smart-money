@@ -443,6 +443,12 @@ async function main() {
   await refreshSettings();
   const mode = process.env.MODE || 'auto';
   if (mode === 'maintenance') { await maintenance(ny().ymd); exitWith('done'); }
+  if (mode === 'report') { // re-runs the analyst report (rules + Claude) for one past day: REPORT_DAY=YYYY-MM-DD, default the previous trading day
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(process.env.REPORT_DAY || '') ? process.env.REPORT_DAY : [...listDays()].reverse().find((d) => d < ny().ymd);
+    log(`report mode: analyst for ${day}, model ${ENV.anthropicModel}, effort ${ENV.anthropicEffort}`);
+    try { const { report } = await runAnalyst(day); log(`report ${day}: source ${report.source}${report.claudeError ? `, claude error: ${report.claudeError}` : ''}`); } catch (e) { warn('report', e); }
+    exitWith('done');
+  }
   if (mode === 'lab') { // research only: writes lab/latest.json, never touches the live model
     const u = loadUniverse();
     try { await probeFinnhub(ny().ymd); } catch (e) { warn('probe', e); }
