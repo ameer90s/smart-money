@@ -1,1 +1,1 @@
-[{"sym":"LSCC","type":"DIP","trigger":143.39,"stop":141.45,"inplay":true,"t":1796317320011,"until":1796317500011,"outcome":"fired","endAt":1796317320030,"price":143.392}]
+[{"sym":"LSCC","type":"DIP","trigger":143.39,"stop":141.45,"inplay":true,"t":1796317320011,"until":1796317500011,"outcome":"fired","endAt":1796317320030,"price":143.392},{"sym":"RMBS","type":"DIP","trigger":84,"stop":83.6934,"inplay":true,"t":1796318520043,"until":1796318700043,"outcome":"gapped","endAt":1796318520665,"price":84.0899}]
