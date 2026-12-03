@@ -6,16 +6,16 @@ import { Recs } from '../engine/recs.js';
 let pass = 0; const t = (n, f) => { f(); pass++; console.log('PASS', n); };
 const open = Date.parse('2026-12-02T14:30:00Z');
 const mk = (closes, k0 = 0) => closes.map((c, i) => { const o = i ? closes[i - 1] : c; return { t: new Date(open + (k0 + i) * 60000).toISOString(), o, h: Math.max(o, c) + 0.02, l: Math.min(o, c) - 0.02, c, v: 10000 }; });
-t('only EMA recommends; every other setup is paused', () => {
+t('only EMAX and ORB15 recommend; every other setup is paused', () => {
   assert.ok(DEFAULTS.recSetups.includes('EMA') && DEFAULTS.recSetups.includes('EMAX')); // still looked for and audited
-  for (const s of ['ORB5', 'ORB15', 'VWAP', 'FLAG', 'DIP', 'PMH', 'PDH', 'EMA20', 'EMA50', 'EMAX']) assert.ok(DEFAULTS.pausedSetups.includes(s), s);
-  assert.ok(!DEFAULTS.pausedSetups.includes('EMA'));
-  assert.equal(DEFAULTS.fixedR.EMA, 1);
+  for (const s of ['ORB5', 'VWAP', 'FLAG', 'DIP', 'PMH', 'PDH', 'EMA', 'EMA20', 'EMA50']) assert.ok(DEFAULTS.pausedSetups.includes(s), s);
+  for (const s of ['EMAX', 'ORB15']) assert.ok(!DEFAULTS.pausedSetups.includes(s), s);
+  assert.equal(DEFAULTS.fixedR.EMA, undefined); assert.equal(DEFAULTS.trail.on, true);
 });
-t('guard blocks paused setups and lets EMA through', () => {
+t('guard blocks paused setups and lets EMAX and ORB15 through', () => {
   const r = new Recs({ cfg: { ...DEFAULTS }, day: '2026-12-02', onEvent: () => {} }); r.col.flush = () => {};
   const g = (ty) => r.guard('ZZ', { recFrom: '00:00', recTo: '23:59' }, ty, null);
-  assert.ok(g('VWAP').includes('paused')); assert.ok(g('EMAX').includes('paused')); assert.ok(!g('EMA').includes('paused'));
+  assert.ok(g('VWAP').includes('paused')); assert.ok(g('EMA').includes('paused')); assert.ok(!g('EMAX').includes('paused')); assert.ok(!g('ORB15').includes('paused'));
 });
 t('EMA family detectors run on a rising series and produce valid plans', () => {
   // steady up-trend with a sharp push, then a shallow pullback toward the averages and a green bar
