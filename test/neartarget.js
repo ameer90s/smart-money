@@ -54,7 +54,7 @@ t('guard: three stop-outs in a row stop new recommendations; a different exit re
   assert.ok(!r2.guard('NEW', {}, 'VWAP', 'XLE').includes('brake'));
 });
 t('live ladder: near target sells a third, stop to entry; target 1 moves the stop to the near price; accounting in thirds', () => {
-  const r = mkRecs(); const p = { ...plan(true), sizing: { shares: 30, fees: 0 }, near: { price: NEAR } };
+  const r = mkRecs({ trail: { on: false } }); const p = { ...plan(true), sizing: { shares: 30, fees: 0 }, near: { price: NEAR } };
   const rec = { id: 'X', sym: 'X', plan: p, status: 'active', stopNow: stop, tn: false, t1: false, t2: false, t3: false, maxP: E, minP: E, last: E, firedAt: t0, timeline: [], counted: true };
   r.col.upsert(rec);
   r.onPrice('X', NEAR, t0 + 60000); assert.equal(rec.tn, true); assert.equal(rec.stopNow, E);
@@ -65,7 +65,7 @@ t('live ladder: near target sells a third, stop to entry; target 1 moves the sto
   assert.equal(rec.result.net, +(10 * 0.625 + 10 * 1 + 10 * 0.625).toFixed(2));
 });
 t('live ladder: reversal after the near target ends at break-even, labelled as such', () => {
-  const r = mkRecs(); const p = { ...plan(true), sizing: { shares: 30, fees: 0 } };
+  const r = mkRecs({ trail: { on: false } }); const p = { ...plan(true), sizing: { shares: 30, fees: 0 } };
   const rec = { id: 'Y', sym: 'Y', plan: p, status: 'active', stopNow: stop, tn: false, t1: false, t2: false, t3: false, maxP: E, minP: E, last: E, firedAt: t0, timeline: [], counted: true };
   r.col.upsert(rec);
   r.onPrice('Y', NEAR + 0.01, t0 + 60000); r.onPrice('Y', E, t0 + 120000);

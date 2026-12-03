@@ -4,6 +4,7 @@ import { DayCollection, readJSON, listDays, dayRel } from './store.js';
 import { now, ny, hmToMin, addDays, dowOf } from './clock.js';
 import { notify } from './notify.js';
 import { VERSION, ENV } from './config.js';
+import { trailDist } from './simulate.js';
 
 const fmt = (x) => (x == null ? '—' : Number(x).toFixed(2));
 
@@ -26,7 +27,8 @@ export class Recs {
     const net = closed.reduce((a, r) => a + (r.result ? r.result.net : 0), 0);
     let streak = 0;
     for (const r of [...closed].reverse()) { if (r.result && r.result.net < 0) streak++; else break; }
-    return { issued: mine.length, monitored: this.all().length - mine.length, closed: closed.length, active: this.active().length, net: +net.toFixed(2), wins: closed.filter((r) => r.result.net > 0).length, losses: closed.filter((r) => r.result.net <= 0).length, lossStreak: streak };
+    const netR = closed.reduce((a, r) => a + (r.result ? r.result.r || 0 : 0), 0);
+    return { netR: +netR.toFixed(2), issued: mine.length, monitored: this.all().length - mine.length, closed: closed.length, active: this.active().length, net: +net.toFixed(2), wins: closed.filter((r) => r.result.net > 0).length, losses: closed.filter((r) => r.result.net <= 0).length, lossStreak: streak };
   }
 
   guard(sym, cfgOverride = {}, setupType = null, sector = null) {
@@ -36,7 +38,7 @@ export class Recs {
     if (m < hmToMin(cfg.recFrom) || m > hmToMin(cfg.recTo)) why.push('window');
     const st = this.stats();
     if (st.issued >= cfg.maxRecsDay) why.push('max');
-    if (st.net <= -cfg.dailyLossStop) why.push('dailyLoss');
+    if (cfg.dailyLossStopR ? st.netR <= -cfg.dailyLossStopR : st.net <= -cfg.dailyLossStop) why.push('dailyLoss');
     if (now() < this.cooldownUntil) why.push('cooldown');
     if (setupType && (cfg.pausedSetups || []).includes(setupType)) why.push('paused');
     // Concentration: at most sectorCapDay recommendations (counted or tracked) per sector per day.
@@ -117,20 +119,28 @@ export class Recs {
     for (const r of this.active().filter((x) => x.sym === sym)) {
       const P = r.plan, T = P.targets;
       r.last = p; r.maxP = Math.max(r.maxP, p); r.minP = Math.min(r.minP, p);
-      if (p <= r.stopNow) { this.closeRec(r, r.stopNow, r.t1 || r.tn ? 'وقف على التعادل' : 'ضرب الوقف', t); continue; }
+      if (p <= r.stopNow) { this.closeRec(r, r.stopNow, r.trailOn ? 'وقف متحرك' : r.t1 || r.tn ? 'وقف على التعادل' : 'ضرب الوقف', t); continue; }
       if (P.exit === 'full') { // single target: sell everything there; time stop regardless of price
         if (p >= T[0].price) { r.t1 = true; r.full = true; this.closeRec(r, T[0].price, 'وصل الهدف ✓ (بيع كامل)', t); continue; }
         if ((t - r.firedAt) / 60000 >= this.cfg.timeStopMin) this.closeRec(r, p, 'خروج زمني', t);
         continue;
       }
+      const tr = this.cfg.trail && this.cfg.trail.on ? this.cfg.trail : null;
+      if (tr && P.exit !== 'full' && r.maxP >= P.entry + tr.afterR * P.R) {
+        const ns = r.maxP - trailDist(P, tr);
+        if (ns > r.stopNow) {
+          if (!r.trailOn) { r.trailOn = true; r.timeline.push({ t, what: 'بدأ الوقف المتحرك', note: `السعر وصل ${tr.afterR}R · الوقف يتبع القمة` }); }
+          r.stopNow = +ns.toFixed(4);
+        }
+      }
       const near = P.near;
       if (near && !r.tn && p >= near.price) {
-        r.tn = true; r.stopNow = P.entry;
+        r.tn = true; r.stopNow = Math.max(r.stopNow, P.entry);
         r.timeline.push({ t, what: 'وصل الهدف القريب', note: `بيع الثلث · الوقف رُفع إلى ${fmt(P.entry)} (التعادل)` });
         if (this.cfg.notifyMgmt && r.counted !== false) notify({ title: `${sym}: وصل الهدف القريب ✓`, message: `${fmt(near.price)} · بِع الثلث وارفع الوقف إلى ${fmt(P.entry)}`, priority: 4, tags: ['dart'] });
       }
       if (!r.t1 && p >= T[0].price && (!near || r.tn)) {
-        r.t1 = true; r.stopNow = near ? Math.max(r.stopNow, near.price) : P.entry;
+        r.t1 = true; r.stopNow = near ? Math.max(r.stopNow, near.price) : Math.max(r.stopNow, P.entry);
         r.timeline.push({ t, what: 'وصل الهدف 1', note: near ? `بيع ثلث آخر · الوقف رُفع إلى ${fmt(near.price)}` : `بيع النصف · الوقف رُفع إلى ${fmt(P.entry)} (التعادل)` });
         if (this.cfg.notifyMgmt && r.counted !== false) notify({ title: `${sym}: وصل الهدف 1 ✓`, message: near ? `${fmt(T[0].price)} · بِع ثلثاً آخر وارفع الوقف إلى ${fmt(near.price)}` : `${fmt(T[0].price)} · بِع النصف وارفع الوقف إلى ${fmt(P.entry)}`, priority: 4, tags: ['dart'] });
       }

@@ -373,6 +373,7 @@ async function labDay(sess, env) {
           if (k == null) { const sm = simulate(bars, fillAt, p, { flatMs, timeStopMin: cfg.timeStopMin }); out[ex] = sm.r; mgReason = sm.reason; }
           else out[ex] = simFixed(bars, fillAt, p.entry, p.stop, p.entry + k * p.R, cfg.timeStopMin, flatMs);
         }
+        out.trail = simulate(bars, fillAt, p, { flatMs, timeStopMin: cfg.timeStopMin, trail: { ...cfg.trail, on: true } }).r; // same management plus the trailing stop (measured next to mgmt)
         if (firstOfType) {
           // One row per stock, day and setup (first fill), with everything needed to re-cost and
           // re-filter offline: plan stop and two wider stops, each with fixed 1R/1.5R/2R exits.

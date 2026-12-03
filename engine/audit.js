@@ -53,7 +53,7 @@ export async function auditDay(day, cfg) {
 
   for (const s of signals.all()) {
     const b = bars[s.sym] || [];
-    const sim = simulate(b, s.firedAt, s.plan, { flatMs, timeStopMin: cfg.timeStopMin });
+    const sim = simulate(b, s.firedAt, s.plan, { flatMs, timeStopMin: cfg.timeStopMin, trail: cfg.trail });
     s.sim = sim;
     if (s.profile) { const prof = (cfg.profiles || []).find((p) => p.id === s.profile); if (prof) s.profileSim = profileSim(b, s.firedAt, s.plan, prof, { flatMs, timeStopMin: cfg.timeStopMin }); }
     signals.upsert(s);
@@ -66,7 +66,7 @@ export async function auditDay(day, cfg) {
   }
   for (const r of recs.all()) {
     const b = bars[r.sym] || [];
-    const sim = simulate(b, r.firedAt, r.plan, { flatMs, timeStopMin: cfg.timeStopMin });
+    const sim = simulate(b, r.firedAt, r.plan, { flatMs, timeStopMin: cfg.timeStopMin, trail: cfg.trail });
     r.sip = sim;
     if (!r.calibrated) { model.addCalib(r.plan.targets[0].prob, sim.t1); r.calibrated = true; }
     recs.upsert(r);

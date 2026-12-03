@@ -151,7 +151,7 @@ function strategyParams() {
     { k: 'القيمة المتوقعة', rule: 'بعد العمولة والسبريد', now: `≥ ${cfg.evMin}R` },
     { k: 'الهدف 1 مقابل التكلفة', rule: 'أضعاف العمولة والسبريد', now: `≥ ${cfg.costMult}×` },
     { k: 'نافذة التوصيات', rule: 'بتوقيت نيويورك', now: `${cfg.recFrom}–${cfg.recTo}` },
-    { k: 'الحدود اليومية', rule: 'توصيات · خسارة توقف اليوم', now: `${cfg.maxRecsDay} · ${cfg.dailyLossStop}$` },
+    { k: 'الحدود اليومية', rule: 'توصيات · خسارة توقف اليوم', now: `${cfg.maxRecsDay} · ${cfg.dailyLossStopR ? `${cfg.dailyLossStopR}R` : `${cfg.dailyLossStop}$`}` },
   ];
 }
 

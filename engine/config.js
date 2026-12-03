@@ -26,7 +26,10 @@ export const DEFAULTS = {
   recTo: '15:30',
   flatAt: '15:55',
   maxRecsDay: 3,
-  dailyLossStop: 15,      // USD; stops new recommendations for the day
+  dailyLossStop: 15,      // USD; stops new recommendations for the day (used only when dailyLossStopR is 0)
+  // 3 Dec 2026: the day stops after this many R lost (sum of counted results, in R). One stop-out costs 1R however wide the stop is,
+  // while the dollar limit blocked the whole day after a single normal loss (avg loss $18 > $15). 0 returns to the dollar limit.
+  dailyLossStopR: 2,
   cooldownLosses: 2,      // consecutive losses that pause recommendations for 30 min
   probMinT1: 0.45,        // minimum probability of reaching target 1 before the stop
   evMin: 0.15,            // minimum expected value (in R, after costs) of the chosen target
@@ -68,6 +71,10 @@ export const DEFAULTS = {
   // 28 Nov 2026 (lab: scale-out comparison, 6038 trades): a near first target at nearR·R sells a third and moves the stop to
   // break-even; the old targets stay for the rest. Same average result, more wins and smaller losses (plan A3).
   nearR: 1.25,
+  // 3 Dec 2026: trailing stop for scale-out plans. Once price has reached afterR·R above entry the stop follows the high at a distance
+  // of atrK 5-minute ATRs (clamped between minR and maxR times R, so it adapts to how volatile the name is), never below the existing
+  // stop. Aim: stop profit leaking after the move has shown itself (KNTK 3.2R -> 1.8R, AEHR 1.7R -> 0.4R on 1 Dec).
+  trail: { on: true, afterR: 1.0, atrK: 1.0, minR: 0.5, maxR: 1.5 },
   // 28 Nov 2026 (one week of live recs, 8 learning days): ORB5, PDH and FLAG are not recommended (tracked as shadow only);
   // at most sectorCapDay recommendations per sector per day; after stopStreakBrake stop-outs in a row no new ones that day.
   pausedSetups: ['ORB5', 'PDH', 'FLAG'],

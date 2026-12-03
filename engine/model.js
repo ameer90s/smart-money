@@ -80,9 +80,13 @@ export function dropSource(src) {
   return before - m.samples.length;
 }
 
+// Live outcomes (src 'live') count LIVE_W times a replayed one: replay is the old market, live is the one we trade now.
+const LIVE_W = 3;
+const wOf = (s) => (s.src === 'live' ? LIVE_W : 1);
 function rate(list, r, prior) {
-  const hits = list.reduce((a, s) => a + (s.mfe >= r ? 1 : 0), 0);
-  return { p: (hits + K * prior) / (list.length + K), n: list.length };
+  let hits = 0, w = 0;
+  for (const s of list) { const x = wOf(s); w += x; if (s.mfe >= r) hits += x; }
+  return { p: (hits + K * prior) / (w + K), n: list.length };
 }
 
 export function prob(setup, r, feats = {}) {
@@ -139,7 +143,7 @@ export function addCalib(pred, hit) {
 }
 
 export function calibration() {
-  const bins = [[0.4, 0.5], [0.5, 0.6], [0.6, 0.7], [0.7, 0.8], [0.8, 1.01]];
+  const bins = [[0, 0.2], [0.2, 0.3], [0.3, 0.4], [0.4, 0.5], [0.5, 0.6], [0.6, 0.7], [0.7, 1.01]]; // target-1 probabilities are mostly below 40%
   return bins.map(([lo, hi]) => {
     const xs = load().calib.filter((c) => c.p >= lo && c.p < hi);
     return { range: `${Math.round(lo * 100)}–${Math.min(100, Math.round(hi * 100))}%`, n: xs.length, hit: xs.length ? xs.reduce((a, c) => a + c.h, 0) / xs.length : null };
