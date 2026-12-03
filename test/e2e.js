@@ -11,7 +11,7 @@ const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sm-e2e-'));
 const startIso = process.env.SIM_START || `${DAY}T14:20:00Z`; // 09:20 New York (EST)
 const env = {
   ...process.env,
-  SIM_START: startIso, SIM_SPEED: process.env.SIM_SPEED || '20', MOCK_DAY: DAY, MOCK_PORT: String(PORT),
+  PAUSED_SETUPS: 'ORB5,PDH,FLAG', SIM_START: startIso, SIM_SPEED: process.env.SIM_SPEED || '20', MOCK_DAY: DAY, MOCK_PORT: String(PORT),
   ALPACA_KEY: 'k', ALPACA_SECRET: 's', ALPACA_FEED: 'iex',
   ALPACA_DATA_URL: `http://localhost:${PORT}`, ALPACA_TRADING_URL: `http://localhost:${PORT}`, ALPACA_STREAM_URL: `ws://localhost:${PORT}`,
   FINNHUB_KEY: 'f', FINNHUB_URL: `http://localhost:${PORT}/fh`,

@@ -39,7 +39,7 @@ const mkRecs = (cfg = {}) => { const r = new Recs({ cfg: { ...DEFAULTS, ...cfg }
 const mkRec = (id, sector, status, exitReason, closedAt, setup = 'VWAP') => ({ id, sym: id, sector, status, exitReason, closedAt, setup, counted: true, ...(status === 'closed' ? { result: { net: /الوقف/.test(exitReason) ? -5 : 5, r: 0 } } : {}) });
 t('guard: paused setups are blocked', () => {
   const r = mkRecs(); for (const s of ['ORB5', 'PDH', 'FLAG']) assert.ok(r.guard('AAA', {}, s, 'XLK').includes('paused'), s);
-  assert.ok(!r.guard('AAA', {}, 'ORB15', 'XLK').includes('paused'));
+  assert.ok(!r.guard('AAA', {}, 'EMA', 'XLK').includes('paused'));
 });
 t('guard: at most 3 recommendations per sector per day', () => {
   const r = mkRecs(); for (let i = 0; i < 3; i++) r.col.upsert(mkRec('S' + i, 'XLK', 'active'));

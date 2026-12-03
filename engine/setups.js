@@ -10,6 +10,9 @@ export const SETUP_LABELS = {
   PMH: 'اختراق أعلى ما قبل الافتتاح',
   PDH: 'اختراق أعلى اليوم السابق',
   EMA: 'أول ارتداد EMA9',
+  EMA20: 'ارتداد EMA20 في اتجاه صاعد',
+  EMA50: 'ارتداد EMA50 في اتجاه صاعد',
+  EMAX: 'تقاطع EMA9 فوق EMA20',
   DIP: 'شراء الهبوط بعد انعكاس',
 };
 
@@ -22,6 +25,7 @@ export function buildCtx(bars, openMs, { pdh = null, atrD = null } = {}) {
   const closes = rth.map((b) => b.c);
   const e9 = emaSeries(closes, 9);
   const e20 = emaSeries(closes, 20);
+  const e50 = emaSeries(closes, 50);
   const b5 = aggregate(rth, 5, openMs);
   let a5 = b5.length >= 3 ? atr(b5, 14) : atr(rth, 14) * Math.sqrt(5);
   if (atrD) a5 = Math.max(a5, atrD / 40); // floor so a quiet first bar does not shrink stops to nothing
@@ -29,7 +33,7 @@ export function buildCtx(bars, openMs, { pdh = null, atrD = null } = {}) {
   const o5 = first(5), o15 = first(15);
   const last = rth[rth.length - 1];
   return {
-    rth, pm, vw, e9, e20, a5, last,
+    rth, pm, vw, e9, e20, e50, a5, last,
     vwap: vw[vw.length - 1],
     pmHigh: pm.length ? Math.max(...pm.map((b) => b.h)) : null,
     pdh,
@@ -119,6 +123,25 @@ export function detect(ctx) {
     const push = Math.max(...rth.slice(s0).map((b, i) => b.c - ctx.e20[s0 + i]));
     if (e9 > e20 && push >= 1.5 * a && last.l <= e9 + 0.1 * a && last.c >= e20 && last.c >= vwap) {
       add('EMA', last.h + tick(last.h), Math.min(lowest(rth, 3), e20) - 0.05 * a);
+    }
+  }
+
+  // 5b. Other EMA family members (3 Dec 2026), measured by the lab and audited live before any of them may recommend.
+  // EMA20 / EMA50: a pullback that touches the 20 / 50 EMA inside an up-trend (9 > 20 > 50), closing back above it and above VWAP.
+  // EMAX: the 9 EMA crossed above the 20 EMA within the last 3 bars, price above VWAP and above both averages.
+  if (n >= 25) {
+    const e9 = ctx.e9[n - 1], e20 = ctx.e20[n - 1], e50 = ctx.e50[n - 1];
+    const s0 = Math.max(0, n - 30);
+    const push = Math.max(...rth.slice(s0).map((b, i) => b.c - ctx.e20[s0 + i]));
+    if (e9 > e20 && e20 > e50 && push >= 1.5 * a && last.l <= e20 + 0.1 * a && last.c >= e20 && last.c >= vwap && last.c > last.o) {
+      add('EMA20', last.h + tick(last.h), Math.min(lowest(rth, 3), e20) - 0.05 * a);
+    }
+    if (n >= 55 && e9 > e20 && e20 > e50 && last.l <= e50 + 0.15 * a && last.c >= e50 && last.c >= vwap && last.c > last.o) {
+      add('EMA50', last.h + tick(last.h), Math.min(lowest(rth, 3), e50) - 0.05 * a);
+    }
+    const x = (k) => ctx.e9[n - 1 - k] <= ctx.e20[n - 1 - k];
+    if (e9 > e20 && (x(1) || x(2) || x(3)) && last.c > e9 && last.c >= vwap && ctx.e20[n - 1] >= ctx.e20[n - 4]) {
+      add('EMAX', last.h + tick(last.h), Math.min(lowest(rth, 4), e20) - 0.05 * a);
     }
   }
 

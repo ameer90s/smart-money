@@ -65,7 +65,9 @@ export const DEFAULTS = {
   learnEvFloor: -1.2,          // of signals by probability and by expected value); the normal gates only log
   stateMinN: 30,               // a setup with at least this many cases in the current market state...
   stateBadEv: -0.15,           // ...and a shrunk mean below this takes no primary slot there: it is tracked only
-  recSetups: ['ORB5', 'ORB15', 'VWAP', 'FLAG', 'EMA', 'DIP', 'PMH', 'PDH'], // setups that may become recommendations
+  // 3 Dec 2026: recSetups is the set of setups that are looked for everywhere (also on names outside the watchlist) and audited;
+  // who may actually recommend is decided by pausedSetups below (everything except EMA is paused).
+  recSetups: ['ORB5', 'ORB15', 'VWAP', 'FLAG', 'EMA', 'EMA20', 'EMA50', 'EMAX', 'DIP', 'PMH', 'PDH'],
   recMinN: 30,                 // other setups qualify once the model has this many trades for them...
   recMinEv: 0.10,              // ...and their expected value (R, shrunk, adjusted for the market state) reaches this
   // 28 Nov 2026 (lab: scale-out comparison, 6038 trades): a near first target at nearR·R sells a third and moves the stop to
@@ -77,10 +79,13 @@ export const DEFAULTS = {
   trail: { on: true, afterR: 1.0, atrK: 1.0, minR: 0.5, maxR: 1.5 },
   // 28 Nov 2026 (one week of live recs, 8 learning days): ORB5, PDH and FLAG are not recommended (tracked as shadow only);
   // at most sectorCapDay recommendations per sector per day; after stopStreakBrake stop-outs in a row no new ones that day.
-  pausedSetups: ['ORB5', 'PDH', 'FLAG'],
+  // 3 Dec 2026: every setup except EMA is stopped (still detected, simulated and audited, so the lab and the live audit keep measuring them).
+  // EMA20, EMA50 and EMAX are new members of the EMA family: tracked only until the lab and the live audit show an edge.
+  // PAUSED_SETUPS (comma list) overrides it, used by the end-to-end test whose mock day was built around the older setups.
+  pausedSetups: process.env.PAUSED_SETUPS != null ? process.env.PAUSED_SETUPS.split(',').filter(Boolean) : ['ORB5', 'ORB15', 'VWAP', 'FLAG', 'DIP', 'PMH', 'PDH', 'EMA20', 'EMA50', 'EMAX'],
   sectorCapDay: 3,
   stopStreakBrake: 3,
-  fixedR: { DIP: 1.5 },        // single target at k·R, sell everything there (as tested in the lab)
+  fixedR: { DIP: 1.5, EMA: 1 }, // EMA sells everything at 1R: lab win rate 50-56% before costs (0.07, 0.01, 0.12R in three blocks)        // single target at k·R, sell everything there (as tested in the lab)
   stopAtrMinBy: { DIP: 1.0 },  // per-setup minimum stop distance in 5-minute ATRs
   trialGross: true,            // trial week: probability/value gates before fees (fees still shown and charged)
   inplayMax: 20,               // names kept on the stream after leaving the watchlist (for the dip setup)
