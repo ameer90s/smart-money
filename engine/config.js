@@ -73,6 +73,12 @@ export const DEFAULTS = {
   // 28 Nov 2026 (lab: scale-out comparison, 6038 trades): a near first target at nearR·R sells a third and moves the stop to
   // break-even; the old targets stay for the rest. Same average result, more wins and smaller losses (plan A3).
   nearR: 1.25,
+  // 4 Dec 2026: quality gate. A signal needs all three factors (market not down, price above the daily EMA50, 3+ stories in 24h).
+  // Lab, 6751 trades: score 3 = +0.08R, 2 = -0.06R, 1 = -0.13R, 0 = -0.22R; EMAX and ORB15 at score 3: +0.15R, positive in three time blocks.
+  // Unknown parts (data missing) do not block. QUALITY_GATE=0 turns the gate off (the end-to-end test); the score is recorded either way.
+  qualityGate: process.env.QUALITY_GATE !== '0', minQuality: 3, qualityMinNews: 3,
+  // One recommendation per stock per day, whatever the setup (the same stock fired up to five times a day and inflated the averages).
+  onePerStockDay: true,
   // 3 Dec 2026: trailing stop for scale-out plans. Once price has reached afterR·R above entry the stop follows the high at a distance
   // of atrK 5-minute ATRs (clamped between minR and maxR times R, so it adapts to how volatile the name is), never below the existing
   // stop. Aim: stop profit leaking after the move has shown itself (KNTK 3.2R -> 1.8R, AEHR 1.7R -> 0.4R on 1 Dec).

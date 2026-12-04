@@ -51,11 +51,11 @@ export class Recs {
     }
     // One open counted trade at a time. In the learning phase a new recommendation is still issued (tracked only).
     if (!cfg.learnPhase && this.active().length) why.push('busy');
-    if (this.all().some((r) => r.sym === sym && (!cfg.learnPhase || !setupType || r.setup === setupType))) why.push('dup');
+    if (this.all().some((r) => r.sym === sym && (!cfg.learnPhase || cfg.onePerStockDay || !setupType || r.setup === setupType))) why.push('dup');
     return why;
   }
 
-  issue({ it, setup, plan, feats, market, sh, events, trackOnly = false }) {
+  issue({ it, setup, plan, feats, market, sh, events, quality = null, trackOnly = false }) {
     const t = now();
     // The first recommendation while no counted one is open has priority and counts; later ones are tracked only.
     const counted = !trackOnly && !this.active().some((r) => r.counted !== false);
@@ -63,6 +63,7 @@ export class Recs {
       id: `${this.day}-${it.sym}-${setup.type}`, counted, day: this.day, sym: it.sym, name: it.name, version: VERSION,
       firedAt: t, firedNy: ny(t).hm, validUntil: t + 15 * 60000,
       setup: setup.type, label: setup.label, sector: it.sector,
+      ...(quality ? { quality } : {}),
       plan, status: 'active', stopNow: plan.stop, tn: false, t1: false, t2: false, t3: false,
       maxP: plan.entry, minP: plan.entry, last: plan.entry,
       sh: sh ? { st: sh.st, why: sh.why, dr: sh.dr, cr: sh.cr } : null,

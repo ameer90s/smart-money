@@ -9,7 +9,7 @@ import { STATES } from './regime.js';
 import { warn } from './log.js';
 
 const CAUSE_AR = { noise: 'وقف داخل ضجيج السهم', ext: 'دخول ممتد بعد دفعة', market: 'السوق انعكس', late: 'اكتشاف متأخر', spread: 'سيولة أو سبريد', time: 'لم يتحرك (خروج بالوقت)', other: 'أخرى' };
-const FAIL_AR = { prob: 'الاحتمال', ev: 'القيمة المتوقعة', rr: 'العائد للمخاطرة', cost: 'التكلفة', stop: 'وقف بعيد', spread: 'السبريد', ext: 'الامتداد', window: 'خارج الوقت', max: 'الحد اليومي', dailyLoss: 'حد الخسارة', cooldown: 'التهدئة', dup: 'تكرار', earnings: 'يوم أرباح', market: 'السوق هابط', shadow: 'نمط للمراقبة فقط', paused: 'نمط موقوف بقرارك', chase: 'مطاردة (السعر ارتفع بعد دخول المراقبة)', busy: 'صفقة مفتوحة', probFloor: 'احتمال شبه معدوم', evFloor: 'قيمة متوقعة سيئة جداً' };
+const FAIL_AR = { prob: 'الاحتمال', ev: 'القيمة المتوقعة', rr: 'العائد للمخاطرة', cost: 'التكلفة', stop: 'وقف بعيد', spread: 'السبريد', ext: 'الامتداد', window: 'خارج الوقت', max: 'الحد اليومي', dailyLoss: 'حد الخسارة', cooldown: 'التهدئة', dup: 'تكرار', earnings: 'يوم أرباح', market: 'السوق هابط', shadow: 'نمط للمراقبة فقط', paused: 'نمط موقوف بقرارك', chase: 'مطاردة (السعر ارتفع بعد دخول المراقبة)', busy: 'صفقة مفتوحة', quality: 'جودة الإشارة (السوق/اليومي/الأخبار)', probFloor: 'احتمال شبه معدوم', evFloor: 'قيمة متوقعة سيئة جداً' };
 
 // Arabic counted nouns: 3–10 take the plural, 11 and up the singular.
 const cn = (k, plural, singular) => `${k} ${k >= 3 && k <= 10 ? plural : singular}`;
@@ -45,8 +45,38 @@ function recent(nDays) {
 
 // Compare every filter on the same sample: how many signals it stopped, how many of those reached 1R,
 // and what they would have earned. Accepted signals are the baseline. Sim data comes from the audit.
+// First signal per stock per day only (the same stock fired up to five times a day and inflated the counts).
+export function firstPerStockDay(sig) {
+  const seen = new Set();
+  return [...sig].sort((a, b) => (a.firedAt || 0) - (b.firedAt || 0)).filter((s) => { const k = `${s.day}|${s.sym}`; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+
+// Costs are not in sim.r (no spread, no commission), so these filters are never judged as "rejecting winners" from it.
+const COST_FILTERS = new Set(['spread', 'cost', 'quality0']);
+
+// Per filter, on the deduped sample: what the signals it stopped would have earned (R, before costs), in both halves of the window.
+// Verdict: "protects" if they lose, "rejects winners" only if they win in BOTH halves with n >= 10 and beat the accepted baseline.
+export function filterAudit(sig, minN = 10) {
+  const rows = firstPerStockDay(sig.filter((s) => s.sim && typeof s.sim.r === 'number'));
+  if (!rows.length) return [];
+  const days = [...new Set(rows.map((s) => s.day))].sort();
+  const cut = days[Math.floor(days.length / 2)];
+  const avg = (xs) => (xs.length ? xs.reduce((a, s) => a + s.sim.r, 0) / xs.length : null);
+  const accepted = rows.filter((s) => s.accepted !== false);
+  const base = avg(accepted);
+  const by = {};
+  for (const s of rows) if (s.accepted === false) for (const k of new Set(s.why && s.why.length ? s.why : ['other'])) (by[k] = by[k] || []).push(s);
+  return Object.entries(by).map(([rule, a]) => {
+    const h1 = a.filter((s) => s.day < cut), h2 = a.filter((s) => s.day >= cut);
+    const r = avg(a), r1 = avg(h1), r2 = avg(h2);
+    let verdict = 'few';
+    if (a.length >= minN) verdict = r < 0 ? 'protects' : (r1 > 0 && r2 > 0 && (base == null || r > base) && !COST_FILTERS.has(rule)) ? 'rejects' : 'unclear';
+    return { rule, n: a.length, avgR: +r.toFixed(2), reached1R: a.filter((s) => s.sim.mfe >= 1).length, h1: r1 == null ? null : +r1.toFixed(2), h2: r2 == null ? null : +r2.toFixed(2), n1: h1.length, n2: h2.length, verdict };
+  }).sort((x, y) => y.n - x.n);
+}
+
 export function filterCompare(sig) {
-  const rows = sig.filter((s) => s.sim && typeof s.sim.mfe === 'number');
+  const rows = firstPerStockDay(sig.filter((s) => s.sim && typeof s.sim.mfe === 'number'));
   const by = {};
   for (const s of rows) {
     const keys = s.accepted === false ? (s.why && s.why.length ? s.why : ['other']) : ['accepted', ...(s.weak || [])];
@@ -77,9 +107,7 @@ export function rulesReport(day) {
   const nL = losers.length || 1;
   const causeList = Object.entries(causes).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ k, label: CAUSE_AR[k], pct: Math.round((v / nL) * 100), n: v }));
 
-  const missed = audited.filter((s) => !s.accepted && s.sim.t1);
-  const missedBy = {};
-  for (const s of missed) for (const f of s.why || []) (missedBy[f] = missedBy[f] || []).push(s);
+  const fa = filterAudit(sig);
 
   const bullets = [];
   const closed = today.recs.filter((r) => r.status === 'closed' && r.counted !== false);
@@ -96,14 +124,28 @@ export function rulesReport(day) {
   const tAll = today.sig.filter((s) => s.sim);
   if (tAll.length) bullets.push(`إشارات اليوم ${tAll.length}: متوسط ${(tAll.reduce((a, s) => a + s.sim.r, 0) / tAll.length).toFixed(2)}R بالمحاكاة.`);
 
+  // Daily filter audit: which filters protect and which reject winners (deduped, two halves, never auto-applied).
+  const rej = fa.filter((x) => x.verdict === 'rejects'), prot = fa.filter((x) => x.verdict === 'protects');
+  if (fa.length) {
+    const fmt = (x) => `${FAIL_AR[x.rule] || x.rule} (${x.n}، ${x.avgR >= 0 ? '+' : ''}${x.avgR.toFixed(2)}R)`;
+    bullets.push(`تدقيق الفلاتر (أول إشارة لكل سهم باليوم، آخر ${recent(10).days.length} أيام): ${prot.length ? `تحمي: ${prot.slice(0, 5).map(fmt).join('، ')}` : 'ما في فلتر ثبت إنه يحمي'}${rej.length ? `. ترفض رابحة بالنصفين: ${rej.slice(0, 4).map(fmt).join('، ')}` : '. ما في فلتر ثبت إنه يرفض رابحة بالنصفين'}.`);
+  }
+  const qs = firstPerStockDay(audited.filter((s) => s.quality));
+  if (qs.length >= 10) {
+    const g = (k) => qs.filter((s) => (s.quality.score || 0) + (s.quality.unknown || 0) >= k);
+    const a3 = g(3), b = qs.filter((s) => (s.quality.score || 0) + (s.quality.unknown || 0) < 3);
+    const m = (xs) => (xs.length ? (xs.reduce((a, s) => a + s.sim.r, 0) / xs.length).toFixed(2) : '—');
+    bullets.push(`جودة الإشارة: الكاملة (3 من 3) ${a3.length} إشارة متوسطها ${m(a3)}R، والأقل ${b.length} إشارة متوسطها ${m(b)}R.`);
+  }
+
   // Proposals with a what-if computed on recorded signals.
   const props = [];
   const avgR = (xs) => (xs.length ? xs.reduce((a, s) => a + s.sim.r, 0) / xs.length : 0);
   if ((causes.noise || 0) / nL >= 0.35 && losers.length >= 8) props.push({ id: 'stop-floor', aspect: 'الوقف', text: 'ارفع أقل مسافة للوقف من 0.5 إلى 0.7 ATR 5د مع تقليل الكمية', why: `${Math.round((causes.noise / nL) * 100)}% من آخر ${cn(losers.length, 'خسائر', 'خسارة')} كانت «${CAUSE_AR.noise}»: السهم ضرب الوقف ورجع وصل الهدف 1`, effect: 'وقف أبعد شوي يتحمل ضجيج السهم، والكمية تقل عشان تبقى المخاطرة نفسها بالدولار' });
   if ((causes.ext || 0) / nL >= 0.25 && losers.length >= 8) props.push({ id: 'ext-max', aspect: 'الدخول', text: 'خفّض أقصى امتداد عن VWAP من 2.0 إلى 1.5 ATR', why: `${Math.round((causes.ext / nL) * 100)}% من آخر ${cn(losers.length, 'خسائر', 'خسارة')} كانت «${CAUSE_AR.ext}»: الدخول جا بعد ما السهم ارتفع كثير عن متوسطه`, effect: 'يرفض الدخول لما يكون السهم ممتد، ويقل عدد التوصيات المتأخرة' });
-  for (const [f, xs] of Object.entries(missedBy)) {
-    if (xs.length < 5) continue;
-    props.push({ id: `relax-${f}`, aspect: f === 'window' ? 'التوقيت' : f === 'prob' || f === 'ev' ? 'الاحتمال' : 'الاكتشاف', text: `راجع شرط «${FAIL_AR[f] || f}»: رفض ${cn(xs.length, 'فرص', 'فرصة')} وصلت الهدف 1`, why: `الشرط رفض ${cn(xs.length, 'إشارات', 'إشارة')}، ولما أعدت تشغيلها على البيانات الكاملة وصلت الهدف 1، ومتوسطها ${avgR(xs).toFixed(2)}R`, effect: `تخفيف هالشرط يزيد التوصيات. نحتاج نتأكد إنه ما يدخل صفقات خاسرة أكثر من الفرص اللي يكسبها` });
+  // A relax proposal only when the filter's rejected signals (one per stock per day) won in both halves of the window and beat the accepted ones.
+  for (const f of fa.filter((x) => x.verdict === 'rejects')) {
+    props.push({ id: `relax-${f.rule}`, aspect: f.rule === 'window' ? 'التوقيت' : f.rule === 'prob' || f.rule === 'ev' ? 'الاحتمال' : 'الاكتشاف', text: `راجع شرط «${FAIL_AR[f.rule] || f.rule}»: يرفض إشارات رابحة`, why: `${cn(f.n, 'إشارات', 'إشارة')} مرفوضة (أول إشارة لكل سهم باليوم) متوسطها ${f.avgR >= 0 ? '+' : ''}${f.avgR.toFixed(2)}R، ورابحة في نصفي الفترة (${f.h1 >= 0 ? '+' : ''}${f.h1.toFixed(2)} و${f.h2 >= 0 ? '+' : ''}${f.h2.toFixed(2)})`, effect: 'تخفيف هالشرط يزيد التوصيات. يُطبّق فقط بموافقتك، ونقيسه بعدها' });
   }
   // Pause proposals only for setups that can recommend. A one-target setup is judged on its
   // average result (time exits included), not on how often it reaches the target.
@@ -126,7 +168,7 @@ export function rulesReport(day) {
   props.push(...dynProposals());
   props.push(...extProposals());
   props.push(...confirmProposals());
-  return { day, at: Date.now(), source: 'rules', bullets, causes: causeList, proposals: props, losers: losers.length, filters: filterCompare(sig), filtersWeek: filterCompare(weekSig(day)) };
+  return { day, at: Date.now(), source: 'rules', bullets, causes: causeList, proposals: props, losers: losers.length, filters: filterCompare(sig), filterAudit: fa, filtersWeek: filterCompare(weekSig(day)) };
 }
 
 const AUTH_WAYS = [
