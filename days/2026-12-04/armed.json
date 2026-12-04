@@ -1,1 +1,1 @@
-[{"sym":"KRT","type":"DIP","trigger":36.51,"stop":36.2565,"inplay":true,"t":1796397480063,"until":1796397660063,"outcome":"expired","endAt":1796397660522,"price":36.4812}]
+[{"sym":"KRT","type":"DIP","trigger":36.51,"stop":36.2565,"inplay":true,"t":1796397480063,"until":1796397660063,"outcome":"expired","endAt":1796397660522,"price":36.4812},{"sym":"KRT","type":"DIP","trigger":36.55,"stop":36.3394,"inplay":true,"t":1796397840081,"until":1796398020081,"outcome":"fired","endAt":1796397843864,"price":36.6}]
