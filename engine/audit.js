@@ -4,6 +4,7 @@ import { alpaca } from './alpaca.js';
 import { isoNy, nyToUtc, hmToMin } from './clock.js';
 import { DayCollection, readJSON, writeJSON, dayRel } from './store.js';
 import { simulate } from './simulate.js';
+import { exitArms, entryOutcome } from './arms.js';
 import { profileSim, recordProfiles } from './profiles.js';
 import { ms } from './indicators.js';
 import { stateTimeline } from './regime.js';
@@ -55,6 +56,8 @@ export async function auditDay(day, cfg) {
     const b = bars[s.sym] || [];
     const sim = simulate(b, s.firedAt, s.plan, { flatMs, timeStopMin: cfg.timeStopMin, trail: cfg.trail });
     s.sim = sim;
+    try { sim.arms = exitArms(b, s.firedAt, s.plan, { flatMs, trail: cfg.trail }); } catch (e) { warn('arms', e); }
+    s.entryOut = entryOutcome(sim, s.firedAt);
     if (s.profile) { const prof = (cfg.profiles || []).find((p) => p.id === s.profile); if (prof) s.profileSim = profileSim(b, s.firedAt, s.plan, prof, { flatMs, timeStopMin: cfg.timeStopMin }); }
     signals.upsert(s);
     const structuralFail = (s.plan.fails || []).some((f) => STRUCTURAL.has(f));
@@ -68,6 +71,8 @@ export async function auditDay(day, cfg) {
     const b = bars[r.sym] || [];
     const sim = simulate(b, r.firedAt, r.plan, { flatMs, timeStopMin: cfg.timeStopMin, trail: cfg.trail });
     r.sip = sim;
+    try { sim.arms = exitArms(b, r.firedAt, r.plan, { flatMs, trail: cfg.trail }); } catch (e) { warn('arms', e); }
+    r.entryOut = entryOutcome(sim, r.firedAt);
     if (!r.calibrated) { model.addCalib(r.plan.targets[0].prob, sim.t1); r.calibrated = true; }
     recs.upsert(r);
   }

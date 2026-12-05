@@ -7,6 +7,7 @@ import { readJSON, writeJSON, dayRel, listDays } from './store.js';
 import * as model from './model.js';
 import { STATES } from './regime.js';
 import { warn } from './log.js';
+import { ny } from './clock.js';
 
 const CAUSE_AR = { noise: 'وقف داخل ضجيج السهم', ext: 'دخول ممتد بعد دفعة', market: 'السوق انعكس', late: 'اكتشاف متأخر', spread: 'سيولة أو سبريد', time: 'لم يتحرك (خروج بالوقت)', other: 'أخرى' };
 const FAIL_AR = { prob: 'الاحتمال', ev: 'القيمة المتوقعة', rr: 'العائد للمخاطرة', cost: 'التكلفة', stop: 'وقف بعيد', spread: 'السبريد', ext: 'الامتداد', window: 'خارج الوقت', max: 'الحد اليومي', dailyLoss: 'حد الخسارة', cooldown: 'التهدئة', dup: 'تكرار', earnings: 'يوم أرباح', market: 'السوق هابط', shadow: 'نمط للمراقبة فقط', paused: 'نمط موقوف بقرارك', chase: 'مطاردة (السعر ارتفع بعد دخول المراقبة)', busy: 'صفقة مفتوحة', quality: 'جودة الإشارة (السوق واليومي)', probFloor: 'احتمال شبه معدوم', evFloor: 'قيمة متوقعة سيئة جداً' };
@@ -107,6 +108,57 @@ export function factorAudit(sig, minN = 10) {
   return out;
 }
 
+// ---- This week's focus: entry timing / early detection, and targets / exits. Both are measured on live signals, deduped to the first per stock per day.
+const ENTRY_FEATS = [
+  ['body', 'جسم شمعة الاختراق'], ['closePos', 'إغلاق الشمعة قرب القمة'], ['volX', 'حجم شمعة الاختراق (×10 شموع)'], ['rngAtr', 'مدى الشمعة (ATR)'],
+  ['comp', 'ضيق القاعدة قبلها (ATR، الأصغر أضيق)'], ['gapR', 'تجاوز السعر للمشغّل (R)'], ['waitSec', 'ثواني الانتظار قبل اللمس'], ['riskAtr', 'مسافة الوقف (ATR)'],
+];
+const median = (v) => { const a = [...v].sort((x, y) => x - y); return a.length ? (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2) : null; };
+
+// Share of entries that reversed at once (stopped inside 10 minutes without reaching +0.15R), overall and split by each entry feature at its median.
+// A feature "protects" only when entries above the median reverse less (or more, "worsens") by at least 5 points in BOTH halves of the window, 8+ entries each side.
+export function entryAudit(sig) {
+  const rows = firstPerStockDay(sig.filter((s) => s.entryOut && s.sim && typeof s.sim.r === 'number'));
+  if (!rows.length) return null;
+  const days = [...new Set(rows.map((s) => s.day))].sort(), cut = days[Math.floor(days.length / 2)];
+  const rate = (xs) => (xs.length ? xs.filter((s) => s.entryOut === 'instant').length / xs.length : null);
+  const avg = (xs) => (xs.length ? xs.reduce((a, s) => a + s.sim.r, 0) / xs.length : null);
+  const kinds = { instant: 0, reversal: 0, ran: 0, flat: 0 };
+  for (const s of rows) kinds[s.entryOut] = (kinds[s.entryOut] || 0) + 1;
+  const feats = [];
+  for (const [k, name] of ENTRY_FEATS) {
+    const have = rows.filter((s) => s.entry && typeof s.entry[k] === 'number');
+    if (have.length < 20) continue;
+    const med = median(have.map((s) => s.entry[k]));
+    const hi = (xs) => xs.filter((s) => s.entry[k] > med), lo = (xs) => xs.filter((s) => s.entry[k] <= med);
+    if (!hi(have).length || !lo(have).length) continue; // a constant feature has nothing to split
+    const d = (xs) => (hi(xs).length >= 8 && lo(xs).length >= 8 ? rate(hi(xs)) - rate(lo(xs)) : null);
+    const d1 = d(have.filter((s) => s.day < cut)), d2 = d(have.filter((s) => s.day >= cut));
+    const verdict = d1 != null && d2 != null && d1 <= -0.05 && d2 <= -0.05 ? 'protects' : d1 != null && d2 != null && d1 >= 0.05 && d2 >= 0.05 ? 'worsens' : 'unclear';
+    feats.push({ k, name, median: +med.toFixed(2), n: have.length, instantHi: +rate(hi(have)).toFixed(2), instantLo: +rate(lo(have)).toFixed(2), rHi: +avg(hi(have)).toFixed(2), rLo: +avg(lo(have)).toFixed(2), d1: d1 == null ? null : +d1.toFixed(2), d2: d2 == null ? null : +d2.toFixed(2), verdict });
+  }
+  return { n: rows.length, kinds, instantRate: +rate(rows).toFixed(2), feats };
+}
+
+// Every way of exiting on the same entries, net of spread, against the live exit (sim.r). "better" = beats the live exit in both halves, 10+ entries each.
+export const ARM_AR = { f1: 'خروج كامل عند 1R', f15: 'خروج كامل عند 1.5R', f2: 'خروج كامل عند 2R', f3: 'خروج كامل عند 3R', hold: 'إمساك حتى الإغلاق', trail: 'وقف متحرك (الحالي)', trailWide: 'وقف متحرك أوسع', trailTight: 'وقف متحرك أضيق', live: 'الإدارة الحالية (نصف عند الهدف 1)' };
+export function exitArmsAudit(sig) {
+  const rows = firstPerStockDay(sig.filter((s) => s.sim && s.sim.arms && s.plan && s.plan.R > 0));
+  if (rows.length < 5) return null;
+  const days = [...new Set(rows.map((s) => s.day))].sort(), cut = days[Math.floor(days.length / 2)];
+  const cost = (s) => (s.plan.spread || 0) / s.plan.R;
+  const val = (s, k) => (k === 'live' ? s.sim.r - cost(s) : typeof s.sim.arms[k] === 'number' ? s.sim.arms[k] - cost(s) : null);
+  const avg = (xs, k) => { const v = xs.map((s) => val(s, k)).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const out = [];
+  for (const k of ['live', 'f1', 'f15', 'f2', 'f3', 'hold', 'trail', 'trailWide', 'trailTight']) {
+    const h1 = rows.filter((s) => s.day < cut), h2 = rows.filter((s) => s.day >= cut);
+    const diff = (xs) => (xs.length >= 10 ? avg(xs, k) - avg(xs, 'live') : null);
+    const d1 = diff(h1), d2 = diff(h2);
+    out.push({ arm: k, name: ARM_AR[k], n: rows.length, avgR: +avg(rows, k).toFixed(2), h1: avg(h1, k) == null ? null : +avg(h1, k).toFixed(2), h2: avg(h2, k) == null ? null : +avg(h2, k).toFixed(2), better: k !== 'live' && d1 != null && d2 != null && d1 > 0 && d2 > 0 });
+  }
+  return out.sort((a, b) => b.avgR - a.avgR);
+}
+
 export function filterCompare(sig) {
   const rows = firstPerStockDay(sig.filter((s) => s.sim && typeof s.sim.mfe === 'number'));
   const by = {};
@@ -162,6 +214,17 @@ export function rulesReport(day) {
     const fmt = (x) => `${FAIL_AR[x.rule] || x.rule} (${x.n}، ${x.avgR >= 0 ? '+' : ''}${x.avgR.toFixed(2)}R)`;
     bullets.push(`تدقيق الفلاتر (أول إشارة لكل سهم باليوم، آخر ${recent(10).days.length} أيام): ${prot.length ? `تحمي: ${prot.slice(0, 5).map(fmt).join('، ')}` : 'ما في فلتر ثبت إنه يحمي'}${rej.length ? `. ترفض رابحة بالنصفين: ${rej.slice(0, 4).map(fmt).join('، ')}` : '. ما في فلتر ثبت إنه يرفض رابحة بالنصفين'}.`);
   }
+  const ea = entryAudit(sig), xa = exitArmsAudit(sig);
+  if (ea) {
+    const k = ea.kinds, pct = (v) => Math.round((v / ea.n) * 100);
+    bullets.push(`الدخول (أول إشارة لكل سهم، ${ea.n}): انعكاس فوري ${pct(k.instant)}% · انعكاس بعد ربح بسيط ${pct(k.reversal)}% · وصل 1R ${pct(k.ran)}% · بقي مكانه ${pct(k.flat)}%.`);
+    const good = ea.feats.filter((f) => f.verdict === 'protects');
+    if (good.length) bullets.push(`يقلل الانعكاس الفوري بالنصفين: ${good.slice(0, 3).map((f) => `${f.name} فوق ${f.median} (${Math.round(f.instantHi * 100)}% مقابل ${Math.round(f.instantLo * 100)}%)`).join('، ')}.`);
+  }
+  if (xa) {
+    const best = xa[0], live = xa.find((x) => x.arm === 'live');
+    bullets.push(`الخروج على نفس الدخولات (${best.n}، بعد السبريد): الأفضل ${best.name} ${best.avgR >= 0 ? '+' : ''}${best.avgR.toFixed(2)}R مقابل الحالي ${live.avgR >= 0 ? '+' : ''}${live.avgR.toFixed(2)}R${xa.some((x) => x.better) ? `. تتفوق على الحالي بالنصفين: ${xa.filter((x) => x.better).map((x) => x.name).join('، ')}` : '. ما في طريقة تتفوق على الحالي بالنصفين'}.`);
+  }
   const fct = factorAudit(sig);
   if (fct.length) {
     const fmt = (x) => `${x.name} (مع ${x.rYes >= 0 ? '+' : ''}${x.rYes.toFixed(2)}R، بدون ${x.rNo == null ? '—' : (x.rNo >= 0 ? '+' : '') + x.rNo.toFixed(2) + 'R'})`;
@@ -181,6 +244,9 @@ export function rulesReport(day) {
   for (const x of fct.filter((y) => y.verdict === 'helps')) {
     props.push({ id: `factor-${x.name}`, aspect: 'العوامل', text: `فكّر بإضافة شرط «${x.name}»`, why: `الإشارات معه أفضل منها بدونه في نصفي الفترة (${x.d1 >= 0 ? '+' : ''}${x.d1.toFixed(2)} و${x.d2 >= 0 ? '+' : ''}${x.d2.toFixed(2)}R) على ${x.nYes} مقابل ${x.nNo} إشارة`, effect: 'يقلل التوصيات ويرفع جودتها. لا يُطبّق تلقائياً: يحتاج تعديلاً مني بعد موافقتك' });
   }
+  // Entry and exit proposals from the live audits (never applied by themselves; the change is made by hand after approval).
+  if (ea) for (const f of ea.feats.filter((x) => x.verdict === 'protects')) props.push({ id: `entry-${f.k}`, aspect: 'الدخول', text: `اشترط «${f.name}» فوق ${f.median} قبل الدخول`, why: `الدخولات فوق ${f.median} انعكست فوراً ${Math.round(f.instantHi * 100)}% مقابل ${Math.round(f.instantLo * 100)}% تحته، وبنفس الاتجاه في نصفي الفترة (${f.d1} و${f.d2})`, effect: 'يقلل الانعكاس الفوري ويقلل عدد التوصيات' });
+  if (xa) for (const x of xa.filter((y) => y.better)) props.push({ id: `exit-${x.arm}`, aspect: 'الخروج', text: `جرّب «${x.name}» بدل الإدارة الحالية`, why: `على ${x.n} دخول، متوسطها ${x.avgR >= 0 ? '+' : ''}${x.avgR.toFixed(2)}R بعد السبريد، وتتفوق على الحالية في نصفي الفترة (${x.h1} و${x.h2})`, effect: 'يغيّر طريقة الخروج فقط. الدخول والفلاتر ما تتغير' });
   const avgR = (xs) => (xs.length ? xs.reduce((a, s) => a + s.sim.r, 0) / xs.length : 0);
   if ((causes.noise || 0) / nL >= 0.35 && losers.length >= 8) props.push({ id: 'stop-floor', aspect: 'الوقف', text: 'ارفع أقل مسافة للوقف من 0.5 إلى 0.7 ATR 5د مع تقليل الكمية', why: `${Math.round((causes.noise / nL) * 100)}% من آخر ${cn(losers.length, 'خسائر', 'خسارة')} كانت «${CAUSE_AR.noise}»: السهم ضرب الوقف ورجع وصل الهدف 1`, effect: 'وقف أبعد شوي يتحمل ضجيج السهم، والكمية تقل عشان تبقى المخاطرة نفسها بالدولار' });
   if ((causes.ext || 0) / nL >= 0.25 && losers.length >= 8) props.push({ id: 'ext-max', aspect: 'الدخول', text: 'خفّض أقصى امتداد عن VWAP من 2.0 إلى 1.5 ATR', why: `${Math.round((causes.ext / nL) * 100)}% من آخر ${cn(losers.length, 'خسائر', 'خسارة')} كانت «${CAUSE_AR.ext}»: الدخول جا بعد ما السهم ارتفع كثير عن متوسطه`, effect: 'يرفض الدخول لما يكون السهم ممتد، ويقل عدد التوصيات المتأخرة' });
@@ -209,7 +275,7 @@ export function rulesReport(day) {
   props.push(...dynProposals());
   props.push(...extProposals());
   props.push(...confirmProposals());
-  return { day, at: Date.now(), source: 'rules', bullets, causes: causeList, proposals: props, losers: losers.length, filters: filterCompare(sig), filterAudit: fa, factorAudit: fct, filtersWeek: filterCompare(weekSig(day)) };
+  return { day, at: Date.now(), source: 'rules', bullets, causes: causeList, proposals: props, losers: losers.length, filters: filterCompare(sig), filterAudit: fa, factorAudit: fct, entryAudit: ea, exitArms: xa, filtersWeek: filterCompare(weekSig(day)) };
 }
 
 const AUTH_WAYS = [
@@ -223,11 +289,12 @@ async function claudeReport(day, base) {
   const { recs, sig } = recent(5);
   const compact = {
     day, rules: base,
-    recs: recs.filter((r) => r.day === day).map((r) => ({ sym: r.sym, setup: r.setup, entry: r.plan.entry, stop: r.plan.stop, t: r.plan.targets.map((x) => [x.price, x.prob]), result: r.result, sip: r.sip && { r: r.sip.r, mfe: r.sip.mfe, reason: r.sip.reason }, feats: r.snapshot && r.snapshot.feats })),
-    signals: sig.filter((s) => s.day === day && s.sim).slice(0, 40).map((s) => ({ sym: s.sym, setup: s.setup, accepted: s.accepted, why: s.why, r: s.sim.r, mfe: s.sim.mfe, ext: s.plan.ext, regime: s.regime })),
+    recs: recs.filter((r) => r.day === day).map((r) => ({ sym: r.sym, setup: r.setup, at: r.firedNy || (r.firedAt && ny(r.firedAt).hm), sector: r.snapshot && r.snapshot.feats && r.snapshot.feats.sector, quality: r.quality, frames: r.frames, brk: r.entry, entryOut: r.entryOut, arms: r.sip && r.sip.arms, entry: r.plan.entry, stop: r.plan.stop, t: r.plan.targets.map((x) => [x.price, x.prob]), result: r.result, sip: r.sip && { r: r.sip.r, mfe: r.sip.mfe, reason: r.sip.reason }, feats: r.snapshot && r.snapshot.feats })),
+    signals: sig.filter((s) => s.day === day && s.sim).slice(0, 40).map((s) => ({ sym: s.sym, setup: s.setup, at: s.firedNy, minAfterOpen: Math.round(s.minAfterOpen || 0), sector: s.feats && s.feats.sector, accepted: s.accepted, why: s.why, r: s.sim.r, mfe: s.sim.mfe, mae: s.sim.mae, ext: s.plan.ext, spreadR: s.plan.R ? +((s.plan.spread || 0) / s.plan.R).toFixed(2) : null, riskPct: s.plan.entry ? +((s.plan.R / s.plan.entry) * 100).toFixed(2) : null, regime: s.regime, quality: s.quality, frames: s.frames, brk: s.entry, entryOut: s.entryOut, arms: s.sim.arms })),
     model: model.summary(),
+    audits: { entry: base.entryAudit || null, exitArms: base.exitArms || null, factors: base.factorAudit || null, filters: base.filterAudit || null },
   };
-  const prompt = `أنت محلل تداول يومي لأسهم أمريكية شرعية (شراء فقط). هذه بيانات اليوم من برنامج Smart Money بصيغة JSON.\nحلّل أسباب الخسارة والفرص الضائعة واقترح تحسينات في أي جانب (الاكتشاف، التوقيت، نمط الدخول، الوقف، الأهداف، الإدارة، القطاعات)، وليس فقط تشديد أو تخفيف الشروط. اعتمد على الأرقام فقط ولا تخترع.\nأرجع JSON فقط بالشكل: {"bullets":["..."],"proposals":[{"aspect":"...","text":"...","why":"السبب بالأرقام","effect":"شو بيتغير لو انطبق"}]} باللهجة الخليجية المختصرة.\n\n${JSON.stringify(compact)}`;
+  const prompt = `أنت محلل تداول يومي لأسهم أمريكية شرعية (شراء فقط). هذه بيانات اليوم من برنامج Smart Money بصيغة JSON.\nحلّل أسباب الخسارة والفرص الضائعة واقترح تحسينات في أي جانب (الاكتشاف، التوقيت، نمط الدخول، الوقف، الأهداف، الإدارة، القطاعات)، وليس فقط تشديد أو تخفيف الشروط. اعتمد على الأرقام فقط ولا تخترع.\nمعنى الحقول: at = وقت الإشارة بتوقيت نيويورك، minAfterOpen = دقائق بعد الافتتاح، sector = القطاع، quality = عوامل الجودة (mkt السوق ليس هابطاً، daily فوق EMA50 اليومي، news عدد الأخبار في 24 ساعة وهو عدد وليس اتجاه الخبر)، frames = اتجاه الفريمات (كل فريم حرفان: الأول السعر فوق المتوسط السريع، الثاني السريع فوق البطيء، والشرطة = بيانات ناقصة)، brk = وصف شمعة الاختراق عند الإشارة، entryOut = كيف انتهى الدخول (instant انعكاس فوري، reversal انعكاس بعد ربح بسيط، ran وصل 1R، flat)، arms = ناتج كل طريقة خروج بالـR قبل السبريد (f1 وf15 وf2 وf3 خروج كامل عند ذلك الهدف، hold حتى الإغلاق، trail* وقف متحرك)، audits = تدقيقات جاهزة بنصفي الفترة.\nتركيز هذا الأسبوع: (1) وقت الدخول والاكتشاف المبكر لتجنب الانعكاس الفوري قبل الهدف الأول، (2) حساب الأهداف وطرق الخروج. لا تقترح تأخير الدخول أو انتظار تثبيت السعر (جُرّب ونتيجته معروفة وسيئة). لكل مشكلة تذكرها اقترح حلاً محدداً قابلاً للقياس بالأرقام، وقل أي حقل أو نمط يتأثر.\nأرجع JSON فقط بالشكل: {"bullets":["..."],"proposals":[{"aspect":"...","text":"...","why":"السبب بالأرقام","effect":"شو بيتغير لو انطبق"}]} باللهجة الخليجية المختصرة.\n\n${JSON.stringify(compact)}`;
   try {
     // Sonnet 5.5: adaptive thinking at the configured effort (default high). 'disabled' and budget_tokens are rejected (400)
     // on this model. max_tokens covers thinking plus the answer, so it is generous.

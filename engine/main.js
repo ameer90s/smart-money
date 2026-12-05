@@ -28,6 +28,7 @@ import { finnhub } from './finnhub.js';
 import * as model from './model.js';
 import { qualitySnapshot, briefQuality } from './quality.js';
 import { framesFor } from './frames.js';
+import { entryCard } from './entrycard.js';
 import * as live from './live.js';
 import { sync as gitSync } from './gitsync.js';
 import { notify } from './notify.js';
@@ -229,7 +230,7 @@ async function runDay(day, sess) {
   rt.stream = stream;
   const rules = () => dayRules(loadWeek(day), day);
 
-  const onSignal = async (it, setup) => {
+  const onSignal = async (it, setup, armedAt = null) => {
     try {
       // The quality data (daily bars, news) is fetched first; everything after it runs without a pause, so the one-per-stock check and the issue stay atomic.
       const regime0 = rt.mkt ? rt.mkt.regime : 'flat';
@@ -296,14 +297,16 @@ async function runDay(day, sess) {
       else if (cfg.chaseGate && pro.fails.includes('chase')) why.push('chase');
       // Quality score (market, daily trend, news). Recorded on every signal; below the minimum it blocks.
       if (qual && cfg.qualityGate && !(qual.ok(cfg.minQuality) || (regime === 'down' && downOk))) why.push('quality');
+      let entry = null;
+      try { entry = entryCard(it.ctx, setup, { price: it.last, armedAt, now: t }); } catch (e) { warn('entryCard', e); }
       const accepted = why.every((w) => SOFT.has(w));
       const weak = why.filter((w) => SOFT.has(w));
       const profile = matchProfile(cfg, { setup: setup.type, plan: p, minAfterOpen: it.ctx.minAfterOpen, feats: it.feats, regime });
-      const sig = { id: `${day}-${it.sym}-${setup.type}-${t}`, day, sym: it.sym, setup: setup.type, label: setup.label, firedAt: t, firedNy: ny(t).hm, plan: p, accepted, why, score: it.score, minAfterOpen: it.ctx.minAfterOpen, regime, state: mstate, ...(se.n ? { stateEv: se.ev, stateN: se.n } : {}), ...(stateBad ? { stateBad: true } : {}), ...(tuned ? { tuned: tuned.id } : {}), ...(dyn ? { dyn: dyn.id } : {}), ...(extCap ? { extCap: extCap.id } : {}), ...(conf ? { conf: conf.id } : {}), feats: it.feats, ...(qual ? { quality: briefQuality(qual) } : {}), ...(frames ? { frames } : {}), pro: { pass: pro.pass, fails: pro.fails }, ...(pro.chase ? { chase: pro.chase } : {}), version: VERSION, ...(weak.length ? { weak } : {}), ...(pausedByUser ? { pausedByUser: true } : {}), ...(profile ? { profile } : {}) };
+      const sig = { id: `${day}-${it.sym}-${setup.type}-${t}`, day, sym: it.sym, setup: setup.type, label: setup.label, firedAt: t, firedNy: ny(t).hm, plan: p, accepted, why, score: it.score, minAfterOpen: it.ctx.minAfterOpen, regime, state: mstate, ...(se.n ? { stateEv: se.ev, stateN: se.n } : {}), ...(stateBad ? { stateBad: true } : {}), ...(tuned ? { tuned: tuned.id } : {}), ...(dyn ? { dyn: dyn.id } : {}), ...(extCap ? { extCap: extCap.id } : {}), ...(conf ? { conf: conf.id } : {}), feats: it.feats, ...(qual ? { quality: briefQuality(qual) } : {}), ...(frames ? { frames } : {}), ...(entry ? { entry } : {}), pro: { pass: pro.pass, fails: pro.fails }, ...(pro.chase ? { chase: pro.chase } : {}), version: VERSION, ...(weak.length ? { weak } : {}), ...(pausedByUser ? { pausedByUser: true } : {}), ...(profile ? { profile } : {}) };
       signals.upsert(sig); signals.flush();
       log(`signal ${it.sym} ${setup.type} ${accepted ? `ACCEPTED${weak.length ? ` (weak: ${weak.join(',')})` : ''}` : `rejected (${why.join(',')})`}${profile ? ` · profile ${profile}` : ''}`);
       if (accepted) {
-        recs.issue({ it, setup, plan: p, feats: it.feats, quality: qual ? briefQuality(qual) : null, frames, market: rt.mkt, sh: recordOf(it.sym), events: R.events, trackOnly: stateBad });
+        recs.issue({ it, setup, plan: p, feats: it.feats, quality: qual ? briefQuality(qual) : null, frames, entry, market: rt.mkt, sh: recordOf(it.sym), events: R.events, trackOnly: stateBad });
         publishLive(true);
       }
     } catch (e) { warn('onSignal', e); }

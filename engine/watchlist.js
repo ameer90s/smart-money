@@ -184,7 +184,7 @@ export class Watchlist {
       if (t > x.until) { end('expired'); continue; }
       if (p != null && p >= s.trigger) {
         const R = s.trigger - s.stopStruct;
-        if (p <= s.trigger + 0.25 * R) { it.fired.add(s.type); end('fired'); this.onSignal(it, s); }
+        if (p <= s.trigger + 0.25 * R) { it.fired.add(s.type); end('fired'); this.onSignal(it, s, x.at); }
         else end('gapped');
         continue;
       }

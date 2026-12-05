@@ -55,7 +55,7 @@ export class Recs {
     return why;
   }
 
-  issue({ it, setup, plan, feats, market, sh, events, quality = null, frames = null, trackOnly = false }) {
+  issue({ it, setup, plan, feats, market, sh, events, quality = null, frames = null, entry = null, trackOnly = false }) {
     const t = now();
     // The first recommendation while no counted one is open has priority and counts; later ones are tracked only.
     const counted = !trackOnly && !this.active().some((r) => r.counted !== false);
@@ -63,7 +63,7 @@ export class Recs {
       id: `${this.day}-${it.sym}-${setup.type}`, counted, day: this.day, sym: it.sym, name: it.name, version: VERSION,
       firedAt: t, firedNy: ny(t).hm, validUntil: t + 15 * 60000,
       setup: setup.type, label: setup.label, sector: it.sector,
-      ...(quality ? { quality } : {}), ...(frames ? { frames } : {}),
+      ...(quality ? { quality } : {}), ...(frames ? { frames } : {}), ...(entry ? { entry } : {}),
       plan, status: 'active', stopNow: plan.stop, tn: false, t1: false, t2: false, t3: false,
       maxP: plan.entry, minP: plan.entry, last: plan.entry,
       sh: sh ? { st: sh.st, why: sh.why, dr: sh.dr, cr: sh.cr } : null,
