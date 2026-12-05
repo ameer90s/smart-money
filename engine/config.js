@@ -76,9 +76,13 @@ export const DEFAULTS = {
   // 4 Dec 2026: quality gate. A signal needs all three factors (market not down, price above the daily EMA50, 3+ stories in 24h).
   // Lab, 6751 trades: score 3 = +0.08R, 2 = -0.06R, 1 = -0.13R, 0 = -0.22R; EMAX and ORB15 at score 3: +0.15R, positive in three time blocks.
   // Unknown parts (data missing) do not block. QUALITY_GATE=0 turns the gate off (the end-to-end test); the score is recorded either way.
-  qualityGate: process.env.QUALITY_GATE !== '0', minQuality: 3, qualityMinNews: 3,
+  qualityGate: process.env.QUALITY_GATE !== '0', minQuality: 2, qualityMinNews: 3,
   // One recommendation per stock per day, whatever the setup (the same stock fired up to five times a day and inflated the averages).
   onePerStockDay: true,
+  // 5 Dec 2026 (approved): in a down market these setups may still recommend when the other two quality factors both hold
+  // (price above the daily EMA50; news was dropped from the score on 5 Dec because 3+ stories a day left almost no signals).
+  // Lab: down market + above EMA50 = -0.12R, n=234, negative in all three blocks. Allowed by the user's decision, judged live.
+  downMarketOk: ['EMAX', 'ORB15'],
   // 3 Dec 2026: trailing stop for scale-out plans. Once price has reached afterR·R above entry the stop follows the high at a distance
   // of atrK 5-minute ATRs (clamped between minR and maxR times R, so it adapts to how volatile the name is), never below the existing
   // stop. Aim: stop profit leaking after the move has shown itself (KNTK 3.2R -> 1.8R, AEHR 1.7R -> 0.4R on 1 Dec).

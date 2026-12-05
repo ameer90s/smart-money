@@ -27,6 +27,7 @@ import { runAnalyst, CAUSE_AR, FAIL_AR, tuneFor, dynFor, extFor, confirmFor, app
 import { finnhub } from './finnhub.js';
 import * as model from './model.js';
 import { qualitySnapshot, briefQuality } from './quality.js';
+import { framesFor } from './frames.js';
 import * as live from './live.js';
 import { sync as gitSync } from './gitsync.js';
 import { notify } from './notify.js';
@@ -234,6 +235,8 @@ async function runDay(day, sess) {
       const regime0 = rt.mkt ? rt.mkt.regime : 'flat';
       let qual = null;
       try { qual = await qualitySnapshot({ sym: it.sym, day, t: now(), regime: regime0, price: it.ctx.last.c, cfg }); } catch (e) { warn('quality', e); }
+      let frames = null;
+      try { frames = await framesFor({ sym: it.sym, day, rth: it.ctx.rth }); } catch (e) { warn('frames', e); }
       const t = now();
       const regime = rt.mkt ? rt.mkt.regime : 'flat';
       const mstate = (rt.mkt && rt.mkt.state) || null;
@@ -266,7 +269,8 @@ async function runDay(day, sess) {
       }
       if ((R.earningsToday || []).includes(it.sym)) why.push('earnings');
       // The dip setup did best on down days in the lab, so the down-market rule applies to the others only.
-      if (p.exit !== 'full' && regime === 'down' && p.targets[0].prob < eff.probMinT1 + 0.1) why.push('market');
+      const downOk = (cfg.downMarketOk || []).includes(setup.type) && qual && qual.parts.daily === true;
+      if (p.exit !== 'full' && regime === 'down' && !downOk && p.targets[0].prob < eff.probMinT1 + 0.1) why.push('market');
       // Setups without a proven edge are logged and audited (to keep learning) but never recommended.
       // Any setup may recommend once the model has enough trades for it and its expected value (adjusted for the market state) is high enough.
       if (cfg.recSetups && !cfg.recSetups.includes(setup.type)) {
@@ -291,15 +295,15 @@ async function runDay(day, sess) {
       if (cfg.proScalperGate && !pro.pass) why.push('pro');
       else if (cfg.chaseGate && pro.fails.includes('chase')) why.push('chase');
       // Quality score (market, daily trend, news). Recorded on every signal; below the minimum it blocks.
-      if (qual && cfg.qualityGate && !qual.ok(cfg.minQuality)) why.push('quality');
+      if (qual && cfg.qualityGate && !(qual.ok(cfg.minQuality) || (regime === 'down' && downOk))) why.push('quality');
       const accepted = why.every((w) => SOFT.has(w));
       const weak = why.filter((w) => SOFT.has(w));
       const profile = matchProfile(cfg, { setup: setup.type, plan: p, minAfterOpen: it.ctx.minAfterOpen, feats: it.feats, regime });
-      const sig = { id: `${day}-${it.sym}-${setup.type}-${t}`, day, sym: it.sym, setup: setup.type, label: setup.label, firedAt: t, firedNy: ny(t).hm, plan: p, accepted, why, score: it.score, minAfterOpen: it.ctx.minAfterOpen, regime, state: mstate, ...(se.n ? { stateEv: se.ev, stateN: se.n } : {}), ...(stateBad ? { stateBad: true } : {}), ...(tuned ? { tuned: tuned.id } : {}), ...(dyn ? { dyn: dyn.id } : {}), ...(extCap ? { extCap: extCap.id } : {}), ...(conf ? { conf: conf.id } : {}), feats: it.feats, ...(qual ? { quality: briefQuality(qual) } : {}), pro: { pass: pro.pass, fails: pro.fails }, ...(pro.chase ? { chase: pro.chase } : {}), version: VERSION, ...(weak.length ? { weak } : {}), ...(pausedByUser ? { pausedByUser: true } : {}), ...(profile ? { profile } : {}) };
+      const sig = { id: `${day}-${it.sym}-${setup.type}-${t}`, day, sym: it.sym, setup: setup.type, label: setup.label, firedAt: t, firedNy: ny(t).hm, plan: p, accepted, why, score: it.score, minAfterOpen: it.ctx.minAfterOpen, regime, state: mstate, ...(se.n ? { stateEv: se.ev, stateN: se.n } : {}), ...(stateBad ? { stateBad: true } : {}), ...(tuned ? { tuned: tuned.id } : {}), ...(dyn ? { dyn: dyn.id } : {}), ...(extCap ? { extCap: extCap.id } : {}), ...(conf ? { conf: conf.id } : {}), feats: it.feats, ...(qual ? { quality: briefQuality(qual) } : {}), ...(frames ? { frames } : {}), pro: { pass: pro.pass, fails: pro.fails }, ...(pro.chase ? { chase: pro.chase } : {}), version: VERSION, ...(weak.length ? { weak } : {}), ...(pausedByUser ? { pausedByUser: true } : {}), ...(profile ? { profile } : {}) };
       signals.upsert(sig); signals.flush();
       log(`signal ${it.sym} ${setup.type} ${accepted ? `ACCEPTED${weak.length ? ` (weak: ${weak.join(',')})` : ''}` : `rejected (${why.join(',')})`}${profile ? ` · profile ${profile}` : ''}`);
       if (accepted) {
-        recs.issue({ it, setup, plan: p, feats: it.feats, quality: qual ? briefQuality(qual) : null, market: rt.mkt, sh: recordOf(it.sym), events: R.events, trackOnly: stateBad });
+        recs.issue({ it, setup, plan: p, feats: it.feats, quality: qual ? briefQuality(qual) : null, frames, market: rt.mkt, sh: recordOf(it.sym), events: R.events, trackOnly: stateBad });
         publishLive(true);
       }
     } catch (e) { warn('onSignal', e); }

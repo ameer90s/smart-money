@@ -9,7 +9,7 @@ import { STATES } from './regime.js';
 import { warn } from './log.js';
 
 const CAUSE_AR = { noise: 'وقف داخل ضجيج السهم', ext: 'دخول ممتد بعد دفعة', market: 'السوق انعكس', late: 'اكتشاف متأخر', spread: 'سيولة أو سبريد', time: 'لم يتحرك (خروج بالوقت)', other: 'أخرى' };
-const FAIL_AR = { prob: 'الاحتمال', ev: 'القيمة المتوقعة', rr: 'العائد للمخاطرة', cost: 'التكلفة', stop: 'وقف بعيد', spread: 'السبريد', ext: 'الامتداد', window: 'خارج الوقت', max: 'الحد اليومي', dailyLoss: 'حد الخسارة', cooldown: 'التهدئة', dup: 'تكرار', earnings: 'يوم أرباح', market: 'السوق هابط', shadow: 'نمط للمراقبة فقط', paused: 'نمط موقوف بقرارك', chase: 'مطاردة (السعر ارتفع بعد دخول المراقبة)', busy: 'صفقة مفتوحة', quality: 'جودة الإشارة (السوق/اليومي/الأخبار)', probFloor: 'احتمال شبه معدوم', evFloor: 'قيمة متوقعة سيئة جداً' };
+const FAIL_AR = { prob: 'الاحتمال', ev: 'القيمة المتوقعة', rr: 'العائد للمخاطرة', cost: 'التكلفة', stop: 'وقف بعيد', spread: 'السبريد', ext: 'الامتداد', window: 'خارج الوقت', max: 'الحد اليومي', dailyLoss: 'حد الخسارة', cooldown: 'التهدئة', dup: 'تكرار', earnings: 'يوم أرباح', market: 'السوق هابط', shadow: 'نمط للمراقبة فقط', paused: 'نمط موقوف بقرارك', chase: 'مطاردة (السعر ارتفع بعد دخول المراقبة)', busy: 'صفقة مفتوحة', quality: 'جودة الإشارة (السوق واليومي)', probFloor: 'احتمال شبه معدوم', evFloor: 'قيمة متوقعة سيئة جداً' };
 
 // Arabic counted nouns: 3–10 take the plural, 11 and up the singular.
 const cn = (k, plural, singular) => `${k} ${k >= 3 && k <= 10 ? plural : singular}`;
@@ -75,6 +75,38 @@ export function filterAudit(sig, minN = 10) {
   }).sort((x, y) => y.n - x.n);
 }
 
+// The factor card recorded with every signal: market, daily trend, news, and the 5m/15m/1H/4H flags.
+export const FACTORS = [
+  ['السوق ليس هابطاً', (s) => (s.quality ? s.quality.mkt : null)],
+  ['فوق EMA50 اليومي', (s) => (s.quality ? s.quality.daily : null)],
+  ['3 أخبار فأكثر (24س)', (s) => (s.quality && s.quality.news != null ? s.quality.news >= 3 : null)],
+  ['5د: السعر فوق EMA9', (s) => fr(s, 'f5', 0)], ['5د: EMA9 فوق EMA20', (s) => fr(s, 'f5', 1)],
+  ['15د: السعر فوق EMA9', (s) => fr(s, 'f15', 0)], ['15د: EMA9 فوق EMA20', (s) => fr(s, 'f15', 1)],
+  ['1س: السعر فوق EMA20', (s) => fr(s, 'f1h', 0)], ['1س: EMA20 فوق EMA50', (s) => fr(s, 'f1h', 1)],
+  ['4س: السعر فوق EMA20', (s) => fr(s, 'f4h', 0)], ['4س: EMA20 فوق EMA50', (s) => fr(s, 'f4h', 1)],
+];
+function fr(s, k, i) { const v = s.frames && s.frames[k] ? s.frames[k][i] : null; return v === '1' ? true : v === '0' ? false : null; }
+
+// Per factor, on the deduped sample: average R with the factor vs without, in both halves of the window.
+// "helps" only when it is better in BOTH halves with at least 10 signals on each side; never applied by itself.
+export function factorAudit(sig, minN = 10) {
+  const rows = firstPerStockDay(sig.filter((s) => s.sim && typeof s.sim.r === 'number'));
+  if (!rows.length) return [];
+  const days = [...new Set(rows.map((s) => s.day))].sort();
+  const cut = days[Math.floor(days.length / 2)];
+  const avg = (xs) => (xs.length ? xs.reduce((a, s) => a + s.sim.r, 0) / xs.length : null);
+  const out = [];
+  for (const [name, f] of FACTORS) {
+    const yes = rows.filter((s) => f(s) === true), no = rows.filter((s) => f(s) === false);
+    if (!yes.length || !no.length || yes.length + no.length < 2 * minN) continue; // a constant factor has nothing to compare
+    const d = (a, b) => (a.length >= minN / 2 && b.length >= minN / 2 ? avg(a) - avg(b) : null);
+    const d1 = d(yes.filter((s) => s.day < cut), no.filter((s) => s.day < cut)), d2 = d(yes.filter((s) => s.day >= cut), no.filter((s) => s.day >= cut));
+    const verdict = yes.length < minN || no.length < minN ? 'few' : d1 != null && d2 != null && d1 > 0 && d2 > 0 ? 'helps' : d1 != null && d2 != null && d1 < 0 && d2 < 0 ? 'hurts' : 'unclear';
+    out.push({ name, nYes: yes.length, nNo: no.length, rYes: +avg(yes).toFixed(2), rNo: +avg(no).toFixed(2), d1: d1 == null ? null : +d1.toFixed(2), d2: d2 == null ? null : +d2.toFixed(2), verdict });
+  }
+  return out;
+}
+
 export function filterCompare(sig) {
   const rows = firstPerStockDay(sig.filter((s) => s.sim && typeof s.sim.mfe === 'number'));
   const by = {};
@@ -130,6 +162,12 @@ export function rulesReport(day) {
     const fmt = (x) => `${FAIL_AR[x.rule] || x.rule} (${x.n}، ${x.avgR >= 0 ? '+' : ''}${x.avgR.toFixed(2)}R)`;
     bullets.push(`تدقيق الفلاتر (أول إشارة لكل سهم باليوم، آخر ${recent(10).days.length} أيام): ${prot.length ? `تحمي: ${prot.slice(0, 5).map(fmt).join('، ')}` : 'ما في فلتر ثبت إنه يحمي'}${rej.length ? `. ترفض رابحة بالنصفين: ${rej.slice(0, 4).map(fmt).join('، ')}` : '. ما في فلتر ثبت إنه يرفض رابحة بالنصفين'}.`);
   }
+  const fct = factorAudit(sig);
+  if (fct.length) {
+    const fmt = (x) => `${x.name} (مع ${x.rYes >= 0 ? '+' : ''}${x.rYes.toFixed(2)}R، بدون ${x.rNo == null ? '—' : (x.rNo >= 0 ? '+' : '') + x.rNo.toFixed(2) + 'R'})`;
+    const h = fct.filter((x) => x.verdict === 'helps'), w = fct.filter((x) => x.verdict === 'hurts');
+    bullets.push(`العوامل المسجلة: ${h.length ? `تفيد بالنصفين: ${h.slice(0, 4).map(fmt).join('، ')}` : 'ما في عامل ثبت إنه يفيد بالنصفين'}${w.length ? `. تضر بالنصفين: ${w.slice(0, 3).map(fmt).join('، ')}` : ''}.`);
+  }
   const qs = firstPerStockDay(audited.filter((s) => s.quality));
   if (qs.length >= 10) {
     const g = (k) => qs.filter((s) => (s.quality.score || 0) + (s.quality.unknown || 0) >= k);
@@ -140,6 +178,9 @@ export function rulesReport(day) {
 
   // Proposals with a what-if computed on recorded signals.
   const props = [];
+  for (const x of fct.filter((y) => y.verdict === 'helps')) {
+    props.push({ id: `factor-${x.name}`, aspect: 'العوامل', text: `فكّر بإضافة شرط «${x.name}»`, why: `الإشارات معه أفضل منها بدونه في نصفي الفترة (${x.d1 >= 0 ? '+' : ''}${x.d1.toFixed(2)} و${x.d2 >= 0 ? '+' : ''}${x.d2.toFixed(2)}R) على ${x.nYes} مقابل ${x.nNo} إشارة`, effect: 'يقلل التوصيات ويرفع جودتها. لا يُطبّق تلقائياً: يحتاج تعديلاً مني بعد موافقتك' });
+  }
   const avgR = (xs) => (xs.length ? xs.reduce((a, s) => a + s.sim.r, 0) / xs.length : 0);
   if ((causes.noise || 0) / nL >= 0.35 && losers.length >= 8) props.push({ id: 'stop-floor', aspect: 'الوقف', text: 'ارفع أقل مسافة للوقف من 0.5 إلى 0.7 ATR 5د مع تقليل الكمية', why: `${Math.round((causes.noise / nL) * 100)}% من آخر ${cn(losers.length, 'خسائر', 'خسارة')} كانت «${CAUSE_AR.noise}»: السهم ضرب الوقف ورجع وصل الهدف 1`, effect: 'وقف أبعد شوي يتحمل ضجيج السهم، والكمية تقل عشان تبقى المخاطرة نفسها بالدولار' });
   if ((causes.ext || 0) / nL >= 0.25 && losers.length >= 8) props.push({ id: 'ext-max', aspect: 'الدخول', text: 'خفّض أقصى امتداد عن VWAP من 2.0 إلى 1.5 ATR', why: `${Math.round((causes.ext / nL) * 100)}% من آخر ${cn(losers.length, 'خسائر', 'خسارة')} كانت «${CAUSE_AR.ext}»: الدخول جا بعد ما السهم ارتفع كثير عن متوسطه`, effect: 'يرفض الدخول لما يكون السهم ممتد، ويقل عدد التوصيات المتأخرة' });
@@ -168,7 +209,7 @@ export function rulesReport(day) {
   props.push(...dynProposals());
   props.push(...extProposals());
   props.push(...confirmProposals());
-  return { day, at: Date.now(), source: 'rules', bullets, causes: causeList, proposals: props, losers: losers.length, filters: filterCompare(sig), filterAudit: fa, filtersWeek: filterCompare(weekSig(day)) };
+  return { day, at: Date.now(), source: 'rules', bullets, causes: causeList, proposals: props, losers: losers.length, filters: filterCompare(sig), filterAudit: fa, factorAudit: fct, filtersWeek: filterCompare(weekSig(day)) };
 }
 
 const AUTH_WAYS = [

@@ -2,6 +2,7 @@
 // rules as live) and measures several entry and exit variants side by side, net of fees and
 // spread, separately on older sessions (train) and the most recent ones (test). A variant is
 // only worth adopting if it holds up on both. Writes lab/latest.json; never touches the model.
+import { frameAlign } from './frames.js';
 import { alpaca } from './alpaca.js';
 import { swingStudy } from './swing.js';
 import { downEvents, upEvents, rangeEvents } from './regimes.js';
@@ -238,7 +239,7 @@ const fin = (st) => ({ n: st.n, win: st.n ? +(st.wins / st.n).toFixed(3) : null,
 
 // ---------- one session ----------
 async function labDay(sess, env) {
-  const { syms, daily, cfg, record } = env;
+  const { syms, daily, cfg, record, hourlyBars = {} } = env;
   const day = sess.date;
   const openMs = nyToUtc(day, sess.open);
   const lastRecMin = Math.min(hmToMin(cfg.recTo), hmToMin(sess.close) - 30);
@@ -406,7 +407,7 @@ async function labDay(sess, env) {
             g: grid(),
             cf: confirm(),
             hd: holdSim(bars, fillAt, p, flatMs), gap: +((bars[first].o / dc.pc - 1) * 100).toFixed(2), rs: +(((ctx.last.c / dc.pc - 1) * 100) - chgAt(spy, spyPc, fillAt)).toFixed(2),
-            ea: emaAlign(bars.slice(first, i + 1).map((b) => b.c)), ed: dailyAlign(daily[s], day, ctx.last.c),
+            ea: emaAlign(bars.slice(first, i + 1).map((b) => b.c)), ed: dailyAlign(daily[s], day, ctx.last.c), fr: frameAlign({ rth: bars.slice(first, i + 1), hourly: hourlyBars[s] || [], day }),
             ss: +sectorRelAt((recordOf(s) || {}).sector && recordOf(s).sector !== 'SPY' ? recordOf(s).sector : null)(fillAt).toFixed(2), // sector ETF change minus SPY change at entry
             fa: fillAt, sw: sweepFeat(ctx, dc), aft: afterStop(bars, fillAt, p, flatMs), sd: stopDip(bars, fillAt, p, flatMs), pd: postStopArms(bars, stopBarIndex(bars, fillAt, p.stop), p.stop, ctx.a5, flatMs), lv: s0.lvl || null,
             so: scaleArms(bars, fillAt, p, flatMs, cfg.timeStopMin),
@@ -435,6 +436,13 @@ export async function runLab(universe, cfg, { days = 90, testDays = 30, budgetMs
   const testSet = new Set(sessions.slice(-testDays).map((c) => c.date));
   const daily = await alpaca.bars([...syms, 'SPY', ...SECTOR_ETFS], { timeframe: '1Day', start: isoNy(addDays(sessions[0].date, -330), '00:00'), end: isoNy(sessions[sessions.length - 1].date, '20:00'), feed: 'sip' });
 
+  // Hourly bars for the 5m/15m/1H/4H card (the 4H frame is built from them), fetched once for the whole window.
+  let hourlyBars = {};
+  try {
+    const hb = await alpaca.bars(syms, { timeframe: '1Hour', start: isoNy(addDays(sessions[0].date, -45), '00:00'), end: isoNy(sessions[sessions.length - 1].date, '20:00'), feed: 'sip' });
+    for (const [k, v] of Object.entries(hb)) hourlyBars[k] = v.map((b) => ({ t: b.t, c: b.c }));
+  } catch (e) { warn('lab hourly', e); }
+
   const stats = {};
   const get = (key) => (stats[key] = stats[key] || { train: blank(), test: blank(), all: blank(), regime: {}, state: {}, tod: {}, score: {}, type: {}, month: {} });
   const record = (key, m, gross, net) => {
@@ -450,7 +458,7 @@ export async function runLab(universe, cfg, { days = 90, testDays = 30, budgetMs
   for (const sess of sessions.slice().reverse()) { // newest first, so a cut-off still covers the test set
     if (Date.now() - t0 > budgetMs) { warn('lab', 'time budget reached'); break; }
     try {
-      const r = await labDay(sess, { syms, daily, cfg, record, advOf, rows, ipRows, regRows, swRows });
+      const r = await labDay(sess, { syms, daily, hourlyBars, cfg, record, advOf, rows, ipRows, regRows, swRows });
       perDay.push({ day: sess.date, ...r });
       log(`lab ${sess.date}: ${r.inPlay} in play, ${r.watched} watched, ${r.trades} trades`);
     } catch (e) { warn(`lab ${sess.date}`, e); }

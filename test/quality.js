@@ -11,22 +11,20 @@ const dn = Array.from({ length: 80 }, (_, i) => 60 - i * 0.1);
 const hr = 3600e3;
 const stories = (k) => Array.from({ length: k }, (_, i) => t - (i + 1) * hr);
 
-let q = qualityOf({ regime: 'up', price: 70, closes: up, newsTimes: stories(3), t });
-assert.equal(q.score, 3); assert.ok(q.ok(3)); console.log('PASS full score');
+let q = qualityOf({ regime: 'up', price: 70, closes: up, newsTimes: stories(0), t });
+assert.equal(q.score, 2); assert.ok(q.ok(2)); console.log('PASS market ok + above EMA50 passes without news');
 q = qualityOf({ regime: 'down', price: 70, closes: up, newsTimes: stories(5), t });
-assert.equal(q.score, 2); assert.ok(!q.ok(3)); console.log('PASS down market blocks');
+assert.equal(q.score, 1); assert.ok(!q.ok(2)); console.log('PASS down market fails the score');
 q = qualityOf({ regime: 'up', price: 40, closes: dn, newsTimes: stories(5), t });
-assert.equal(q.score, 2); assert.ok(!q.ok(3)); console.log('PASS below daily EMA50 blocks');
-q = qualityOf({ regime: 'up', price: 70, closes: up, newsTimes: stories(2), t });
-assert.equal(q.score, 2); assert.ok(!q.ok(3)); console.log('PASS fewer than 3 stories blocks');
+assert.equal(q.score, 1); assert.ok(!q.ok(2)); console.log('PASS below daily EMA50 blocks');
 q = qualityOf({ regime: 'flat', price: 70, closes: up, newsTimes: null, t });
-assert.equal(q.score, 2); assert.equal(q.unknown, 1); assert.ok(q.ok(3)); console.log('PASS unknown news does not block alone');
+assert.equal(q.score, 2); assert.equal(q.unknown, 0); console.log('PASS missing news is irrelevant to the score');
 q = qualityOf({ regime: 'up', price: 70, closes: up, newsTimes: [t + hr, t - 30 * hr, t - hr, t - 2 * hr], t });
-assert.equal(q.parts.news, 2); console.log('PASS stories counted only in the 24h before the signal');
+assert.equal(q.parts.news, 2); console.log('PASS stories still recorded, only in the 24h before the signal');
 q = qualityOf({ regime: 'up', price: 70, closes: up.slice(0, 20), newsTimes: stories(3), t });
-assert.equal(q.parts.daily, null); assert.ok(q.ok(3)); console.log('PASS short history is unknown');
+assert.equal(q.parts.daily, null); assert.ok(q.ok(2)); console.log('PASS short history is unknown');
 
-assert.equal(DEFAULTS.onePerStockDay, true); assert.equal(DEFAULTS.minQuality, 3); console.log('PASS config');
+assert.equal(DEFAULTS.onePerStockDay, true); assert.equal(DEFAULTS.minQuality, 2); console.log('PASS config');
 
 // Filter audit: dedup per stock/day, verdicts need n and both halves.
 const mk = (day, sym, r, why, at = 1) => ({ day, sym, firedAt: at, accepted: !why, why: why ? [why] : undefined, sim: { r, mfe: r > 0 ? 1.2 : 0.3 } });
@@ -42,3 +40,26 @@ const flip = []; days.forEach((d, i) => flip.push(mk(d, 'QQQ' + i, i < 6 ? 1 : -
 assert.notEqual(filterAudit(flip)[0].verdict, 'rejects'); console.log('PASS winners in one half only do not count');
 const sp = []; days.forEach((d) => sp.push(mk(d, 'S' + d, 0.5, 'spread')));
 assert.notEqual(filterAudit(sp)[0].verdict, 'rejects'); console.log('PASS cost filters are never judged from sim R');
+assert.deepEqual(DEFAULTS.downMarketOk, ['EMAX', 'ORB15']); console.log('PASS down-market allowance is limited to EMAX and ORB15');
+
+// Frames card
+import { frameAlign } from '../engine/frames.js';
+import { factorAudit } from '../engine/analyst.js';
+const open0 = Date.parse('2026-12-04T14:30:00Z');
+const m1 = Array.from({ length: 400 }, (_, i) => ({ t: new Date(open0 + i * 60000).toISOString(), c: 20 + i * 0.01 }));
+const hours = Array.from({ length: 260 }, (_, i) => ({ t: new Date(Date.UTC(2026, 9, 10) + i * 3600e3).toISOString(), c: 5 + i * 0.05 }));
+let f = frameAlign({ rth: m1, hourly: hours, day: '2026-12-04' });
+assert.deepEqual(f, { f5: '11', f15: '11', f1h: '11', f4h: '11' }); console.log('PASS rising series: every frame up');
+f = frameAlign({ rth: m1.slice(0, 12), hourly: [], day: '2026-12-04' });
+assert.equal(f.f5, '--'); assert.equal(f.f1h, '--'); console.log('PASS too few bars are marked unknown');
+const fall = hours.map((h, i) => ({ ...h, c: 40 - i * 0.05 }));
+f = frameAlign({ rth: m1, hourly: fall, day: '2026-12-04' });
+assert.equal(f.f1h[1], '0'); console.log('PASS falling hourly history gives EMA20 below EMA50');
+f = frameAlign({ rth: m1, hourly: [...hours, { t: '2026-12-04T09:00:00Z', c: 999 }], day: '2026-12-04' });
+assert.deepEqual(f.f4h, '11'); console.log('PASS hourly bars of the signal day are ignored');
+
+// Factor audit
+const mk2 = (day, sym, r, fl) => ({ day, sym, firedAt: 1, accepted: false, why: ['prob'], sim: { r, mfe: 1 }, frames: { f5: fl, f15: '11', f1h: '11', f4h: '11' }, quality: { mkt: true, daily: true, news: 0 } });
+const sg = []; days.forEach((d, i) => { sg.push(mk2(d, 'Y' + i, 0.4, '11')); sg.push(mk2(d, 'N' + i, -0.3, '01')); });
+const fa2 = Object.fromEntries(factorAudit(sg).map((x) => [x.name, x]));
+assert.equal(fa2['5د: السعر فوق EMA9'].verdict, 'helps'); assert.equal(fa2['5د: EMA9 فوق EMA20'], undefined); console.log('PASS factor audit: helps in both halves; constant factors skipped');
