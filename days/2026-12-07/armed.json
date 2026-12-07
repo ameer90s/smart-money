@@ -1,1 +1,1 @@
-[{"sym":"IONQ","type":"DIP","trigger":30.34,"stop":29.9871,"inplay":false,"t":1796658540101,"until":1796658720101,"outcome":"fired","endAt":1796658540807,"price":30.3423}]
+[{"sym":"IONQ","type":"DIP","trigger":30.34,"stop":29.9871,"inplay":false,"t":1796658540101,"until":1796658720101,"outcome":"fired","endAt":1796658540807,"price":30.3423},{"sym":"ARQQ","type":"DIP","trigger":20,"stop":19.6216,"inplay":true,"t":1796658840082,"until":1796659020082,"outcome":"fired","endAt":1796658869550,"price":20}]
