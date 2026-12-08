@@ -63,3 +63,41 @@ t('exit audit: an arm that beats the live exit in both halves is flagged, net of
   assert.ok(Math.abs(by.hold.avgR - 0.89) < 0.011, `${by.hold.avgR}`); assert.ok(Math.abs(by.live.avgR - 0.19) < 0.011);
 });
 console.log(`${pass} entry/exit checks passed`);
+
+// ---- Pullback entry arms
+import { pullbackArms } from '../engine/arms.js';
+import { entryTimingAudit } from '../engine/analyst.js';
+const P = { entry: 10, stop: 9, R: 1, atr5: 0.5, spread: 0.01 };
+const fl = t0 + 99 * 60000;
+t('pullback: price never comes back = not filled', () => {
+  const b = [bar(0, 10, 10.6, 9.9 + 0.05, 10.5), bar(1, 10.5, 11.5, 10.4, 11.4)];
+  const a = pullbackArms(b, t0, P, { flatMs: fl, trail });
+  assert.equal(a[0.25].filled, false); assert.equal(a[0.75].filled, false);
+});
+t('pullback: fills at the limit, risk shrinks, a later run pays more R than the breakout entry', () => {
+  const b = [bar(0, 10, 10.1, 9.74, 9.9), bar(1, 9.9, 11.2, 9.85, 11.1), bar(2, 11.1, 11.2, 11.0, 11.1)];
+  const a = pullbackArms(b, t0, P, { flatMs: fl, trail });
+  assert.equal(a[0.25].filled, true); assert.equal(a[0.25].R, 0.75); assert.ok(a[0.25].f15 === 1.5); assert.ok(a[0.25].r > 1);
+  assert.equal(a[0.75].filled, false); // the dip only reached 9.74 (limit 9.25)
+});
+t('pullback: a bar reaching the limit and the stop counts as a fill then a stop', () => {
+  const b = [bar(0, 10, 10.0, 8.9, 9.5)];
+  const a = pullbackArms(b, t0, P, { flatMs: fl, trail });
+  assert.equal(a[0.5].filled, true); assert.equal(a[0.5].r, -1);
+});
+t('pullback: the order expires after the window', () => {
+  const b = [bar(0, 10, 10.2, 9.95, 10.1), bar(45, 10.1, 10.2, 9.5, 9.6)];
+  const a = pullbackArms(b, t0, P, { flatMs: fl, trail, windowMin: 30 });
+  assert.equal(a[0.5].filled, false);
+});
+t('timing audit: unfilled counts as 0R; better only when both halves beat the live entry', () => {
+  const mk3 = (day, i, live, pb) => ({ day, sym: `Q${day}${i}`, firedAt: i, accepted: true, plan: { R: 1, spread: 0.01 }, sim: { r: live, mfe: 1, arms: { trail: live }, pb } });
+  const s = [];
+  days.forEach((d) => { for (let i = 0; i < 4; i++) s.push(mk3(d, i, i === 0 ? 2 : -0.5, { 0.25: { filled: i !== 0, R: 0.75, r: i === 0 ? 0 : 0.3 }, 0.5: { filled: false }, 0.75: { filled: false } })); });
+  const x = entryTimingAudit(s); const by = Object.fromEntries(x.map((r) => [r.depth, r]));
+  assert.equal(by[0.5].perSignal, 0); assert.equal(by[0.5].better, false);
+  assert.equal(by[0.25].missedWinners, days.length); assert.ok(by[0.25].filledPct === 0.75);
+  assert.ok(by[0.25].perSignal > by[0.5].perSignal && by[0.25].perSignal < by[0.25].live + 2);
+  assert.equal(entryTimingAudit([]), null);
+});
+console.log(`${pass} entry/exit checks passed (with pullback)`);

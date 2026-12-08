@@ -159,6 +159,29 @@ export function exitArmsAudit(sig) {
   return out.sort((a, b) => b.avgR - a.avgR);
 }
 
+// Pullback entry vs the breakout entry, same signals (first per stock per day), net of spread charged on each entry's own risk.
+// "Per signal" counts an unfilled limit as 0R, so missed winners cost the pullback arms what they would have earned.
+export const PB_AR = { 0.25: 'حد شراء أدنى بـ0.25R', 0.5: 'حد شراء أدنى بـ0.5R (منتصف المسافة)', 0.75: 'حد شراء أدنى بـ0.75R (قرب الوقف)' };
+export function entryTimingAudit(sig, minN = 10) {
+  const rows = firstPerStockDay(sig.filter((s) => s.sim && s.sim.pb && s.sim.arms && s.plan && s.plan.R > 0));
+  if (rows.length < minN) return null;
+  const days = [...new Set(rows.map((s) => s.day))].sort(), cut = days[Math.floor(days.length / 2)];
+  const live = (s) => (typeof s.sim.arms.trail === 'number' ? s.sim.arms.trail : s.sim.r) - (s.plan.spread || 0) / s.plan.R;
+  const mean = (v) => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : null);
+  const out = [];
+  for (const d of ['0.25', '0.5', '0.75']) {
+    const pb = (s) => (s.sim.pb ? s.sim.pb[d] : null);
+    const val = (s) => { const x = pb(s); return x && x.filled && typeof x.r === 'number' ? x.r - (s.plan.spread || 0) / x.R : 0; };
+    const filled = rows.filter((s) => pb(s) && pb(s).filled);
+    const winners = rows.filter((s) => live(s) >= 1), missed = winners.filter((s) => !(pb(s) && pb(s).filled));
+    const h1 = rows.filter((s) => s.day < cut), h2 = rows.filter((s) => s.day >= cut);
+    const diff = (xs) => (xs.length >= minN ? mean(xs.map(val)) - mean(xs.map(live)) : null);
+    const d1 = diff(h1), d2 = diff(h2);
+    out.push({ depth: +d, name: PB_AR[d], n: rows.length, filledPct: +(filled.length / rows.length).toFixed(2), avgFilled: filled.length ? +mean(filled.map(val)).toFixed(2) : null, perSignal: +mean(rows.map(val)).toFixed(2), live: +mean(rows.map(live)).toFixed(2), winners: winners.length, missedWinners: missed.length, d1: d1 == null ? null : +d1.toFixed(2), d2: d2 == null ? null : +d2.toFixed(2), better: d1 != null && d2 != null && d1 > 0 && d2 > 0 });
+  }
+  return out;
+}
+
 export function filterCompare(sig) {
   const rows = firstPerStockDay(sig.filter((s) => s.sim && typeof s.sim.mfe === 'number'));
   const by = {};
@@ -214,7 +237,7 @@ export function rulesReport(day) {
     const fmt = (x) => `${FAIL_AR[x.rule] || x.rule} (${x.n}، ${x.avgR >= 0 ? '+' : ''}${x.avgR.toFixed(2)}R)`;
     bullets.push(`تدقيق الفلاتر (أول إشارة لكل سهم باليوم، آخر ${recent(10).days.length} أيام): ${prot.length ? `تحمي: ${prot.slice(0, 5).map(fmt).join('، ')}` : 'ما في فلتر ثبت إنه يحمي'}${rej.length ? `. ترفض رابحة بالنصفين: ${rej.slice(0, 4).map(fmt).join('، ')}` : '. ما في فلتر ثبت إنه يرفض رابحة بالنصفين'}.`);
   }
-  const ea = entryAudit(sig), xa = exitArmsAudit(sig);
+  const ea = entryAudit(sig), xa = exitArmsAudit(sig), pa = entryTimingAudit(sig);
   if (ea) {
     const k = ea.kinds, pct = (v) => Math.round((v / ea.n) * 100);
     bullets.push(`الدخول (أول إشارة لكل سهم، ${ea.n}): انعكاس فوري ${pct(k.instant)}% · انعكاس بعد ربح بسيط ${pct(k.reversal)}% · وصل 1R ${pct(k.ran)}% · بقي مكانه ${pct(k.flat)}%.`);
@@ -224,6 +247,10 @@ export function rulesReport(day) {
   if (xa) {
     const best = xa[0], live = xa.find((x) => x.arm === 'live');
     bullets.push(`الخروج على نفس الدخولات (${best.n}، بعد السبريد): الأفضل ${best.name} ${best.avgR >= 0 ? '+' : ''}${best.avgR.toFixed(2)}R مقابل الحالي ${live.avgR >= 0 ? '+' : ''}${live.avgR.toFixed(2)}R${xa.some((x) => x.better) ? `. تتفوق على الحالي بالنصفين: ${xa.filter((x) => x.better).map((x) => x.name).join('، ')}` : '. ما في طريقة تتفوق على الحالي بالنصفين'}.`);
+  }
+  if (pa) {
+    const b = pa.reduce((x, y) => (y.perSignal > x.perSignal ? y : x));
+    bullets.push(`الدخول عند تراجع قريب من الوقف (${pa[0].n} إشارة، بعد السبريد): ${pa.map((x) => `${x.depth}R: ملأ ${Math.round(x.filledPct * 100)}%، ${x.perSignal >= 0 ? '+' : ''}${x.perSignal.toFixed(2)}R لكل إشارة`).join(' · ')} مقابل الدخول الحالي ${b.live >= 0 ? '+' : ''}${b.live.toFixed(2)}R. فات علينا ${b.missedWinners} من ${b.winners} رابحة (1R فأكثر) عند أفضلها${pa.some((x) => x.better) ? `. تتفوق بالنصفين: ${pa.filter((x) => x.better).map((x) => x.name).join('، ')}` : '. ما في عمق يتفوق بالنصفين'}.`);
   }
   const fct = factorAudit(sig);
   if (fct.length) {
@@ -275,7 +302,7 @@ export function rulesReport(day) {
   props.push(...dynProposals());
   props.push(...extProposals());
   props.push(...confirmProposals());
-  return { day, at: Date.now(), source: 'rules', bullets, causes: causeList, proposals: props, losers: losers.length, filters: filterCompare(sig), filterAudit: fa, factorAudit: fct, entryAudit: ea, exitArms: xa, filtersWeek: filterCompare(weekSig(day)) };
+  return { day, at: Date.now(), source: 'rules', bullets, causes: causeList, proposals: props, losers: losers.length, filters: filterCompare(sig), filterAudit: fa, factorAudit: fct, entryAudit: ea, exitArms: xa, entryTiming: pa, filtersWeek: filterCompare(weekSig(day)) };
 }
 
 const AUTH_WAYS = [

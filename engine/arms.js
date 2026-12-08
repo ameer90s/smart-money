@@ -53,3 +53,45 @@ export function entryOutcome(sim, firedAt) {
   if (sim.mfe >= 1) return 'ran';
   return 'flat';
 }
+
+// Pullback entry: instead of the breakout fill, a buy limit placed `d` R below the entry (d = 0.25, 0.5, 0.75: closer to the stop), valid for `windowMin`
+// minutes from the signal. The stop stays where it is, so the risk R shrinks to (limit - stop), and the same trailing rule manages the trade.
+// Not filled (the price never came back) = 0R and no trade. A bar that reaches both the limit and the stop counts as a fill then a stop (-1R).
+// Spread is charged against the smaller R by the audit. r is in R of the NEW risk, before spread.
+export function pullbackArms(bars, fromMs, plan, { flatMs, trail, windowMin = 30, depths = [0.25, 0.5, 0.75] } = {}) {
+  const E = plan.entry, stop0 = plan.stop, R0 = plan.R;
+  if (!(R0 > 0)) return null;
+  const rows = bars.filter((b) => ms(b.t) >= fromMs);
+  if (!rows.length) return null;
+  const out = {};
+  for (const d of depths) {
+    const lim = E - d * R0, Rn = lim - stop0;
+    if (!(Rn > 0)) { out[d] = null; continue; }
+    let fillI = -1;
+    for (let i = 0; i < rows.length; i++) {
+      const t = ms(rows[i].t);
+      if (flatMs && t >= flatMs) break;
+      if (t - fromMs > windowMin * 60000) break;
+      if (rows[i].l <= lim) { fillI = i; break; }
+    }
+    if (fillI < 0) { out[d] = { filled: false }; continue; }
+    const fb = rows[fillI];
+    const minutes = Math.round((ms(fb.t) - fromMs) / 60000);
+    if (fb.l <= stop0) { out[d] = { filled: true, min: minutes, R: +Rn.toFixed(4), r: -1, f15: -1 }; continue; }
+    const run = (tr, k) => {
+      let stop = stop0, hh = lim;
+      for (let i = fillI + 1; i < rows.length; i++) {
+        const b = rows[i];
+        if (flatMs && ms(b.t) >= flatMs) return (b.o - lim) / Rn;
+        if (b.l <= stop) return (stop - lim) / Rn;
+        if (k && b.h >= lim + k * Rn) return k;
+        hh = Math.max(hh, b.h);
+        if (tr && hh >= lim + tr.afterR * Rn) { const td = trailDist({ R: Rn, atr5: plan.atr5, entry: lim }, tr); stop = Math.max(stop, hh - td); }
+      }
+      return (rows[rows.length - 1].c - lim) / Rn;
+    };
+    const f = (v) => (v == null || !Number.isFinite(v) ? null : +v.toFixed(3));
+    out[d] = { filled: true, min: minutes, R: +Rn.toFixed(4), r: f(run(trail, 0)), f15: f(run(null, 1.5)) };
+  }
+  return out;
+}
