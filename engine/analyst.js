@@ -292,28 +292,39 @@ async function claudeReport(day, base) {
     recs: recs.filter((r) => r.day === day).map((r) => ({ sym: r.sym, setup: r.setup, at: r.firedNy || (r.firedAt && ny(r.firedAt).hm), sector: r.snapshot && r.snapshot.feats && r.snapshot.feats.sector, quality: r.quality, frames: r.frames, brk: r.entry, entryOut: r.entryOut, arms: r.sip && r.sip.arms, entry: r.plan.entry, stop: r.plan.stop, t: r.plan.targets.map((x) => [x.price, x.prob]), result: r.result, sip: r.sip && { r: r.sip.r, mfe: r.sip.mfe, reason: r.sip.reason }, feats: r.snapshot && r.snapshot.feats })),
     signals: sig.filter((s) => s.day === day && s.sim).slice(0, 40).map((s) => ({ sym: s.sym, setup: s.setup, at: s.firedNy, minAfterOpen: Math.round(s.minAfterOpen || 0), sector: s.feats && s.feats.sector, accepted: s.accepted, why: s.why, r: s.sim.r, mfe: s.sim.mfe, mae: s.sim.mae, ext: s.plan.ext, spreadR: s.plan.R ? +((s.plan.spread || 0) / s.plan.R).toFixed(2) : null, riskPct: s.plan.entry ? +((s.plan.R / s.plan.entry) * 100).toFixed(2) : null, regime: s.regime, quality: s.quality, frames: s.frames, brk: s.entry, entryOut: s.entryOut, arms: s.sim.arms })),
     model: model.summary(),
-    audits: { entry: base.entryAudit || null, exitArms: base.exitArms || null, factors: base.factorAudit || null, filters: base.filterAudit || null },
   };
   const prompt = `أنت محلل تداول يومي لأسهم أمريكية شرعية (شراء فقط). هذه بيانات اليوم من برنامج Smart Money بصيغة JSON.\nحلّل أسباب الخسارة والفرص الضائعة واقترح تحسينات في أي جانب (الاكتشاف، التوقيت، نمط الدخول، الوقف، الأهداف، الإدارة، القطاعات)، وليس فقط تشديد أو تخفيف الشروط. اعتمد على الأرقام فقط ولا تخترع.\nمعنى الحقول: at = وقت الإشارة بتوقيت نيويورك، minAfterOpen = دقائق بعد الافتتاح، sector = القطاع، quality = عوامل الجودة (mkt السوق ليس هابطاً، daily فوق EMA50 اليومي، news عدد الأخبار في 24 ساعة وهو عدد وليس اتجاه الخبر)، frames = اتجاه الفريمات (كل فريم حرفان: الأول السعر فوق المتوسط السريع، الثاني السريع فوق البطيء، والشرطة = بيانات ناقصة)، brk = وصف شمعة الاختراق عند الإشارة، entryOut = كيف انتهى الدخول (instant انعكاس فوري، reversal انعكاس بعد ربح بسيط، ran وصل 1R، flat)، arms = ناتج كل طريقة خروج بالـR قبل السبريد (f1 وf15 وf2 وf3 خروج كامل عند ذلك الهدف، hold حتى الإغلاق، trail* وقف متحرك)، audits = تدقيقات جاهزة بنصفي الفترة.\nتركيز هذا الأسبوع: (1) وقت الدخول والاكتشاف المبكر لتجنب الانعكاس الفوري قبل الهدف الأول، (2) حساب الأهداف وطرق الخروج. لا تقترح تأخير الدخول أو انتظار تثبيت السعر (جُرّب ونتيجته معروفة وسيئة). لكل مشكلة تذكرها اقترح حلاً محدداً قابلاً للقياس بالأرقام، وقل أي حقل أو نمط يتأثر.\nأرجع JSON فقط بالشكل: {"bullets":["..."],"proposals":[{"aspect":"...","text":"...","why":"السبب بالأرقام","effect":"شو بيتغير لو انطبق"}]} باللهجة الخليجية المختصرة.\n\n${JSON.stringify(compact)}`;
   try {
     // Sonnet 5.5: adaptive thinking at the configured effort (default high). 'disabled' and budget_tokens are rejected (400)
     // on this model. max_tokens covers thinking plus the answer, so it is generous.
-    const body = JSON.stringify({ model: ENV.anthropicModel, max_tokens: 16000, thinking: { type: 'adaptive' }, output_config: { effort: ENV.anthropicEffort }, messages: [{ role: 'user', content: prompt }] });
-    // How the key is sent: Anthropic documents 'Authorization: Bearer' as the main way and 'x-api-key' as the legacy one. A 401
-    // moves to the next way, and the way that worked is written in the report.
-    let r, authUsed = null, last401 = null;
-    for (const a of AUTH_WAYS) {
-      try {
-        r = await request(`${ENV.anthropicUrl}/v1/messages`, { method: 'POST', headers: { ...a.headers(ENV.anthropicKey), 'content-type': 'application/json' }, body, perMin: 5, tries: 2, timeout: 240000 });
-        authUsed = a.name; break;
-      } catch (e) { if (e && e.status === 401) { last401 = e; continue; } throw e; }
+    // max_tokens covers thinking plus the answer. 7 Dec: a bigger payload used the whole 16000 on thinking and the answer was cut,
+    // which showed as "Unexpected end of JSON input". So: 32000 tokens, and one retry at a lower effort if the answer comes back cut or unreadable.
+    const mkBody = (effort, maxTokens) => JSON.stringify({ model: ENV.anthropicModel, max_tokens: maxTokens, thinking: { type: 'adaptive' }, output_config: { effort }, messages: [{ role: 'user', content: prompt }] });
+    const send = async (body) => {
+      let rr, used = null, l401 = null;
+      for (const a of AUTH_WAYS) {
+        try {
+          rr = await request(`${ENV.anthropicUrl}/v1/messages`, { method: 'POST', headers: { ...a.headers(ENV.anthropicKey), 'content-type': 'application/json' }, body, perMin: 5, tries: 2, timeout: 420000 });
+          used = a.name; break;
+        } catch (e) { if (e && e.status === 401) { l401 = e; continue; } throw e; }
+      }
+      if (!rr) throw l401;
+      const bl = Array.isArray(rr.content) ? rr.content : [];
+      const tx = bl.filter((c) => c.type === 'text').map((c) => c.text || '').join('');
+      const a = tx.indexOf('{'), z = tx.lastIndexOf('}');
+      let parsed = null;
+      if (a >= 0 && z > a) { try { parsed = JSON.parse(tx.slice(a, z + 1)); } catch { parsed = null; } }
+      const info = `stop=${rr.stop_reason || '-'}, blocks=${bl.map((c) => c.type).join(',') || '-'}, out=${(rr.usage && rr.usage.output_tokens) || '-'}${rr.error ? `, ${rr.error.type}: ${rr.error.message}` : ''}`;
+      return { j: parsed, used, info };
+    };
+    let got = await send(mkBody(ENV.anthropicEffort, 32000));
+    if (!got.j) {
+      warn('claude analyst', `first answer unreadable (${got.info}); retrying at medium effort`);
+      const second = await send(mkBody('medium', 32000));
+      if (!second.j) throw new Error(`رد Claude غير مقروء (${got.info}) ثم (${second.info})`);
+      got = second;
     }
-    if (!r) throw last401;
-    const blocks = Array.isArray(r.content) ? r.content : [];
-    const text = blocks.filter((c) => c.type === 'text').map((c) => c.text || '').join('');
-    // No text back: say what came back instead of a bare JSON parse error.
-    if (!text.includes('{')) throw new Error(`رد Claude بدون نص (stop=${r.stop_reason || '-'}, blocks=${blocks.map((c) => c.type).join(',') || '-'}${r.error ? `, ${r.error.type}: ${r.error.message}` : ''})`);
-    const j = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+    const authUsed = got.used, j = got.j;
     return { auth: authUsed, bullets: (j.bullets || []).slice(0, 8), proposals: (j.proposals || []).slice(0, 6).map((p, i) => ({ id: `ai-${day}-${i}`, aspect: p.aspect, text: p.text, why: p.why, effect: p.effect, by: 'claude' })) };
   } catch (e) {
     // Keep the reason in the report so a failed key, empty balance or bad model name is visible

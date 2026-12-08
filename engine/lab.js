@@ -2,6 +2,7 @@
 // rules as live) and measures several entry and exit variants side by side, net of fees and
 // spread, separately on older sessions (train) and the most recent ones (test). A variant is
 // only worth adopting if it holds up on both. Writes lab/latest.json; never touches the model.
+import { entryCard } from './entrycard.js';
 import { frameAlign } from './frames.js';
 import { alpaca } from './alpaca.js';
 import { swingStudy } from './swing.js';
@@ -407,7 +408,7 @@ async function labDay(sess, env) {
             g: grid(),
             cf: confirm(),
             hd: holdSim(bars, fillAt, p, flatMs), gap: +((bars[first].o / dc.pc - 1) * 100).toFixed(2), rs: +(((ctx.last.c / dc.pc - 1) * 100) - chgAt(spy, spyPc, fillAt)).toFixed(2),
-            ea: emaAlign(bars.slice(first, i + 1).map((b) => b.c)), ed: dailyAlign(daily[s], day, ctx.last.c), fr: frameAlign({ rth: bars.slice(first, i + 1), hourly: hourlyBars[s] || [], day }),
+            ea: emaAlign(bars.slice(first, i + 1).map((b) => b.c)), ed: dailyAlign(daily[s], day, ctx.last.c), fr: frameAlign({ rth: bars.slice(first, i + 1), hourly: hourlyBars[s] || [], day }), en: entryCard(ctx, s0, { price: p.entry }),
             ss: +sectorRelAt((recordOf(s) || {}).sector && recordOf(s).sector !== 'SPY' ? recordOf(s).sector : null)(fillAt).toFixed(2), // sector ETF change minus SPY change at entry
             fa: fillAt, sw: sweepFeat(ctx, dc), aft: afterStop(bars, fillAt, p, flatMs), sd: stopDip(bars, fillAt, p, flatMs), pd: postStopArms(bars, stopBarIndex(bars, fillAt, p.stop), p.stop, ctx.a5, flatMs), lv: s0.lvl || null,
             so: scaleArms(bars, fillAt, p, flatMs, cfg.timeStopMin),
