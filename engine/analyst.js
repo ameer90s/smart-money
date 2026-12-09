@@ -204,6 +204,23 @@ function mondayOf(day) {
   return d.toISOString().slice(0, 10);
 }
 
+// Dollar view of closed recommendations (net after the fixed fee): average win vs average loss in dollars, and results by
+// dollar risk per trade (risk at the stop without fees), because the R figure hides how different the trades are in size.
+const USD_BANDS = [[0, 8], [8, 15], [15, 25], [25, 1e9]];
+export function usdStats(list) {
+  const c = (list || []).filter((r) => r.status === 'closed' && r.counted !== false && r.result && typeof r.result.net === 'number');
+  if (!c.length) return null;
+  const w = c.filter((r) => r.result.net > 0), l = c.filter((r) => r.result.net <= 0);
+  const avg = (a) => (a.length ? a.reduce((x, r) => x + r.result.net, 0) / a.length : 0);
+  const aw = avg(w), al = avg(l), net = c.reduce((a, r) => a + r.result.net, 0);
+  const bands = USD_BANDS.map(([lo, hi]) => {
+    const b = c.filter((r) => { const u = r.plan && r.plan.sizing ? r.plan.sizing.riskUsd - (r.plan.sizing.fees || 0) : null; return u != null && u >= lo && u < hi; });
+    return { lo, hi, n: b.length, net: b.reduce((a, r) => a + r.result.net, 0) };
+  }).filter((b) => b.n);
+  return { n: c.length, wins: w.length, net, avgWin: aw, avgLoss: al, ratio: al ? aw / Math.abs(al) : null, needWinRate: al && aw ? Math.abs(al) / (aw + Math.abs(al)) : null, bands };
+}
+const usdLine = (u, tag) => (u ? `${tag}: ${u.n} صفقات · الصافي ${u.net >= 0 ? '+' : '−'}${Math.abs(u.net).toFixed(2)}$ · متوسط الربح ${u.avgWin.toFixed(2)}$ مقابل متوسط الخسارة ${Math.abs(u.avgLoss).toFixed(2)}$${u.ratio != null ? ` (نسبة ${u.ratio.toFixed(2)}${u.ratio < 1 ? ' — الخسارة أكبر من الربح' : ''})` : ''}${u.needWinRate != null ? ` · نسبة الربح المطلوبة للتعادل ${Math.round(u.needWinRate * 100)}% وفعلية ${Math.round((u.wins / u.n) * 100)}%` : ''}.` : null);
+
 export function rulesReport(day) {
   const { sig, recs } = recent(10);
   const today = { sig: sig.filter((s) => s.day === day), recs: recs.filter((r) => r.day === day) };
@@ -222,6 +239,10 @@ export function rulesReport(day) {
   const net = closed.reduce((a, r) => a + r.result.net, 0);
   const cnt = (k) => (k === 1 ? 'توصية واحدة' : k === 2 ? 'توصيتان' : `${k} توصيات`);
   bullets.push(closed.length ? `${cnt(closed.length)} اليوم: ${closed.filter((r) => r.result.net > 0).length} رابحة و${closed.filter((r) => r.result.net <= 0).length} خاسرة. الصافي ${net >= 0 ? '+' : ''}${net.toFixed(2)}$.` : 'ما صدرت توصيات اليوم.');
+  { const u1 = usdLine(usdStats(today.recs), 'بالدولار اليوم'), u10 = usdStats(recs), u2 = usdLine(u10, 'بالدولار آخر 10 أيام');
+    if (u1 && closed.length > 1) bullets.push(u1);
+    if (u2) bullets.push(u2);
+    if (u10 && u10.bands.length > 1) bullets.push(`حسب مخاطرة الصفقة بالدولار (آخر 10 أيام): ${u10.bands.map((b) => `${b.hi >= 1e9 ? `فوق ${b.lo}$` : `${b.lo}–${b.hi}$`}: ${b.n} صفقات ${b.net >= 0 ? '+' : '−'}${Math.abs(b.net).toFixed(1)}$`).join(' · ')}.`); }
   if (tracked.length) bullets.push(`توصيات للمراقبة فقط (ما دخلت الهدف): ${tracked.map((r) => `${r.sym} ${r.setup} ${r.result.r >= 0 ? '+' : ''}${r.result.r.toFixed(2)}R`).join(' · ')}.`);
   for (const r of closed.filter((x) => x.result.net < 0)) bullets.push(`سبب خسارة ${r.sym}: ${CAUSE_AR[classifyLoss(r)]}.`);
   const tMissed = today.sig.filter((s) => !s.accepted && s.sim && s.sim.t1);
@@ -320,7 +341,7 @@ async function claudeReport(day, base) {
     signals: sig.filter((s) => s.day === day && s.sim).slice(0, 40).map((s) => ({ sym: s.sym, setup: s.setup, at: s.firedNy, minAfterOpen: Math.round(s.minAfterOpen || 0), sector: s.feats && s.feats.sector, accepted: s.accepted, why: s.why, r: s.sim.r, mfe: s.sim.mfe, mae: s.sim.mae, ext: s.plan.ext, spreadR: s.plan.R ? +((s.plan.spread || 0) / s.plan.R).toFixed(2) : null, riskPct: s.plan.entry ? +((s.plan.R / s.plan.entry) * 100).toFixed(2) : null, regime: s.regime, quality: s.quality, frames: s.frames, brk: s.entry, entryOut: s.entryOut, arms: s.sim.arms })),
     model: model.summary(),
   };
-  const prompt = `أنت محلل تداول يومي لأسهم أمريكية شرعية (شراء فقط). هذه بيانات اليوم من برنامج Smart Money بصيغة JSON.\nحلّل أسباب الخسارة والفرص الضائعة واقترح تحسينات في أي جانب (الاكتشاف، التوقيت، نمط الدخول، الوقف، الأهداف، الإدارة، القطاعات)، وليس فقط تشديد أو تخفيف الشروط. اعتمد على الأرقام فقط ولا تخترع.\nمعنى الحقول: at = وقت الإشارة بتوقيت نيويورك، minAfterOpen = دقائق بعد الافتتاح، sector = القطاع، quality = عوامل الجودة (mkt السوق ليس هابطاً، daily فوق EMA50 اليومي، news عدد الأخبار في 24 ساعة وهو عدد وليس اتجاه الخبر)، frames = اتجاه الفريمات (كل فريم حرفان: الأول السعر فوق المتوسط السريع، الثاني السريع فوق البطيء، والشرطة = بيانات ناقصة)، brk = وصف شمعة الاختراق عند الإشارة، entryOut = كيف انتهى الدخول (instant انعكاس فوري، reversal انعكاس بعد ربح بسيط، ran وصل 1R، flat)، arms = ناتج كل طريقة خروج بالـR قبل السبريد (f1 وf15 وf2 وf3 خروج كامل عند ذلك الهدف، hold حتى الإغلاق، trail* وقف متحرك)، audits = تدقيقات جاهزة بنصفي الفترة.\nتركيز هذا الأسبوع: (1) وقت الدخول والاكتشاف المبكر لتجنب الانعكاس الفوري قبل الهدف الأول، (2) حساب الأهداف وطرق الخروج. لا تقترح تأخير الدخول أو انتظار تثبيت السعر (جُرّب ونتيجته معروفة وسيئة). لكل مشكلة تذكرها اقترح حلاً محدداً قابلاً للقياس بالأرقام، وقل أي حقل أو نمط يتأثر.\nأرجع JSON فقط بالشكل: {"bullets":["..."],"proposals":[{"aspect":"...","text":"...","why":"السبب بالأرقام","effect":"شو بيتغير لو انطبق"}]} باللهجة الخليجية المختصرة.\n\n${JSON.stringify(compact)}`;
+  const prompt = `أنت محلل تداول يومي لأسهم أمريكية شرعية (شراء فقط). هذه بيانات اليوم من برنامج Smart Money بصيغة JSON.\nحلّل أسباب الخسارة والفرص الضائعة واقترح تحسينات في أي جانب (الاكتشاف، التوقيت، نمط الدخول، الوقف، الأهداف، الإدارة، القطاعات)، وليس فقط تشديد أو تخفيف الشروط. المقياس الأساسي هو الدولار الصافي بعد العمولة ونسبة متوسط الربح لمتوسط الخسارة بالدولار، وليس R وحده (الدولار لكل R يختلف بحسب بعد الوقف). اعتمد على الأرقام فقط ولا تخترع.\nمعنى الحقول: at = وقت الإشارة بتوقيت نيويورك، minAfterOpen = دقائق بعد الافتتاح، sector = القطاع، quality = عوامل الجودة (mkt السوق ليس هابطاً، daily فوق EMA50 اليومي، news عدد الأخبار في 24 ساعة وهو عدد وليس اتجاه الخبر)، frames = اتجاه الفريمات (كل فريم حرفان: الأول السعر فوق المتوسط السريع، الثاني السريع فوق البطيء، والشرطة = بيانات ناقصة)، brk = وصف شمعة الاختراق عند الإشارة، entryOut = كيف انتهى الدخول (instant انعكاس فوري، reversal انعكاس بعد ربح بسيط، ran وصل 1R، flat)، arms = ناتج كل طريقة خروج بالـR قبل السبريد (f1 وf15 وf2 وf3 خروج كامل عند ذلك الهدف، hold حتى الإغلاق، trail* وقف متحرك)، audits = تدقيقات جاهزة بنصفي الفترة.\nتركيز هذا الأسبوع: (1) وقت الدخول والاكتشاف المبكر لتجنب الانعكاس الفوري قبل الهدف الأول، (2) حساب الأهداف وطرق الخروج. لا تقترح تأخير الدخول أو انتظار تثبيت السعر (جُرّب ونتيجته معروفة وسيئة). لكل مشكلة تذكرها اقترح حلاً محدداً قابلاً للقياس بالأرقام، وقل أي حقل أو نمط يتأثر.\nأرجع JSON فقط بالشكل: {"bullets":["..."],"proposals":[{"aspect":"...","text":"...","why":"السبب بالأرقام","effect":"شو بيتغير لو انطبق"}]} باللهجة الخليجية المختصرة.\n\n${JSON.stringify(compact)}`;
   try {
     // Sonnet 5.5: adaptive thinking at the configured effort (default high). 'disabled' and budget_tokens are rejected (400)
     // on this model. max_tokens covers thinking plus the answer, so it is generous.

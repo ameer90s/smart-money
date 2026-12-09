@@ -1,0 +1,12 @@
+import { usdStats } from '../engine/analyst.js';
+let ok = 0;
+const t = (c, m) => { if (!c) { console.error('FAIL', m); process.exit(1); } ok++; console.log('PASS', m); };
+const mk = (net, risk) => ({ status: 'closed', result: { net }, plan: { sizing: { riskUsd: risk + 2, fees: 2 } } });
+const u = usdStats([mk(8, 6.5), mk(-26, 24), mk(-5, 5), mk(20, 18)]);
+t(u.n === 4 && u.wins === 2, 'counts');
+t(Math.abs(u.avgWin - 14) < 1e-9 && Math.abs(u.avgLoss + 15.5) < 1e-9, 'average win and loss in dollars');
+t(Math.abs(u.ratio - 14 / 15.5) < 1e-9, 'ratio');
+t(Math.abs(u.needWinRate - 15.5 / 29.5) < 1e-9, 'break-even win rate');
+t(u.bands.length === 2 && u.bands[0].n === 2, 'bands by dollar risk');
+t(usdStats([]) === null && usdStats([{ status: 'active' }]) === null, 'empty');
+t(usdStats([{ ...mk(5, 5), counted: false }]) === null, 'tracked-only ignored');
