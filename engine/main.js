@@ -298,7 +298,7 @@ async function runDay(day, sess) {
       // Quality score (market, daily trend, news). Recorded on every signal; below the minimum it blocks.
       if (qual && cfg.qualityGate && !(qual.ok(cfg.minQuality) || (regime === 'down' && downOk))) why.push('quality');
       let entry = null;
-      try { entry = entryCard(it.ctx, setup, { price: it.last, armedAt, now: t }); } catch (e) { warn('entryCard', e); }
+      try { entry = entryCard(it.ctx, setup, { price: it.last, armedAt, now: t, watchedAt: it.addedAt || null }); } catch (e) { warn('entryCard', e); }
       const accepted = why.every((w) => SOFT.has(w));
       const weak = why.filter((w) => SOFT.has(w));
       const profile = matchProfile(cfg, { setup: setup.type, plan: p, minAfterOpen: it.ctx.minAfterOpen, feats: it.feats, regime });

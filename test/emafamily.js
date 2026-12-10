@@ -35,4 +35,11 @@ t('EMAX fires on a fresh 9/20 cross above VWAP, not on a flat series', () => {
   for (let n = 40; n <= 60; n++) for (const s of detect(buildCtx(mk(c.slice(0, n)), open, { atrD: 1 }))) types.push(s.type);
   assert.ok(types.includes('EMAX'), `types: ${[...new Set(types)].join()}`);
 });
+t('EMAX is not offered when the trigger is more than 1 ATR above VWAP', () => {
+  const c = []; let p = 20;
+  for (let i = 0; i < 60; i++) { p += i < 35 ? -0.04 : 0.09; c.push(+p.toFixed(3)); }
+  let near = 0, far = 0;
+  for (let n = 40; n <= 60; n++) for (const s of detect(buildCtx(mk(c.slice(0, n)), open, { atrD: 1 }))) if (s.type === 'EMAX') { s.ext <= 1 ? near++ : far++; }
+  assert.equal(far, 0, 'every offered EMAX is within 1 ATR of VWAP'); assert.ok(near > 0);
+});
 console.log(`${pass} tests`);

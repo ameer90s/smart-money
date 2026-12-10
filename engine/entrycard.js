@@ -1,8 +1,9 @@
 // How the breakout bar and the trigger looked at the moment a signal fired. Recorded with every signal and recommendation,
 // then compared with how the entry went (instant reversal or not) in the daily report.
+import { pressure } from './pressure.js';
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 
-export function entryCard(ctx, setup, { price = null, armedAt = null, now = Date.now() } = {}) {
+export function entryCard(ctx, setup, { price = null, armedAt = null, now = Date.now(), watchedAt = null } = {}) {
   const rth = ctx.rth || [];
   if (rth.length < 3) return null;
   const last = rth[rth.length - 1];
@@ -22,5 +23,6 @@ export function entryCard(ctx, setup, { price = null, armedAt = null, now = Date
     gapR: price != null && R > 0 ? r2((price - setup.trigger) / R) : null, // how far past the trigger the price already was at the fill
     waitSec: armedAt ? Math.round((now - armedAt) / 1000) : null, // seconds between arming and the trigger touch
     riskAtr: R > 0 ? r2(R / atr) : null,           // stop distance in ATRs
+    ...(() => { const p = pressure(rth, { sinceMs: watchedAt }); return p ? { buyAll: p.all, buy30: p.w30, buy10: p.w10, buyRun: p.run, buySince: p.since } : {}; })(), // estimated buy share of volume (0.5 balanced): since open / last 30 min / last 10 min / the 30 before / since the name entered the watchlist
   };
 }

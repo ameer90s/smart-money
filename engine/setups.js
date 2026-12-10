@@ -2,6 +2,8 @@
 // and the historical replay, so both measure exactly the same thing.
 import { vwapSeries, emaSeries, atr, aggregate, lowest, highest, mean, ms } from './indicators.js';
 
+export const EMAX_MAX_EXT = 1.0;
+
 export const SETUP_LABELS = {
   ORB15: 'اختراق نطاق الافتتاح 15 د',
   ORB5: 'اختراق نطاق الافتتاح 5 د',
@@ -140,8 +142,10 @@ export function detect(ctx) {
       add('EMA50', last.h + tick(last.h), Math.min(lowest(rth, 3), e50) - 0.05 * a);
     }
     const x = (k) => ctx.e9[n - 1 - k] <= ctx.e20[n - 1 - k];
-    if (e9 > e20 && (x(1) || x(2) || x(3)) && last.c > e9 && last.c >= vwap && ctx.e20[n - 1] >= ctx.e20[n - 4]) {
-      add('EMAX', last.h + tick(last.h), Math.min(lowest(rth, 4), e20) - 0.05 * a);
+    // 10 Dec 2026: EMAX only while the trigger is within EMAX_MAX_EXT ATRs of VWAP (lab, 2246 trades: net R falls steadily with distance from VWAP, -0.24 / -0.35 / -0.40 / -0.50 by quartile, same in both halves).
+    const trigX = last.h + tick(last.h);
+    if (e9 > e20 && (x(1) || x(2) || x(3)) && last.c > e9 && last.c >= vwap && ctx.e20[n - 1] >= ctx.e20[n - 4] && (trigX - vwap) / a <= EMAX_MAX_EXT) {
+      add('EMAX', last.h + tick(last.h), Math.min(lowest(rth, 4), e20) - 0.05 * a, { age: x(1) ? 1 : x(2) ? 2 : 3 }); // age: minutes since the cross (1 = freshest)
     }
   }
 

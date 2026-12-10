@@ -111,7 +111,7 @@ export function factorAudit(sig, minN = 10) {
 // ---- This week's focus: entry timing / early detection, and targets / exits. Both are measured on live signals, deduped to the first per stock per day.
 const ENTRY_FEATS = [
   ['body', 'جسم شمعة الاختراق'], ['closePos', 'إغلاق الشمعة قرب القمة'], ['volX', 'حجم شمعة الاختراق (×10 شموع)'], ['rngAtr', 'مدى الشمعة (ATR)'],
-  ['comp', 'ضيق القاعدة قبلها (ATR، الأصغر أضيق)'], ['gapR', 'تجاوز السعر للمشغّل (R)'], ['waitSec', 'ثواني الانتظار قبل اللمس'], ['riskAtr', 'مسافة الوقف (ATR)'],
+  ['comp', 'ضيق القاعدة قبلها (ATR، الأصغر أضيق)'], ['buyAll', 'ضغط الشراء منذ الافتتاح'], ['buy30', 'ضغط الشراء آخر 30 د'], ['buy10', 'ضغط الشراء آخر 10 د'], ['buySince', 'ضغط الشراء منذ دخول المراقبة'], ['gapR', 'تجاوز السعر للمشغّل (R)'], ['waitSec', 'ثواني الانتظار قبل اللمس'], ['riskAtr', 'مسافة الوقف (ATR)'],
 ];
 const median = (v) => { const a = [...v].sort((x, y) => x - y); return a.length ? (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2) : null; };
 
