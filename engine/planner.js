@@ -26,7 +26,7 @@ export function plan(setup, ctx, q, cfg, feats = {}) {
   const fixedAtr = cfg.stopFixedAtr && cfg.stopFixedAtr[setup.type];
   if (fixedAtr) { R = Math.max(fixedAtr * a, 2 * spread, entry * 0.0025); stop = entry - R; }
   if (R > cfg.stopAtrMax * a) fails.push('stop');            // structure too far away
-  if (spread / entry * 100 > cfg.spreadMaxPct || spread / R > cfg.spreadMaxR) fails.push('spread');
+  if (spread / entry * 100 > (cfg.spreadGuardPct != null ? cfg.spreadGuardPct : cfg.spreadMaxPct) || spread / R > cfg.spreadMaxR) fails.push('spread');
   if (setup.ext > cfg.extMaxAtr5) fails.push('ext');
 
   const shares = Math.max(0, Math.floor((cfg.capital / entry) * 100) / 100);

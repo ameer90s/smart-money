@@ -39,7 +39,11 @@ export const DEFAULTS = {
   stopAtrMin: 0.5,
   stopAtrMax: 1.5,
   spreadMaxPct: 0.2,        // 1 Dec 2026: tightened from 0.5 (Pro Scalper rule)
-  spreadMaxR: 0.15,
+  spreadMaxR: 0.15,        // the live check: spread cost against the stop distance (= against the dollar risk, whatever the position size)
+  // 10 Dec 2026: the spread gate no longer rejects on a percent of price (spreadMaxPct stays for the Pro Scalper shadow rule only).
+  // A penny spread on a low-priced stock is a big percent but a tiny part of the risk; of 14 live signals the gate rejected, the 4 that
+  // failed only the percent rule all ran (+0.29 to +2.74R) while those that failed the R rule were mostly losers. Percent keeps only an extreme guard.
+  spreadGuardPct: 0.5,
   // 1 Dec 2026: Pro Scalper rule set, recorded on every signal as sig.pro ({ pass, fails }) and sig.chase (move since the
   // name entered the watchlist). Shadow only (proScalperGate false): it never blocks; set true to make it a hard gate.
   proScalperGate: false,

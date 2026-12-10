@@ -182,6 +182,12 @@ export function entryTimingAudit(sig, minN = 10) {
   return out;
 }
 
+// Simulated net dollars of a group of signals: result in R times the dollar risk at the stop (1000$ account sizing), minus the fixed fee.
+// The simulation has no spread cost, so rejected-for-spread groups look better here than they would trade.
+export function usdOf(list) {
+  const v = list.filter((s) => s.sim && typeof s.sim.r === 'number' && s.plan && s.plan.sizing).map((s) => { const z = s.plan.sizing, f = z.fees == null ? 2 : z.fees; return s.sim.r * (z.riskUsd - f) - f; });
+  return v.length ? { usd: +v.reduce((a, b) => a + b, 0).toFixed(1), avgUsd: +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(2) } : {};
+}
 export function filterCompare(sig) {
   const rows = firstPerStockDay(sig.filter((s) => s.sim && typeof s.sim.mfe === 'number'));
   const by = {};
@@ -194,6 +200,7 @@ export function filterCompare(sig) {
     reached1R: a.filter((s) => s.sim.mfe >= 1).length,
     wins: a.filter((s) => typeof s.sim.r === 'number' && s.sim.r > 0).length,
     avgR: +(a.reduce((p, s) => p + (typeof s.sim.r === 'number' ? s.sim.r : 0), 0) / a.length).toFixed(2),
+    ...usdOf(a),
   })).sort((x, y) => y.n - x.n);
 }
 
