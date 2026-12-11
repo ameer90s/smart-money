@@ -1,0 +1,88 @@
+name: child
+
+# The child scanner: a secondary scanner that is completely separate from the main engine (own workflow, own
+# concurrency group, own `child-data` branch). It only READS the main `data` branch (stock universe, watch history).
+#   observe = all session, note which stocks show up; settle = after the close, trade the day, learn, report;
+#   history = catch-up learning on past days.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'observe | settle | history'
+        default: 'observe'
+      max_min:
+        description: 'Minutes before handing over to a new run (observe)'
+        default: '345'
+      settle_day:
+        description: 'settle only: day YYYY-MM-DD (empty = the last closed day)'
+        default: ''
+  schedule:
+    - cron: '20 14 * * 1-5'
+    - cron: '20 21 * * 1-5'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: smart-money-child
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Main data branch (read only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git clone -q --depth 1 --branch data "$URL" ref-data || mkdir ref-data
+
+      - name: Child data branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git ls-remote --exit-code --heads "$URL" child-data >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch child-data "$URL" child-data
+          else
+            mkdir child-data && cd child-data && git init -q -b child-data && git remote add origin "$URL"
+            echo "# Smart Money child data" > README.md
+          fi
+
+      - name: Child
+        env:
+          ALPACA_KEY: ${{ secrets.CHILD_ALPACA_KEY || secrets.ALPACA_KEY }}
+          ALPACA_SECRET: ${{ secrets.CHILD_ALPACA_SECRET || secrets.ALPACA_SECRET }}
+          ALPACA_PER_MIN: '60'
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          CHILD_DIR: child-data
+          REF_DIR: ref-data
+          GIT_SYNC: '1'
+          REASON_FILE: /tmp/child_reason
+          MODE: ${{ github.event.inputs.mode || (github.event.schedule == '20 21 * * 1-5' && 'settle') || 'observe' }}
+          MAX_MIN: ${{ github.event.inputs.max_min || '345' }}
+          SETTLE_DAY: ${{ github.event.inputs.settle_day }}
+        run: node engine/child/run.js
+
+      - name: Hand over when the time cap was reached
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          R=$(cat /tmp/child_reason 2>/dev/null || echo none)
+          echo "child end reason: $R"
+          if [ "$R" = "max" ]; then
+            gh workflow run child.yml -R "$REPO" -f mode=observe -f max_min=345 || true
+          fi

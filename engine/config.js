@@ -47,7 +47,6 @@ export const DEFAULTS = {
   // 1 Dec 2026: Pro Scalper rule set, recorded on every signal as sig.pro ({ pass, fails }) and sig.chase (move since the
   // name entered the watchlist). Shadow only (proScalperGate false): it never blocks; set true to make it a hard gate.
   proScalperGate: false,
-  proScalperRecord: false, // 11 Dec 2026: Pro Scalper shadow record stopped (monitor list cut to five items)
   // 2 Dec 2026: the chase rule alone is a hard gate (the other Pro Scalper rules stay shadow). A signal whose planned entry is more
   // than proChasePct above the price when the name entered the watchlist, or more than proChaseAtr 5-minute ATRs, is rejected with
   // reason 'chase' (still audited with its simulated outcome, so the rule keeps being measured). 1 Dec live: 3 chasers -2.99R, 2 others +2.22R.
