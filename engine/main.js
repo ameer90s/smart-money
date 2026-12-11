@@ -293,7 +293,7 @@ async function runDay(day, sess) {
       // Selection by market state: a setup that has done clearly badly in this state (enough cases) takes no primary slot.
       const se = model.stateEdge(setup.type, mstate);
       const stateBad = cfg.learnPhase && se.n >= cfg.stateMinN && se.ev <= cfg.stateBadEv;
-      const pro = proScalper(cfg, { plan: p, it, now: t });
+      const pro = cfg.proScalperRecord ? proScalper(cfg, { plan: p, it, now: t }) : { pass: true, fails: [], chase: null }; // record off since 11 Dec 2026 (its 0.2% spread rule conflicts with the live R rule)
       if (cfg.proScalperGate && !pro.pass) why.push('pro');
       else if (cfg.chaseGate && pro.fails.includes('chase')) why.push('chase');
       // Quality score (market, daily trend, news). Recorded on every signal; below the minimum it blocks.

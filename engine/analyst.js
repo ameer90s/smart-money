@@ -57,6 +57,8 @@ const COST_FILTERS = new Set(['spread', 'cost', 'quality0']);
 
 // Per filter, on the deduped sample: what the signals it stopped would have earned (R, before costs), in both halves of the window.
 // Verdict: "protects" if they lose, "rejects winners" only if they win in BOTH halves with n >= 10 and beat the accepted baseline.
+// Rules whose monitoring was stopped on 11 Dec 2026 (kept in the raw signal record only).
+export const RETIRED_RULES = new Set(['prob', 'ev']);
 export function filterAudit(sig, minN = 10) {
   const rows = firstPerStockDay(sig.filter((s) => s.sim && typeof s.sim.r === 'number'));
   if (!rows.length) return [];
@@ -238,7 +240,7 @@ export function rulesReport(day) {
   const nL = losers.length || 1;
   const causeList = Object.entries(causes).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ k, label: CAUSE_AR[k], pct: Math.round((v / nL) * 100), n: v }));
 
-  const fa = filterAudit(sig);
+  const fa = filterAudit(sig).filter((x) => !RETIRED_RULES.has(x.rule));
 
   const bullets = [];
   const closed = today.recs.filter((r) => r.status === 'closed' && r.counted !== false);
@@ -306,7 +308,8 @@ export function rulesReport(day) {
   if ((causes.noise || 0) / nL >= 0.35 && losers.length >= 8) props.push({ id: 'stop-floor', aspect: 'الوقف', text: 'ارفع أقل مسافة للوقف من 0.5 إلى 0.7 ATR 5د مع تقليل الكمية', why: `${Math.round((causes.noise / nL) * 100)}% من آخر ${cn(losers.length, 'خسائر', 'خسارة')} كانت «${CAUSE_AR.noise}»: السهم ضرب الوقف ورجع وصل الهدف 1`, effect: 'وقف أبعد شوي يتحمل ضجيج السهم، والكمية تقل عشان تبقى المخاطرة نفسها بالدولار' });
   if ((causes.ext || 0) / nL >= 0.25 && losers.length >= 8) props.push({ id: 'ext-max', aspect: 'الدخول', text: 'خفّض أقصى امتداد عن VWAP من 2.0 إلى 1.5 ATR', why: `${Math.round((causes.ext / nL) * 100)}% من آخر ${cn(losers.length, 'خسائر', 'خسارة')} كانت «${CAUSE_AR.ext}»: الدخول جا بعد ما السهم ارتفع كثير عن متوسطه`, effect: 'يرفض الدخول لما يكون السهم ممتد، ويقل عدد التوصيات المتأخرة' });
   // A relax proposal only when the filter's rejected signals (one per stock per day) won in both halves of the window and beat the accepted ones.
-  for (const f of fa.filter((x) => x.verdict === 'rejects')) {
+  // 11 Dec 2026: prob and ev are no longer tracked as hypotheses (the predEv record replaces them): no relax proposals for them.
+  for (const f of fa.filter((x) => x.verdict === 'rejects' && !RETIRED_RULES.has(x.rule))) {
     props.push({ id: `relax-${f.rule}`, aspect: f.rule === 'window' ? 'التوقيت' : f.rule === 'prob' || f.rule === 'ev' ? 'الاحتمال' : 'الاكتشاف', text: `راجع شرط «${FAIL_AR[f.rule] || f.rule}»: يرفض إشارات رابحة`, why: `${cn(f.n, 'إشارات', 'إشارة')} مرفوضة (أول إشارة لكل سهم باليوم) متوسطها ${f.avgR >= 0 ? '+' : ''}${f.avgR.toFixed(2)}R، ورابحة في نصفي الفترة (${f.h1 >= 0 ? '+' : ''}${f.h1.toFixed(2)} و${f.h2 >= 0 ? '+' : ''}${f.h2.toFixed(2)})`, effect: 'تخفيف هالشرط يزيد التوصيات. يُطبّق فقط بموافقتك، ونقيسه بعدها' });
   }
   // Pause proposals only for setups that can recommend. A one-target setup is judged on its
