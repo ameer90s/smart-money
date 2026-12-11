@@ -19,6 +19,7 @@ import { marketContext, REGIME_AR, SECTOR_NAMES } from './market.js';
 import { STATE_AR } from './regime.js';
 import { buildWeek, loadWeek, dayRules, recordOutcomes } from './events.js';
 import { auditDay } from './audit.js';
+import { simpleEv } from './simpleev.js';
 import { bootstrap } from './backtest.js';
 import { runLab } from './lab.js';
 import { archiveCatalysts, probeFinnhub } from './archive.js';
@@ -302,7 +303,7 @@ async function runDay(day, sess) {
       const accepted = why.every((w) => SOFT.has(w));
       const weak = why.filter((w) => SOFT.has(w));
       const profile = matchProfile(cfg, { setup: setup.type, plan: p, minAfterOpen: it.ctx.minAfterOpen, feats: it.feats, regime });
-      const sig = { id: `${day}-${it.sym}-${setup.type}-${t}`, day, sym: it.sym, setup: setup.type, label: setup.label, firedAt: t, firedNy: ny(t).hm, plan: p, accepted, why, score: it.score, minAfterOpen: it.ctx.minAfterOpen, regime, state: mstate, ...(se.n ? { stateEv: se.ev, stateN: se.n } : {}), ...(stateBad ? { stateBad: true } : {}), ...(tuned ? { tuned: tuned.id } : {}), ...(dyn ? { dyn: dyn.id } : {}), ...(extCap ? { extCap: extCap.id } : {}), ...(conf ? { conf: conf.id } : {}), feats: it.feats, ...(qual ? { quality: briefQuality(qual) } : {}), ...(frames ? { frames } : {}), ...(entry ? { entry } : {}), pro: { pass: pro.pass, fails: pro.fails }, ...(pro.chase ? { chase: pro.chase } : {}), version: VERSION, ...(weak.length ? { weak } : {}), ...(pausedByUser ? { pausedByUser: true } : {}), ...(profile ? { profile } : {}) };
+      const sig = { id: `${day}-${it.sym}-${setup.type}-${t}`, day, sym: it.sym, setup: setup.type, predEv: simpleEv({ setup: setup.type, minAfterOpen: it.ctx.minAfterOpen, ext: setup.ext, chg: it.feats && it.feats.chg }), label: setup.label, firedAt: t, firedNy: ny(t).hm, plan: p, accepted, why, score: it.score, minAfterOpen: it.ctx.minAfterOpen, regime, state: mstate, ...(se.n ? { stateEv: se.ev, stateN: se.n } : {}), ...(stateBad ? { stateBad: true } : {}), ...(tuned ? { tuned: tuned.id } : {}), ...(dyn ? { dyn: dyn.id } : {}), ...(extCap ? { extCap: extCap.id } : {}), ...(conf ? { conf: conf.id } : {}), feats: it.feats, ...(qual ? { quality: briefQuality(qual) } : {}), ...(frames ? { frames } : {}), ...(entry ? { entry } : {}), pro: { pass: pro.pass, fails: pro.fails }, ...(pro.chase ? { chase: pro.chase } : {}), version: VERSION, ...(weak.length ? { weak } : {}), ...(pausedByUser ? { pausedByUser: true } : {}), ...(profile ? { profile } : {}) };
       signals.upsert(sig); signals.flush();
       log(`signal ${it.sym} ${setup.type} ${accepted ? `ACCEPTED${weak.length ? ` (weak: ${weak.join(',')})` : ''}` : `rejected (${why.join(',')})`}${profile ? ` · profile ${profile}` : ''}`);
       if (accepted) {
