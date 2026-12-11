@@ -1,1 +1,1 @@
-[{"sym":"MBX","type":"DIP","trigger":79.69,"stop":79.3742,"inplay":true,"t":1797007800195,"until":1797007980195,"outcome":null}]
+[{"sym":"MBX","type":"DIP","trigger":79.69,"stop":79.3742,"inplay":true,"t":1797007800195,"until":1797007980195,"outcome":"expired","endAt":1797007980579,"price":79.23},{"sym":"MBX","type":"DIP","trigger":79.48,"stop":79.1391,"inplay":true,"t":1797008100053,"until":1797008280053,"outcome":"fired","endAt":1797008166192,"price":79.5065}]
