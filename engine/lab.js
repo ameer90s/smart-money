@@ -11,7 +11,8 @@ import { sweepArms } from './sweepentry.js';
 import { postStopArms, stopBarIndex } from './poststop.js';
 import { proScalper } from './profiles.js';
 import { scaleArms } from './scaleout.js';
-import { breakevenArm, pctArm } from './arms.js';
+import { breakevenArm, pctArm, earlyEntry } from './arms.js';
+import { vwapSeries } from './indicators.js';
 import { fetchNewsHistory, newsCounts } from './newshist.js';
 import { DYN_STOPS, DYN_TARGETS, DYN_CONFIRM } from './config.js';
 import { isoNy, nyToUtc, addDays, ny, hmToMin, minToHm } from './clock.js';
@@ -240,6 +241,17 @@ function add(st, gross, net) {
 const fin = (st) => ({ n: st.n, win: st.n ? +(st.wins / st.n).toFixed(3) : null, avgR: st.n ? +(st.gross / st.n).toFixed(3) : null, avgNet: st.n ? +(st.net / st.n).toFixed(3) : null, pf: st.neg > 0 ? +(st.pos / st.neg).toFixed(2) : null, totalNet: +st.net.toFixed(1) });
 
 // ---------- one session ----------
+// 12 Dec experiment A: early entry (see earlyEntry in arms.js), managed with the same plan rules and the trailing stop.
+// Returns { bars before the breakout, entry, R, r (R before spread), why } or null.
+function earlyArm(bars, sigIdx, s0, a5, { flatMs, trail, timeStopMin, confirm, replan }) {
+  const hit = earlyEntry(bars, sigIdx, s0.trigger, s0.stopStruct, a5, { confirm, vwap: vwapSeries(bars) });
+  if (!hit) return null;
+  const p1 = replan({ ...s0, trigger: hit.e });
+  if (!(p1.R > 0)) return null;
+  const sm = simulate(bars, hit.t + 60000, p1, { flatMs, timeStopMin, trail });
+  return { k: sigIdx - hit.k, e: +p1.entry.toFixed(4), R: +p1.R.toFixed(4), r: +sm.r.toFixed(3), why: sm.reason };
+}
+
 async function labDay(sess, env) {
   const { syms, daily, cfg, record, hourlyBars = {} } = env;
   const day = sess.date;
@@ -409,6 +421,8 @@ async function labDay(sess, env) {
             g: grid(),
             cf: confirm(),
             pc: { t1: pctArm(bars, fillAt, p, { flatMs, tgt: 0.01 }), t2be1: pctArm(bars, fillAt, p, { flatMs, tgt: 0.02, be: 0.01 }), t2: pctArm(bars, fillAt, p, { flatMs, tgt: 0.02 }) }, // 12 Dec: target +1% / +2% (+2% with stop to entry at +1%)
+            ea: earlyArm(bars, i, s0, ctx.a5, { flatMs, trail: { ...cfg.trail, on: true }, timeStopMin: cfg.timeStopMin, confirm: 2, replan: (s1) => makePlan(s1, ctx, { spread: spread(s1.trigger) }, { ...cfg, nearR: 0 }, { score: sc, regime }) }), // 12 Dec experiment A: entry at first close above VWAP (guarded)
+            ea1: earlyArm(bars, i, s0, ctx.a5, { flatMs, trail: { ...cfg.trail, on: true }, timeStopMin: cfg.timeStopMin, confirm: 1, replan: (s1) => makePlan(s1, ctx, { spread: spread(s1.trigger) }, { ...cfg, nearR: 0 }, { score: sc, regime }) }), // same without the guard (to see the false-entry share)
             be: breakevenArm(bars, fillAt, p, { flatMs }), // 12 Dec experiment: -1R until +1R, half out at +1R, rest at entry
             hd: holdSim(bars, fillAt, p, flatMs), gap: +((bars[first].o / dc.pc - 1) * 100).toFixed(2), rs: +(((ctx.last.c / dc.pc - 1) * 100) - chgAt(spy, spyPc, fillAt)).toFixed(2),
             ag: s0.age != null ? s0.age : null, ea: emaAlign(bars.slice(first, i + 1).map((b) => b.c)), ed: dailyAlign(daily[s], day, ctx.last.c), fr: frameAlign({ rth: bars.slice(first, i + 1), hourly: hourlyBars[s] || [], day }), en: entryCard(ctx, s0, { price: p.entry }),
