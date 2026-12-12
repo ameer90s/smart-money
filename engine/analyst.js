@@ -216,8 +216,9 @@ function mondayOf(day) {
 // Dollar view of closed recommendations (net after the fixed fee): average win vs average loss in dollars, and results by
 // dollar risk per trade (risk at the stop without fees), because the R figure hides how different the trades are in size.
 const USD_BANDS = [[0, 8], [8, 15], [15, 25], [25, 1e9]];
-export function usdStats(list) {
-  const c = (list || []).filter((r) => r.status === 'closed' && r.counted !== false && r.result && typeof r.result.net === 'number');
+// want: 'counted' (default, the trades that count toward the account) or 'tracked' (issued while another trade was open: shown separately, never hidden).
+export function usdStats(list, want = 'counted') {
+  const c = (list || []).filter((r) => r.status === 'closed' && (want === 'tracked' ? r.counted === false : r.counted !== false) && r.result && typeof r.result.net === 'number');
   if (!c.length) return null;
   const w = c.filter((r) => r.result.net > 0), l = c.filter((r) => r.result.net <= 0);
   const avg = (a) => (a.length ? a.reduce((x, r) => x + r.result.net, 0) / a.length : 0);
@@ -249,6 +250,10 @@ export function rulesReport(day) {
   const cnt = (k) => (k === 1 ? 'توصية واحدة' : k === 2 ? 'توصيتان' : `${k} توصيات`);
   bullets.push(closed.length ? `${cnt(closed.length)} اليوم: ${closed.filter((r) => r.result.net > 0).length} رابحة و${closed.filter((r) => r.result.net <= 0).length} خاسرة. الصافي ${net >= 0 ? '+' : ''}${net.toFixed(2)}$.` : 'ما صدرت توصيات اليوم.');
   { const u1 = usdLine(usdStats(today.recs), 'بالدولار اليوم'), u10 = usdStats(recs), u2 = usdLine(u10, 'بالدولار آخر 10 أيام');
+    // Tracked-only trades (opened while a counted trade was open) are shown on their own line so they are not lost from view.
+    const t1 = usdLine(usdStats(today.recs, 'tracked'), 'متتبعة فقط اليوم (لم تُحسب في الحساب)'), t10 = usdLine(usdStats(recs, 'tracked'), 'متتبعة فقط آخر 10 أيام');
+    if (t1) bullets.push(t1);
+    if (t10) bullets.push(t10);
     if (u1 && closed.length > 1) bullets.push(u1);
     if (u2) bullets.push(u2);
     if (u10 && u10.bands.length > 1) bullets.push(`حسب مخاطرة الصفقة بالدولار (آخر 10 أيام): ${u10.bands.map((b) => `${b.hi >= 1e9 ? `فوق ${b.lo}$` : `${b.lo}–${b.hi}$`}: ${b.n} صفقات ${b.net >= 0 ? '+' : '−'}${Math.abs(b.net).toFixed(1)}$`).join(' · ')}.`); }

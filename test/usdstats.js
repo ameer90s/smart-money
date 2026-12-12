@@ -16,3 +16,8 @@ const u2 = usdOf([sg(1.5, 6.5), sg(-1, 24)]);
 t(Math.abs(u2.usd - ((1.5 * 6.5 - 2) + (-24 - 2))) < 0.11, 'simulated net dollars of a group');
 const fc = filterCompare([sg(1, 10, false, ['chase']), sg(-1, 10, true)]);
 t(fc.find((x) => x.rule === 'chase').usd === 8 && fc.find((x) => x.rule === 'accepted').usd === -12, 'filter comparison carries dollars');
+import { usdStats as us } from '../engine/analyst.js';
+const trk = (net, risk) => ({ status: 'closed', counted: false, result: { net }, plan: { sizing: { riskUsd: risk + 2, fees: 2 } } });
+const mixed = [mk(8, 6.5), trk(17.5, 6)];
+t(us(mixed).n === 1, 'counted view ignores tracked-only trades');
+t(us(mixed, 'tracked').n === 1 && us(mixed, 'tracked').net === 17.5, 'tracked view shows only the tracked trades');
