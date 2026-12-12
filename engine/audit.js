@@ -4,7 +4,8 @@ import { alpaca } from './alpaca.js';
 import { isoNy, nyToUtc, hmToMin } from './clock.js';
 import { DayCollection, readJSON, writeJSON, dayRel } from './store.js';
 import { simulate } from './simulate.js';
-import { exitArms, entryOutcome, pullbackArms } from './arms.js';
+import { exitArms, entryOutcome, pullbackArms, earlyEntry } from './arms.js';
+import { vwapSeries } from './indicators.js';
 import { profileSim, recordProfiles } from './profiles.js';
 import { ms } from './indicators.js';
 import { stateTimeline } from './regime.js';
@@ -37,6 +38,27 @@ export function pathOf(b, p0, t0) {
 const addDaysYmd = (ymd, n) => new Date(Date.parse(`${ymd}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
 
+
+// Monitoring only (12 Dec 2026, experiment A): the early entry at the first guarded close above VWAP before the breakout
+// (earlyEntry in arms.js). Stored on the signal as `early`; nothing reads it for a decision. The plan's target multiples are kept,
+// scaled to the new risk. Returns null when there is no earlier entry.
+export function earlyRecord(b, s, flatMs, cfg) {
+  const p = s.plan;
+  if (!p || !(p.R > 0) || !(p.atr5 > 0) || !b || !b.length) return null;
+  let idx = -1;
+  for (let j = 0; j < b.length; j++) { if (ms(b[j].t) <= s.firedAt) idx = j; else break; }
+  if (idx < 0) return null;
+  const hit = earlyEntry(b, idx, p.entry, p.stop, p.atr5, { confirm: 2, vwap: vwapSeries(b) });
+  if (!hit) return null;
+  const Re = hit.e - p.stop;
+  if (!(Re > 0)) return null;
+  const scale = Re / p.R;
+  const p1 = { ...p, entry: hit.e, R: Re, targets: p.targets.map((t) => ({ ...t, price: +(hit.e + (t.price - p.entry) * scale).toFixed(4) })) };
+  if (p.near) p1.near = { ...p.near, price: +(hit.e + (p.near.price - p.entry) * scale).toFixed(4) };
+  const sim = simulate(b, hit.t + 60000, p1, { flatMs, timeStopMin: cfg.timeStopMin, trail: { ...cfg.trail, on: true } });
+  return { t: hit.t, e: hit.e, R: +Re.toFixed(4), r: +Number(sim.r).toFixed(3), why: sim.reason, minBefore: Math.round((s.firedAt - hit.t) / 60000), sp: p.spread };
+}
+
 export async function auditDay(day, cfg) {
   const signals = new DayCollection(day, 'signals');
   const recs = new DayCollection(day, 'recs');
@@ -58,6 +80,7 @@ export async function auditDay(day, cfg) {
     s.sim = sim;
     try { sim.arms = exitArms(b, s.firedAt, s.plan, { flatMs, trail: cfg.trail }); sim.pb = pullbackArms(b, s.firedAt, s.plan, { flatMs, trail: cfg.trail }); } catch (e) { warn('arms', e); }
     s.entryOut = entryOutcome(sim, s.firedAt);
+    try { const er = earlyRecord(b, s, flatMs, cfg); if (er) s.early = er; } catch (e) { warn('early', e); }
     if (s.profile) { const prof = (cfg.profiles || []).find((p) => p.id === s.profile); if (prof) s.profileSim = profileSim(b, s.firedAt, s.plan, prof, { flatMs, timeStopMin: cfg.timeStopMin }); }
     signals.upsert(s);
     const structuralFail = (s.plan.fails || []).some((f) => STRUCTURAL.has(f));

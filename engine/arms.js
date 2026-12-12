@@ -95,3 +95,27 @@ export function pullbackArms(bars, fromMs, plan, { flatMs, trail, windowMin = 30
   }
   return out;
 }
+// Early entry experiment (12 Dec 2026, option A): instead of the breakout fill, buy at the close of the first bar (within `lookBack`
+// minutes before the signal bar) that closes above session VWAP, while the trigger is still above the price.
+// False-bounce guard (confirm = 2): the bar before must also close above VWAP, and the entry bar must close in the upper part of its range
+// (not a wick rejection), and the stop must leave at least `minStopAtr` ATR (a stop too tight is just noise).
+// confirm = 1 is the unguarded version, measured next to it so we see how many early entries were false.
+// Returns { k, t: entry-bar time (ms), e: entry price } or null.
+export function earlyEntry(bars, sigIdx, trigger, stop, a5, { lookBack = 30, confirm = 2, posMin = 0.5, minStopAtr = 0.15, vwap } = {}) {
+  if (!(a5 > 0) || !vwap) return null;
+  const lo = Math.max(1, sigIdx - lookBack);
+  for (let k = lo; k <= sigIdx; k++) {
+    const b = bars[k];
+    if (!b || !(b.c > vwap[k])) continue;
+    if (b.c >= trigger) return null; // breakout already happened: no earlier entry
+    if (confirm >= 2) {
+      const p = bars[k - 1];
+      if (!p || !(p.c > vwap[k - 1])) continue;
+      const range = b.h - b.l;
+      if (range > 0 && (b.c - b.l) / range < posMin) continue;
+    }
+    if (b.c - stop < minStopAtr * a5) continue;
+    return { k, t: ms(b.t), e: +b.c.toFixed(4) };
+  }
+  return null;
+}
