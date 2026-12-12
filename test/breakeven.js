@@ -8,3 +8,10 @@ t(breakevenArm([bar(0, 10, 11.2, 9.95, 11), bar(1, 11, 11.1, 10.9, 11)], T0, pla
 t(breakevenArm([bar(0, 10, 11.1, 9.9, 10.5), bar(1, 10.5, 10.6, 9.9, 10)], T0, plan) === 0.5, 'reaches +1R then back to entry: half banked, rest at 0');
 t(Math.abs(breakevenArm([bar(0, 10, 10.5, 9.95, 10.2)], T0, plan) - 0.2) < 1e-9, 'never reaches +1R: plain R at the close');
 console.log(`${n} tests`);
+import { pctArm } from '../engine/arms.js';
+const P = { entry: 10, R: 1, stop: 9 };
+t(Math.abs(pctArm([bar(0, 10, 10.12, 9.95, 10.1)], T0, P, { tgt: 0.01 }) - 0.1) < 1e-9, 'pct: +1% target hit gives 0.1R here (1% of 10 is 0.1, R is 1)');
+t(pctArm([bar(0, 10, 10.05, 8.9, 9)], T0, P, { tgt: 0.02, be: 0.01 }) === -1, 'pct: stop first before the +1% level');
+t(Math.abs(pctArm([bar(0, 10, 10.12, 9.95, 10.1), bar(1, 10.1, 10.1, 9.95, 10)], T0, P, { tgt: 0.02, be: 0.01 })) < 1e-9, 'pct: at +1% stop moves to entry, then back to entry gives 0');
+t(Math.abs(pctArm([bar(0, 10, 10.25, 9.95, 10.2)], T0, P, { tgt: 0.02, be: 0.01 }) - 0.2) < 1e-9, 'pct: +2% reached gives +2% of entry in R');
+console.log(`${n} tests`);

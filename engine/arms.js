@@ -117,3 +117,22 @@ export function breakevenArm(bars, fromMs, plan, { flatMs } = {}) {
   const v = (rows[rows.length - 1].c - E) / R;
   return armed ? 0.5 + 0.5 * v : v;
 }
+
+// Percent-target experiment (12 Dec 2026). Target = entry * (1 + tgt), stop = the plan stop (-1R) until the price reaches
+// `be` (a percent above entry), then the stop moves to entry. Full exit at the target; no partials. A bar touching the stop and
+// the target in the same bar counts as the stop first (conservative). Returns gross R, or null.
+export function pctArm(bars, fromMs, plan, { flatMs, tgt, be = null } = {}) {
+  const E = plan.entry, R = plan.R, stop0 = plan.stop;
+  if (!(R > 0) || !(tgt > 0)) return null;
+  const rows = bars.filter((b) => ms(b.t) >= fromMs);
+  if (!rows.length) return null;
+  const T = E * (1 + tgt), B = be != null ? E * (1 + be) : null;
+  let stop = stop0, armed = false;
+  for (const b of rows) {
+    if (flatMs && ms(b.t) >= flatMs) return (b.o - E) / R;
+    if (b.l <= stop) return (stop - E) / R;
+    if (b.h >= T) return (T - E) / R;
+    if (B != null && !armed && b.h >= B) { armed = true; stop = E; }
+  }
+  return (rows[rows.length - 1].c - E) / R;
+}
