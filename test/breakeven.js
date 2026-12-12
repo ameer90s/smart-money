@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { breakevenArm } from '../engine/arms.js';
+let n = 0; const t = (c, m) => { assert.ok(c, m); n++; console.log('PASS', m); };
+const T0 = Date.parse('2026-12-10T14:30:00Z'), bar = (i, o, h, l, c) => ({ t: new Date(T0 + i * 60000).toISOString(), o, h, l, c, v: 1 });
+const plan = { entry: 10, R: 1, stop: 9 };
+t(breakevenArm([bar(0, 10, 10.1, 8.9, 9)], T0, plan) === -1, 'stop first gives -1R');
+t(breakevenArm([bar(0, 10, 11.2, 9.95, 11), bar(1, 11, 11.1, 10.9, 11)], T0, plan) === 0.5 + 0.5 * 1, 'reaches +1R and keeps going: half at +1R, rest marked at the close');
+t(breakevenArm([bar(0, 10, 11.1, 9.9, 10.5), bar(1, 10.5, 10.6, 9.9, 10)], T0, plan) === 0.5, 'reaches +1R then back to entry: half banked, rest at 0');
+t(Math.abs(breakevenArm([bar(0, 10, 10.5, 9.95, 10.2)], T0, plan) - 0.2) < 1e-9, 'never reaches +1R: plain R at the close');
+console.log(`${n} tests`);

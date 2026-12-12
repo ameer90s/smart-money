@@ -95,3 +95,25 @@ export function pullbackArms(bars, fromMs, plan, { flatMs, trail, windowMin = 30
   }
   return out;
 }
+
+// Break-even experiment (12 Dec 2026): a full stop at -1R until the price reaches +1R; then half is taken at +1R and the
+// stop for the rest moves to entry (0R). A bar that touches the stop and the +1R level is counted as the stop first (conservative).
+// Returns gross R (before spread and fee), or null.
+export function breakevenArm(bars, fromMs, plan, { flatMs } = {}) {
+  const E = plan.entry, R = plan.R, stop0 = plan.stop;
+  if (!(R > 0)) return null;
+  const rows = bars.filter((b) => ms(b.t) >= fromMs);
+  if (!rows.length) return null;
+  let armed = false;
+  for (const b of rows) {
+    if (flatMs && ms(b.t) >= flatMs) { const v = (b.o - E) / R; return armed ? 0.5 + 0.5 * v : v; }
+    if (!armed) {
+      if (b.l <= stop0) return -1;
+      if (b.h >= E + R) armed = true;
+    } else if (b.l <= E) {
+      return 0.5; // half banked at +1R, the rest stopped at entry
+    }
+  }
+  const v = (rows[rows.length - 1].c - E) / R;
+  return armed ? 0.5 + 0.5 * v : v;
+}

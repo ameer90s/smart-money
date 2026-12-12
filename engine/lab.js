@@ -11,6 +11,7 @@ import { sweepArms } from './sweepentry.js';
 import { postStopArms, stopBarIndex } from './poststop.js';
 import { proScalper } from './profiles.js';
 import { scaleArms } from './scaleout.js';
+import { breakevenArm } from './arms.js';
 import { fetchNewsHistory, newsCounts } from './newshist.js';
 import { DYN_STOPS, DYN_TARGETS, DYN_CONFIRM } from './config.js';
 import { isoNy, nyToUtc, addDays, ny, hmToMin, minToHm } from './clock.js';
@@ -407,6 +408,7 @@ async function labDay(sess, env) {
             w1: wide(Math.max(p.R, ctx.a5)), w2: wide(Math.max(p.R, 0.01 * p.entry)),
             g: grid(),
             cf: confirm(),
+            be: breakevenArm(bars, fillAt, p, { flatMs }), // 12 Dec experiment: -1R until +1R, half out at +1R, rest at entry
             hd: holdSim(bars, fillAt, p, flatMs), gap: +((bars[first].o / dc.pc - 1) * 100).toFixed(2), rs: +(((ctx.last.c / dc.pc - 1) * 100) - chgAt(spy, spyPc, fillAt)).toFixed(2),
             ag: s0.age != null ? s0.age : null, ea: emaAlign(bars.slice(first, i + 1).map((b) => b.c)), ed: dailyAlign(daily[s], day, ctx.last.c), fr: frameAlign({ rth: bars.slice(first, i + 1), hourly: hourlyBars[s] || [], day }), en: entryCard(ctx, s0, { price: p.entry }),
             ss: +sectorRelAt((recordOf(s) || {}).sector && recordOf(s).sector !== 'SPY' ? recordOf(s).sector : null)(fillAt).toFixed(2), // sector ETF change minus SPY change at entry
