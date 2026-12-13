@@ -56,6 +56,7 @@ jobs:
           fi
 
       - name: Engine
+        if: ${{ github.event.inputs.mode != 'impure' }}
         env:
           ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
           ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
@@ -76,6 +77,28 @@ jobs:
           MAX_MIN: ${{ github.event.inputs.max_min || '340' }}
           UNTIL_NY: ${{ github.event.inputs.until_ny || '16:45' }}
         run: node engine/main.js
+
+      # mode=impure: measure interest income / revenue from SEC filings for the Shariah list. Read only on the live data;
+      # the result goes to its own branch (shariah-data). Changes no status and no engine setting.
+      - name: Impure income (SEC)
+        if: ${{ github.event.inputs.mode == 'impure' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git ls-remote --exit-code --heads "$URL" shariah-data >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch shariah-data "$URL" shariah-data
+          else
+            mkdir shariah-data && cd shariah-data && git init -q -b shariah-data && git remote add origin "$URL" && cd ..
+            echo "# Shariah impure-income measurements" > shariah-data/README.md
+          fi
+          node tools/impure.mjs data/shariah.json shariah-data/impure.json
+          cp data/shariah.json shariah-data/shariah-copy.json
+          cd shariah-data
+          git config user.name "smart-money-bot" && git config user.email "bot@users.noreply.github.com"
+          git add -A && git commit -q -m "impure-income measurement" || true
+          git push -q origin HEAD:shariah-data
 
       - name: Hand over when the time cap was reached
         if: always()
