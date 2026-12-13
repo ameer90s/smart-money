@@ -83,9 +83,12 @@ jobs:
       - name: Impure income (SEC)
         if: ${{ github.event.inputs.mode == 'impure' }}
         env:
+          FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
+          node tools/probe-finnhub.mjs || true
+          exit 0
           URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
           if git ls-remote --exit-code --heads "$URL" shariah-data >/dev/null 2>&1; then
             git clone -q --depth 1 --branch shariah-data "$URL" shariah-data
