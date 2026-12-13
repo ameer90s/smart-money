@@ -1,25 +1,25 @@
-// Impure-income screen: interest income / revenue from XBRL facts (annual 10-K values only, same fiscal year).
-import { impureFromFacts } from '../tools/impure.mjs';
+// Impure-income screen: interest income / revenue from the latest 10-K as-reported income statement.
+import { impureFromReported } from '../tools/impure.mjs';
 let fail = 0;
 const t = (cond, msg) => { if (cond) console.log('PASS', msg); else { fail++; console.log('FAIL', msg); } };
-const fy = (end, val, extra = {}) => ({ start: `${+end.slice(0, 4) - 1}-${end.slice(5)}`, end, val, form: '10-K', filed: `${+end.slice(0, 4)}-12-01`, ...extra });
-const mk = (rev, int, tag = 'InvestmentIncomeInterest') => ({ 'us-gaap': { Revenues: { units: { USD: rev } }, ...(int ? { [tag]: { units: { USD: int } } } : {}) } });
+const rep = (end, ic, form = '10-K') => ({ form, endDate: `${end} 00:00:00`, report: { ic } });
+const row = (concept, value) => ({ concept, value, label: concept });
 
-let r = impureFromFacts(mk([fy('2025-12-31', 1000)], [fy('2025-12-31', 20)]));
-t(r.st === 'ok' && r.ratio === 0.02, 'interest 2% of revenue is ok');
-r = impureFromFacts(mk([fy('2025-12-31', 1000)], [fy('2025-12-31', 60)]));
-t(r.st === 'over' && r.ratio === 0.06, 'interest 6% of revenue is over the 5% limit');
-r = impureFromFacts(mk([fy('2024-12-31', 900), fy('2025-12-31', 1000)], [fy('2024-12-31', 90), fy('2025-12-31', 10)]));
-t(r.ratio === 0.01 && r.end === '2025-12-31', 'uses the latest fiscal year, not an older one');
-r = impureFromFacts(mk([fy('2025-12-31', 1000)], [{ ...fy('2025-12-31', 500), form: '10-Q' }]));
-t(r.st === 'notag', 'a 10-Q value is ignored');
-r = impureFromFacts(mk([fy('2025-12-31', 1000)], [{ start: '2025-09-30', end: '2025-12-31', val: 500, form: '10-K', filed: '2026-02-01' }]));
-t(r.st === 'notag', 'a quarterly period (not 350-380 days) is ignored');
-r = impureFromFacts(mk([fy('2025-12-31', 1000)], [fy('2024-12-31', 500)]));
-t(r.st === 'notag', 'interest from a different year is not matched to this revenue');
-r = impureFromFacts({ 'us-gaap': {} });
-t(r.st === 'norev', 'no revenue tag gives norev');
-r = impureFromFacts(mk([fy('2025-12-31', 1000)], [fy('2025-12-31', 20, { filed: '2026-02-01' }), fy('2025-12-31', 25, { filed: '2026-03-01' })]));
-t(r.ratio === 0.025, 'a restated value (later filing) wins');
+let r = impureFromReported([rep('2026-01-25', [row('us-gaap_Revenues', 215938e6), row('us-gaap_InvestmentIncomeInterest', 2300e6)])]);
+t(r.st === 'ok' && r.ratio === 0.0107, 'NVDA-like case: 2.3B of 215.9B is 1.07% and ok');
+r = impureFromReported([rep('2025-12-31', [row('us-gaap_Revenues', 1000), row('us-gaap_InvestmentIncomeInterest', 60)])]);
+t(r.st === 'over' && r.ratio === 0.06, '6% interest income is over the limit');
+r = impureFromReported([rep('2024-12-31', [row('us-gaap_Revenues', 900), row('us-gaap_InvestmentIncomeInterest', 90)]), rep('2025-12-31', [row('us-gaap_Revenues', 1000), row('us-gaap_InvestmentIncomeInterest', 10)])]);
+t(r.ratio === 0.01 && r.end === '2025-12-31', 'latest fiscal year wins regardless of order');
+r = impureFromReported([rep('2025-12-31', [row('us-gaap_Revenues', 1000), row('us-gaap_InvestmentIncomeInterest', 500)], '10-Q')]);
+t(r.st === 'nodata', 'a 10-Q is ignored');
+r = impureFromReported([rep('2025-09-27', [row('us-gaap_RevenueFromContractWithCustomerExcludingAssessedTax', 1000)])]);
+t(r.st === 'notag' && r.rev === 1000, 'no interest line (interest income reported in other income) is notag, not zero');
+r = impureFromReported([rep('2025-12-31', [row('us-gaap_CostOfRevenue', 5)])]);
+t(r.st === 'norev', 'no revenue line gives norev');
+r = impureFromReported(undefined);
+t(r.st === 'nodata', 'missing data gives nodata');
+r = impureFromReported([rep('2025-12-31', [row('us-gaap_Revenues', 1000), row('us-gaap_InvestmentIncomeInterest', -5)])]);
+t(r.st === 'ok' && r.ratio === 0, 'a negative interest value counts as zero');
 console.log(fail ? `${fail} FAILED` : 'impure screen checks passed');
 process.exit(fail ? 1 : 0);
