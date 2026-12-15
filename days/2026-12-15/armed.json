@@ -1,1 +1,1 @@
-[{"sym":"XPRO","type":"DIP","trigger":9.95,"stop":9.8916,"inplay":true,"t":1797355860022,"until":1797356040022,"outcome":"expired","endAt":1797356041073,"price":null}]
+[{"sym":"XPRO","type":"DIP","trigger":9.95,"stop":9.8916,"inplay":true,"t":1797355860022,"until":1797356040022,"outcome":"expired","endAt":1797356041073,"price":null},{"sym":"AGLT","type":"DIP","trigger":10.74,"stop":10.6665,"inplay":false,"t":1797357540058,"until":1797357720058,"outcome":"fired","endAt":1797357558749,"price":10.7495}]
