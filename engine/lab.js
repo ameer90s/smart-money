@@ -249,7 +249,15 @@ function earlyArm(bars, sigIdx, s0, a5, { flatMs, trail, timeStopMin, confirm, r
   const p1 = replan({ ...s0, trigger: hit.e });
   if (!(p1.R > 0)) return null;
   const sm = simulate(bars, hit.t + 60000, p1, { flatMs, timeStopMin, trail });
-  return { k: sigIdx - hit.k, e: +p1.entry.toFixed(4), R: +p1.R.toFixed(4), r: +sm.r.toFixed(3), why: sm.reason };
+  // Path around the early entry (percent of the entry price): the run-up before it, how far it was from the breakout level, and after it the best high and worst low
+  // within 3 / 10 / 30 minutes and to the flat time (h3 / h10 / h30 / hd = [best %, worst %]).
+  const e = hit.e, i0 = hit.k, pct = (v) => +((v / e - 1) * 100).toFixed(2);
+  const pre = bars.slice(Math.max(0, i0 - 30), i0 + 1);
+  const post = [];
+  for (let j = i0 + 1; j < bars.length; j++) { if (ms(bars[j].t) >= flatMs) break; post.push(bars[j]); }
+  const hz = (n) => { const w = post.slice(0, n); return w.length ? [pct(Math.max(...w.map((b) => b.h))), pct(Math.min(...w.map((b) => b.l)))] : null; };
+  const pa = { up30: +((e / Math.min(...pre.map((b) => b.l)) - 1) * 100).toFixed(2), tr: pct(s0.trigger), h3: hz(3), h10: hz(10), h30: hz(30), hd: hz(1e9), stopP: pct(s0.stopStruct) };
+  return { k: sigIdx - hit.k, e: +p1.entry.toFixed(4), R: +p1.R.toFixed(4), r: +sm.r.toFixed(3), why: sm.reason, pa };
 }
 
 async function labDay(sess, env) {
