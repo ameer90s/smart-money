@@ -4,7 +4,7 @@ import { alpaca } from './alpaca.js';
 import { isoNy, nyToUtc, hmToMin } from './clock.js';
 import { DayCollection, readJSON, writeJSON, dayRel } from './store.js';
 import { simulate } from './simulate.js';
-import { exitArms, entryOutcome, pullbackArms, earlyEntry } from './arms.js';
+import { exitArms, entryOutcome, pullbackArms, earlyEntry, earlyPath } from './arms.js';
 import { vwapSeries } from './indicators.js';
 import { profileSim, recordProfiles } from './profiles.js';
 import { ms } from './indicators.js';
@@ -56,7 +56,7 @@ export function earlyRecord(b, s, flatMs, cfg) {
   const p1 = { ...p, entry: hit.e, R: Re, targets: p.targets.map((t) => ({ ...t, price: +(hit.e + (t.price - p.entry) * scale).toFixed(4) })) };
   if (p.near) p1.near = { ...p.near, price: +(hit.e + (p.near.price - p.entry) * scale).toFixed(4) };
   const sim = simulate(b, hit.t + 60000, p1, { flatMs, timeStopMin: cfg.timeStopMin, trail: { ...cfg.trail, on: true } });
-  return { t: hit.t, e: hit.e, R: +Re.toFixed(4), r: +Number(sim.r).toFixed(3), why: sim.reason, minBefore: Math.round((s.firedAt - hit.t) / 60000), sp: p.spread };
+  return { t: hit.t, e: hit.e, R: +Re.toFixed(4), r: +Number(sim.r).toFixed(3), why: sim.reason, minBefore: Math.round((s.firedAt - hit.t) / 60000), sp: p.spread, pa: earlyPath(b, hit.k, hit.e, p.entry, p.stop, flatMs) };
 }
 
 export async function auditDay(day, cfg) {

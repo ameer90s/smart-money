@@ -21,5 +21,18 @@ import { earlyRecord } from '../engine/audit.js';
   t(er && er.e < 10.5 && er.R > 0 && Number.isFinite(er.r) && er.minBefore >= 3 && er.t < base + 6 * 60000, 'earlyRecord returns an earlier entry before the signal, with its risk and an outcome');
   t(earlyRecord(bs, { ...s, firedAt: base }, base + 60 * 60000, cfg) === null, 'no early record when the signal is at the first bar (nothing before it)');
 }
-console.log(fail ? `${fail} FAILED` : 'early record + audit helper passed');
+// path around the early entry
+import { earlyPath } from '../engine/arms.js';
+{
+  const fm = Date.parse('2026-12-10T14:30:00Z') + 60 * 60000;
+  const mk2 = (rows) => rows.map(([h, l, c], i) => ({ t: new Date(Date.parse('2026-12-10T14:30:00Z') + i * 60000).toISOString(), o: c, h, l, c, v: 1 }));
+  // entry at bar 3 (close 10.0): before it the low was 9.5; after it highs 10.2 / 10.5, lows 9.9 / 9.8
+  const bs = mk2([[9.6, 9.5, 9.55], [9.8, 9.6, 9.75], [9.95, 9.8, 9.9], [10.05, 9.95, 10.0], [10.2, 9.9, 10.1], [10.3, 10.0, 10.2], [10.5, 9.8, 10.4]]);
+  const pa = earlyPath(bs, 3, 10.0, 10.6, 9.4, fm);
+  t(pa.up30 === 5.26 && pa.tr === 6 && pa.stopP === -6, 'path: run-up from the 30-bar low (5.26%), distance to the breakout (6%), stop distance (-6%)');
+  t(pa.h3[0] === 5 && pa.h3[1] === -2, 'path: within 3 bars best +5% and worst -2%');
+  t(pa.hd[0] === 5 && pa.hd[1] === -2, 'path: to the flat time covers all bars after the entry');
+  t(earlyPath(bs, 6, 10.4, 10.6, 9.4, fm).h3 === null, 'path: an entry on the last bar has no after-path');
+}
+console.log(fail ? `${fail} FAILED` : 'early path checks passed');
 process.exit(fail ? 1 : 0);

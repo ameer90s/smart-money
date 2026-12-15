@@ -119,3 +119,15 @@ export function earlyEntry(bars, sigIdx, trigger, stop, a5, { lookBack = 30, con
   }
   return null;
 }
+
+// Path around an early entry (percent of the entry price), for the monitoring record: the run-up in the 30 bars before it (low to entry),
+// the distance to the breakout level (tr), the stop distance (stopP), and after it the best high and worst low within 3 / 10 / 30 minutes
+// and to the flat time: h3 / h10 / h30 / hd = [best %, worst %].
+export function earlyPath(bars, i0, e, trigger, stop, flatMs) {
+  const pct = (v) => +((v / e - 1) * 100).toFixed(2);
+  const pre = bars.slice(Math.max(0, i0 - 30), i0 + 1);
+  const post = [];
+  for (let j = i0 + 1; j < bars.length; j++) { if (flatMs && ms(bars[j].t) >= flatMs) break; post.push(bars[j]); }
+  const hz = (n) => { const w = post.slice(0, n); return w.length ? [pct(Math.max(...w.map((b) => b.h))), pct(Math.min(...w.map((b) => b.l)))] : null; };
+  return { up30: +((e / Math.min(...pre.map((b) => b.l)) - 1) * 100).toFixed(2), tr: pct(trigger), stopP: pct(stop), h3: hz(3), h10: hz(10), h30: hz(30), hd: hz(1e9) };
+}
