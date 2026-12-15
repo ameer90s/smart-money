@@ -41,3 +41,8 @@ export function sync(message = 'child') {
     return true;
   } catch (e) { console.warn('child sync', e.stderr ? e.stderr.toString() : e.message); return false; }
 }
+
+// The main universe file lists objects ({ s: 'NVDA', ... }); older copies may hold plain strings. Returns the set of symbols.
+export function universeSyms(ref) {
+  return new Set(((ref && ref.symbols) || []).map((x) => (typeof x === 'string' ? x : x && x.s)).filter(Boolean));
+}
