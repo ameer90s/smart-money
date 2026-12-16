@@ -28,7 +28,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: smart-money-engine
+  group: smart-money-engine${{ github.event.inputs.mode == 'lab' && '-lab' || '' }}
   cancel-in-progress: false
 
 jobs:

@@ -428,6 +428,7 @@ async function labDay(sess, env) {
             w1: wide(Math.max(p.R, ctx.a5)), w2: wide(Math.max(p.R, 0.01 * p.entry)),
             g: grid(),
             cf: confirm(),
+            n2: pctArm(bars, fillAt, p, { flatMs, tgt: 0.004 + (p.spread || 0) / p.entry }), // 16 Dec experiment: full exit at the price that nets +2$ on a 1000$ trade (0.4% + spread covers the 2$ fee), stop at the plan stop
             pc: { t1: pctArm(bars, fillAt, p, { flatMs, tgt: 0.01 }), t2be1: pctArm(bars, fillAt, p, { flatMs, tgt: 0.02, be: 0.01 }), t2: pctArm(bars, fillAt, p, { flatMs, tgt: 0.02 }) }, // 12 Dec: target +1% / +2% (+2% with stop to entry at +1%)
             eg: earlyArm(bars, i, s0, ctx.a5, { flatMs, trail: { ...cfg.trail, on: true }, timeStopMin: cfg.timeStopMin, confirm: 2, replan: (s1) => makePlan(s1, ctx, { spread: spread(s1.trigger) }, { ...cfg, nearR: 0 }, { score: sc, regime }) }), // 12 Dec experiment A: entry at first close above VWAP (guarded)
             ea1: earlyArm(bars, i, s0, ctx.a5, { flatMs, trail: { ...cfg.trail, on: true }, timeStopMin: cfg.timeStopMin, confirm: 1, replan: (s1) => makePlan(s1, ctx, { spread: spread(s1.trigger) }, { ...cfg, nearR: 0 }, { score: sc, regime }) }), // same without the guard (to see the false-entry share)

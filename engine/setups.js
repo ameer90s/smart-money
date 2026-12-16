@@ -15,6 +15,7 @@ export const SETUP_LABELS = {
   EMA20: 'ارتداد EMA20 في اتجاه صاعد',
   EMA50: 'ارتداد EMA50 في اتجاه صاعد',
   EMAX: 'تقاطع EMA9 فوق EMA20',
+  EMRC: 'استعادة EMA20 بعد كسره',
   DIP: 'شراء الهبوط بعد انعكاس',
 };
 
@@ -146,6 +147,19 @@ export function detect(ctx) {
     const trigX = last.h + tick(last.h);
     if (e9 > e20 && (x(1) || x(2) || x(3)) && last.c > e9 && last.c >= vwap && ctx.e20[n - 1] >= ctx.e20[n - 4] && (trigX - vwap) / a <= EMAX_MAX_EXT) {
       add('EMAX', last.h + tick(last.h), Math.min(lowest(rth, 4), e20) - 0.05 * a, { age: x(1) ? 1 : x(2) ? 2 : 3 }); // age: minutes since the cross (1 = freshest)
+    }
+  }
+
+  // 5c. EMRC, EMA reclaim (16 Dec 2026, lab only): price lost the 20 EMA (at least 3 of the last 12 closes below it), then a green bar closes back above
+  // both the 9 and the 20 EMA and above VWAP; the reclaim is fresh (one of the last 2 closes was still below the 20 EMA). Same trigger, stop and VWAP cap as EMAX.
+  if (n >= 25) {
+    const e9 = ctx.e9[n - 1], e20 = ctx.e20[n - 1];
+    const below = (k) => rth[n - 1 - k].c < ctx.e20[n - 1 - k];
+    let lost = 0;
+    for (let k = 1; k <= 12; k++) if (below(k)) lost++;
+    const trigR = last.h + tick(last.h);
+    if (lost >= 3 && (below(1) || below(2)) && last.c > e20 && last.c > e9 && last.c >= vwap && last.c > last.o && (trigR - vwap) / a <= EMAX_MAX_EXT) {
+      add('EMRC', trigR, Math.min(lowest(rth, 4), e20) - 0.05 * a, { lost });
     }
   }
 
