@@ -33,6 +33,7 @@ import { entryCard } from './entrycard.js';
 import * as live from './live.js';
 import { sync as gitSync } from './gitsync.js';
 import { notify } from './notify.js';
+import { compactRec } from './compactrec.js';
 
 const STARTED = now();
 const STATE_REL = 'state.json';
@@ -96,17 +97,6 @@ async function sessionFor(day) {
 }
 
 // ---------- live payload for the app ----------
-function compactRec(r) {
-  return {
-    id: r.id, day: r.day, sym: r.sym, name: r.name, setup: r.setup, label: r.label, sector: r.sector, version: r.version,
-    firedAt: r.firedAt, firedNy: r.firedNy, validUntil: r.validUntil, status: r.status, stopNow: r.stopNow,
-    tn: r.tn, t1: r.t1, t2: r.t2, t3: r.t3, last: r.last, maxP: r.maxP, minP: r.minP, plan: r.plan, sh: r.sh,
-    reasons: r.reasons, timeline: r.timeline, result: r.result || null, exit: r.exit || null, exitReason: r.exitReason || null,
-    user: r.user, sip: r.sip ? { r: r.sip.r, best: r.sip.best, reason: r.sip.reason } : null, nValues: countValues(r.snapshot),
-  };
-}
-function countValues(o) { let n = 0; const walk = (x) => { if (x && typeof x === 'object') Object.values(x).forEach(walk); else n++; }; walk(o); return n; }
-
 function recentDays(n) { return listDays().slice(-n); }
 
 function buildLive() {
