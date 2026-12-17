@@ -211,6 +211,25 @@ function trailGrid(bars, fillAt, p, flatMs) {
   return out;
 }
 
+// Bracket grid: fixed-percent stop and target from the entry price (stop checked first inside a bar, conservative). Result in % of entry.
+function bracketGrid(bars, fillAt, p, flatMs) {
+  const out = {};
+  for (const t of [0.3, 0.4, 0.5, 0.75, 1]) for (const st of [0.2, 0.3, 0.4, 0.5, 0.75, 1]) {
+    const tp = p.entry * (1 + t / 100), sp = p.entry * (1 - st / 100); let res = null, last = p.entry;
+    for (const b of bars) {
+      const tm = ms(b.t);
+      if (tm < fillAt) continue;
+      if (tm >= flatMs) { res = (b.o / p.entry - 1) * 100; break; }
+      if (b.l <= sp) { res = -st; break; }
+      if (b.h >= tp) { res = t; break; }
+      last = b.c;
+    }
+    if (res == null) res = (last / p.entry - 1) * 100;
+    out[t + '_' + st] = +res.toFixed(3);
+  }
+  return out;
+}
+
 // Longer holds: stop only (no target) until the flat time. 'close' keeps the plan stop; 'trail' trails the high by 1R once +1R was reached.
 // Returns [R held to close, R with trailing stop, best excursion in R, worst excursion in R].
 function holdSim(bars, fillAt, p, flatMs) {
@@ -465,6 +484,7 @@ async function labDay(sess, env) {
             eg: earlyArm(bars, i, s0, ctx.a5, { flatMs, trail: { ...cfg.trail, on: true }, timeStopMin: cfg.timeStopMin, confirm: 2, replan: (s1) => makePlan(s1, ctx, { spread: spread(s1.trigger) }, { ...cfg, nearR: 0 }, { score: sc, regime }) }), // 12 Dec experiment A: entry at first close above VWAP (guarded)
             ea1: earlyArm(bars, i, s0, ctx.a5, { flatMs, trail: { ...cfg.trail, on: true }, timeStopMin: cfg.timeStopMin, confirm: 1, replan: (s1) => makePlan(s1, ctx, { spread: spread(s1.trigger) }, { ...cfg, nearR: 0 }, { score: sc, regime }) }), // same without the guard (to see the false-entry share)
             be: breakevenArm(bars, fillAt, p, { flatMs }), // 12 Dec experiment: -1R until +1R, half out at +1R, rest at entry
+            bg: bracketGrid(bars, fillAt, p, flatMs),
             tg: trailGrid(bars, fillAt, p, flatMs),
             pk: peakSim(bars, fillAt, p, flatMs),
             hd: holdSim(bars, fillAt, p, flatMs), gap: +((bars[first].o / dc.pc - 1) * 100).toFixed(2), rs: +(((ctx.last.c / dc.pc - 1) * 100) - chgAt(spy, spyPc, fillAt)).toFixed(2),
