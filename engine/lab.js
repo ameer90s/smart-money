@@ -230,6 +230,29 @@ function bracketGrid(bars, fillAt, p, flatMs) {
   return out;
 }
 
+// Entry-timing grid: enter at the close of the bar N bars BEFORE the signal bar (N=0 is the signal bar itself) with a fixed-percent bracket. Result in % of that entry price.
+function offsetGrid(bars, sigIdx, flatMs) {
+  const out = {};
+  for (const N of [0, 1, 2, 3, 5, 8, 12]) {
+    const k = sigIdx - N; if (k < 1 || !bars[k]) continue;
+    const e0 = bars[k].c;
+    for (const t of [0.4, 0.5, 0.75]) for (const st of [0.3, 0.4, 0.5]) {
+      const tp = e0 * (1 + t / 100), sp = e0 * (1 - st / 100); let res = null, last = e0;
+      for (let j = k + 1; j < bars.length; j++) {
+        const b = bars[j], tm = ms(b.t);
+        if (tm >= flatMs) { res = (b.o / e0 - 1) * 100; break; }
+        if (b.l <= sp) { res = -st; break; }
+        if (b.h >= tp) { res = t; break; }
+        last = b.c;
+      }
+      if (res == null) res = (last / e0 - 1) * 100;
+      out[N + '_' + t + '_' + st] = +res.toFixed(3);
+    }
+    out[N + '_e'] = +e0.toFixed(4);
+  }
+  return out;
+}
+
 // Longer holds: stop only (no target) until the flat time. 'close' keeps the plan stop; 'trail' trails the high by 1R once +1R was reached.
 // Returns [R held to close, R with trailing stop, best excursion in R, worst excursion in R].
 function holdSim(bars, fillAt, p, flatMs) {
@@ -484,6 +507,7 @@ async function labDay(sess, env) {
             eg: earlyArm(bars, i, s0, ctx.a5, { flatMs, trail: { ...cfg.trail, on: true }, timeStopMin: cfg.timeStopMin, confirm: 2, replan: (s1) => makePlan(s1, ctx, { spread: spread(s1.trigger) }, { ...cfg, nearR: 0 }, { score: sc, regime }) }), // 12 Dec experiment A: entry at first close above VWAP (guarded)
             ea1: earlyArm(bars, i, s0, ctx.a5, { flatMs, trail: { ...cfg.trail, on: true }, timeStopMin: cfg.timeStopMin, confirm: 1, replan: (s1) => makePlan(s1, ctx, { spread: spread(s1.trigger) }, { ...cfg, nearR: 0 }, { score: sc, regime }) }), // same without the guard (to see the false-entry share)
             be: breakevenArm(bars, fillAt, p, { flatMs }), // 12 Dec experiment: -1R until +1R, half out at +1R, rest at entry
+            bo: offsetGrid(bars, i, flatMs),
             bg: bracketGrid(bars, fillAt, p, flatMs),
             tg: trailGrid(bars, fillAt, p, flatMs),
             pk: peakSim(bars, fillAt, p, flatMs),
