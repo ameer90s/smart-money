@@ -192,6 +192,25 @@ function peakSim(bars, fillAt, p, flatMs) {
   return [+((hh - p.entry) / R).toFixed(3), stopped ? 1 : 0];
 }
 
+// Realistic exit: plan stop until +A R is reached, then a stop that keeps fraction k of the best gain so far (updated after each bar, so no same-bar look-ahead).
+function trailGrid(bars, fillAt, p, flatMs) {
+  const R = p.entry - p.stop; const out = {};
+  for (const A of [0.5, 1, 1.5, 2]) for (const k of [0.5, 0.67, 0.8]) {
+    let hh = p.entry, stop = p.stop, res = null, last = p.entry;
+    for (const b of bars) {
+      const t = ms(b.t);
+      if (t < fillAt) continue;
+      if (t >= flatMs) { res = (b.o - p.entry) / R; break; }
+      if (b.l <= stop) { res = (Math.min(b.o, stop) - p.entry) / R; break; }
+      hh = Math.max(hh, b.h); last = b.c;
+      if (hh >= p.entry + A * R) stop = Math.max(stop, p.entry + k * (hh - p.entry));
+    }
+    if (res == null) res = (last - p.entry) / R;
+    out[A + '_' + k] = +res.toFixed(3);
+  }
+  return out;
+}
+
 // Longer holds: stop only (no target) until the flat time. 'close' keeps the plan stop; 'trail' trails the high by 1R once +1R was reached.
 // Returns [R held to close, R with trailing stop, best excursion in R, worst excursion in R].
 function holdSim(bars, fillAt, p, flatMs) {
@@ -446,6 +465,7 @@ async function labDay(sess, env) {
             eg: earlyArm(bars, i, s0, ctx.a5, { flatMs, trail: { ...cfg.trail, on: true }, timeStopMin: cfg.timeStopMin, confirm: 2, replan: (s1) => makePlan(s1, ctx, { spread: spread(s1.trigger) }, { ...cfg, nearR: 0 }, { score: sc, regime }) }), // 12 Dec experiment A: entry at first close above VWAP (guarded)
             ea1: earlyArm(bars, i, s0, ctx.a5, { flatMs, trail: { ...cfg.trail, on: true }, timeStopMin: cfg.timeStopMin, confirm: 1, replan: (s1) => makePlan(s1, ctx, { spread: spread(s1.trigger) }, { ...cfg, nearR: 0 }, { score: sc, regime }) }), // same without the guard (to see the false-entry share)
             be: breakevenArm(bars, fillAt, p, { flatMs }), // 12 Dec experiment: -1R until +1R, half out at +1R, rest at entry
+            tg: trailGrid(bars, fillAt, p, flatMs),
             pk: peakSim(bars, fillAt, p, flatMs),
             hd: holdSim(bars, fillAt, p, flatMs), gap: +((bars[first].o / dc.pc - 1) * 100).toFixed(2), rs: +(((ctx.last.c / dc.pc - 1) * 100) - chgAt(spy, spyPc, fillAt)).toFixed(2),
             ag: s0.age != null ? s0.age : null, ea: emaAlign(bars.slice(first, i + 1).map((b) => b.c)), ed: dailyAlign(daily[s], day, ctx.last.c), fr: frameAlign({ rth: bars.slice(first, i + 1), hourly: hourlyBars[s] || [], day }), en: entryCard(ctx, s0, { price: p.entry }),
