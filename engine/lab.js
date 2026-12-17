@@ -179,6 +179,19 @@ export function stopDip(bars, fillAt, p, flatMs) {
 }
 
 
+// Hindsight ceiling: best high (in R) reached before the plan stop is hit or flat time. Not attainable live.
+function peakSim(bars, fillAt, p, flatMs) {
+  const R = p.entry - p.stop; let hh = p.entry, stopped = false;
+  for (const b of bars) {
+    const t = ms(b.t);
+    if (t < fillAt) continue;
+    if (t >= flatMs) break;
+    if (b.l <= p.stop) { stopped = true; hh = Math.max(hh, Math.min(b.h, p.entry)); break; } // same-bar order unknown: count nothing above entry
+    hh = Math.max(hh, b.h);
+  }
+  return [+((hh - p.entry) / R).toFixed(3), stopped ? 1 : 0];
+}
+
 // Longer holds: stop only (no target) until the flat time. 'close' keeps the plan stop; 'trail' trails the high by 1R once +1R was reached.
 // Returns [R held to close, R with trailing stop, best excursion in R, worst excursion in R].
 function holdSim(bars, fillAt, p, flatMs) {
@@ -433,6 +446,7 @@ async function labDay(sess, env) {
             eg: earlyArm(bars, i, s0, ctx.a5, { flatMs, trail: { ...cfg.trail, on: true }, timeStopMin: cfg.timeStopMin, confirm: 2, replan: (s1) => makePlan(s1, ctx, { spread: spread(s1.trigger) }, { ...cfg, nearR: 0 }, { score: sc, regime }) }), // 12 Dec experiment A: entry at first close above VWAP (guarded)
             ea1: earlyArm(bars, i, s0, ctx.a5, { flatMs, trail: { ...cfg.trail, on: true }, timeStopMin: cfg.timeStopMin, confirm: 1, replan: (s1) => makePlan(s1, ctx, { spread: spread(s1.trigger) }, { ...cfg, nearR: 0 }, { score: sc, regime }) }), // same without the guard (to see the false-entry share)
             be: breakevenArm(bars, fillAt, p, { flatMs }), // 12 Dec experiment: -1R until +1R, half out at +1R, rest at entry
+            pk: peakSim(bars, fillAt, p, flatMs),
             hd: holdSim(bars, fillAt, p, flatMs), gap: +((bars[first].o / dc.pc - 1) * 100).toFixed(2), rs: +(((ctx.last.c / dc.pc - 1) * 100) - chgAt(spy, spyPc, fillAt)).toFixed(2),
             ag: s0.age != null ? s0.age : null, ea: emaAlign(bars.slice(first, i + 1).map((b) => b.c)), ed: dailyAlign(daily[s], day, ctx.last.c), fr: frameAlign({ rth: bars.slice(first, i + 1), hourly: hourlyBars[s] || [], day }), en: entryCard(ctx, s0, { price: p.entry }),
             ss: +sectorRelAt((recordOf(s) || {}).sector && recordOf(s).sector !== 'SPY' ? recordOf(s).sector : null)(fillAt).toFixed(2), // sector ETF change minus SPY change at entry
