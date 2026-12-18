@@ -273,6 +273,20 @@ function earlyBracket(bars, sigIdx, s0, a5, flatMs, confirm) {
   return out;
 }
 
+// Nearest 4H support below a price: swing lows (lower than 2 neighbours on each side) of 4H bars built from prior sessions' hourly bars (4 consecutive hourly bars, same approximation as frames.js).
+function support4h(hourly, day, price) {
+  const hr = (hourly || []).filter((b) => b.t.slice(0, 10) < day && b.l != null);
+  const g = [];
+  for (let i = 0; i < hr.length; i += 4) { const c = hr.slice(i, i + 4); g.push(Math.min(...c.map((b) => b.l))); }
+  const w = g.slice(-60); let best = null;
+  for (let i = 2; i < w.length - 2; i++) if (w[i] < w[i - 1] && w[i] < w[i - 2] && w[i] <= w[i + 1] && w[i] <= w[i + 2] && w[i] <= price && (best == null || w[i] > best)) best = w[i];
+  return best;
+}
+function supportCard(hourly, day, sigPrice, earlyPrice) {
+  const d = (p) => { const sup = support4h(hourly, day, p); return sup == null ? null : +((p - sup) / p * 100).toFixed(2); };
+  return { dS: d(sigPrice), dE: earlyPrice ? d(earlyPrice) : null };
+}
+
 // Longer holds: stop only (no target) until the flat time. 'close' keeps the plan stop; 'trail' trails the high by 1R once +1R was reached.
 // Returns [R held to close, R with trailing stop, best excursion in R, worst excursion in R].
 function holdSim(bars, fillAt, p, flatMs) {
@@ -527,6 +541,7 @@ async function labDay(sess, env) {
             eg: earlyArm(bars, i, s0, ctx.a5, { flatMs, trail: { ...cfg.trail, on: true }, timeStopMin: cfg.timeStopMin, confirm: 2, replan: (s1) => makePlan(s1, ctx, { spread: spread(s1.trigger) }, { ...cfg, nearR: 0 }, { score: sc, regime }) }), // 12 Dec experiment A: entry at first close above VWAP (guarded)
             ea1: earlyArm(bars, i, s0, ctx.a5, { flatMs, trail: { ...cfg.trail, on: true }, timeStopMin: cfg.timeStopMin, confirm: 1, replan: (s1) => makePlan(s1, ctx, { spread: spread(s1.trigger) }, { ...cfg, nearR: 0 }, { score: sc, regime }) }), // same without the guard (to see the false-entry share)
             be: breakevenArm(bars, fillAt, p, { flatMs }), // 12 Dec experiment: -1R until +1R, half out at +1R, rest at entry
+            s4: supportCard(hourlyBars[s], day, p.entry, (() => { const h = earlyEntry(bars, i, s0.trigger, s0.stopStruct, ctx.a5, { confirm: 2, vwap: vwapSeries(bars) }); return h ? h.e : null; })()),
             eb: earlyBracket(bars, i, s0, ctx.a5, flatMs, 2),
             eb1: earlyBracket(bars, i, s0, ctx.a5, flatMs, 1),
             bo: offsetGrid(bars, i, flatMs),
@@ -567,7 +582,7 @@ export async function runLab(universe, cfg, { days = 90, testDays = 30, budgetMs
   let hourlyBars = {};
   try {
     const hb = await alpaca.bars(syms, { timeframe: '1Hour', start: isoNy(addDays(sessions[0].date, -45), '00:00'), end: isoNy(sessions[sessions.length - 1].date, '20:00'), feed: 'sip' });
-    for (const [k, v] of Object.entries(hb)) hourlyBars[k] = v.map((b) => ({ t: b.t, c: b.c }));
+    for (const [k, v] of Object.entries(hb)) hourlyBars[k] = v.map((b) => ({ t: b.t, c: b.c, h: b.h, l: b.l }));
   } catch (e) { warn('lab hourly', e); }
 
   const stats = {};
