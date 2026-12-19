@@ -3,7 +3,7 @@
  "rules": "B-2026-12-19-pct",
  "feed": "sip",
  "startedAt": "2026-12-18T14:25:13.330Z",
- "loops": 266,
+ "loops": 272,
  "seen": {
   "NTSK|ORB15": 1797605100000,
   "BB|ORB15": 1797605100000,
@@ -483,6 +483,6 @@
   }
  ],
  "settled": false,
- "lastLoopAt": "2026-12-18T19:01:43.010Z",
- "lastLoopSec": 41
+ "lastLoopAt": "2026-12-18T19:07:44.000Z",
+ "lastLoopSec": 42
 }
