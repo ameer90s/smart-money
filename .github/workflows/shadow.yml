@@ -7,7 +7,7 @@ name: shadow
 #             settles the day after the close. Started by the engine run each morning (and the 12:50 UTC fallback);
 #             a run that reaches the time cap hands over to a new one.
 #   catchup = after the close (fallback): settles any live day not settled, and the lab-style SIP replay of every day.
-# The code is pinned to the tag below, so later changes to the main program do not change the shadow.
+# The code is pinned to the branch below (moved only on purpose), so later changes to the main program do not change the shadow.
 on:
   workflow_dispatch:
     inputs:
@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: shadow-b-v1
+          ref: shadow-pinned
 
       - uses: actions/setup-node@v4
         with:
