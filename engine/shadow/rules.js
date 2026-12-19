@@ -4,15 +4,16 @@
 // Changing a number here starts a new forward test (bump RULES.version), it does not continue this one.
 
 export const RULES = Object.freeze({
-  version: 'B-2026-12-19-mgmt',
+  version: 'B-2026-12-19-step',
   types: ['ORB15', 'EMAX'],
   minPrice: 40,           // share price, USD
   minSupportDistPct: 10,  // price at least 10% above the nearest 4-hour swing-low support
   minAtrPct: 2,           // 5-minute ATR at least 2% of the price
   forwardFrom: '2026-12-21', // first live day of this version
-  // Primary exit (agreed 19 Dec): the current program's managed exit on the plan (half at target 1, rest managed,
-  // time stop), the best exit in the 90-day backtest of these trades. 1000 USD a trade, 2 USD fees as the program counts.
-  primary: 'mgmt',
+  // Primary exit (user, 19 Dec): the plan's three targets, a third sold at each; stop to the entry (break-even) once
+  // target 1 trades, to target 1 once target 2 trades; the rest at target 3, the stop or the flat time. No time stop.
+  // 1000 USD a trade; fees 1 USD to open and 1 USD per closing order.
+  primary: 'step',
   // Recorded next to it for comparison: the user's thirds at +0.5/+1/+1.5% with a 1.5% stop, one +1.5% exit with the
   // plan stop, and a 1.5% stop with a +3% target.
   exit: Object.freeze({ targetsPct: [0.5, 1, 1.5], stopPct: 1.5, size: 1000 }),
@@ -116,6 +117,29 @@ export function exitPlan(bars, fromMs, entry, stop, targetsPct, flatMs) {
     last = b.c;
   }
   rest((last / entry - 1) * 100, 'end');
+  const pct = legs.reduce((a, l) => a + l.pct, 0) / legs.length;
+  return { pct: +pct.toFixed(3), legs: legs.map((l) => l.why), hit: legs.filter((l) => /^t\d$/.test(l.why)).length, closes, stopped: legs.some((l) => l.why === 'stop') };
+}
+
+// The user's stepped exit on target prices: thirds, stop to entry after target 1, to target 1 after target 2. A bar that
+// touches the stop counts as stopped before any target in the same bar; a moved stop applies from the next bar.
+export function stepExit(bars, fromMs, entry, stop0, targets, flatMs) {
+  const legs = [];
+  let stop = stop0, k = 0, last = entry, closes = 0;
+  const rest = (px, why) => { if (k < targets.length) closes++; while (k < targets.length) { legs.push({ pct: (px / entry - 1) * 100, why }); k++; } };
+  for (const b of bars) {
+    const t = ms(b.t);
+    if (t < fromMs) continue;
+    if (t >= flatMs) { rest(b.o, 'time'); break; }
+    if (b.l <= stop) { rest(Math.min(b.o, stop), stop >= entry ? (stop > entry ? 'lock' : 'be') : 'stop'); break; }
+    let moved = null;
+    while (k < targets.length && b.h >= targets[k]) { legs.push({ pct: (targets[k] / entry - 1) * 100, why: `t${k + 1}` }); k++; closes++; moved = k; }
+    if (k >= targets.length) break;
+    if (moved === 1) stop = Math.max(stop, entry);
+    if (moved >= 2) stop = Math.max(stop, targets[moved - 2]);
+    last = b.c;
+  }
+  rest(last, 'end');
   const pct = legs.reduce((a, l) => a + l.pct, 0) / legs.length;
   return { pct: +pct.toFixed(3), legs: legs.map((l) => l.why), hit: legs.filter((l) => /^t\d$/.test(l.why)).length, closes, stopped: legs.some((l) => l.why === 'stop') };
 }

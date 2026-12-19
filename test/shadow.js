@@ -10,7 +10,7 @@ const hb = (lows, day = '2026-12-10') => lows.flatMap((l, i) => [0, 1, 2, 3].map
 
 ok('rules are frozen', () => {
   assert.equal(RULES.minPrice, 40); assert.equal(RULES.minSupportDistPct, 10); assert.equal(RULES.minAtrPct, 2);
-  assert.equal(RULES.primary, 'mgmt'); assert.deepEqual(RULES.exit.targetsPct, [0.5, 1, 1.5]); assert.equal(RULES.exit.stopPct, 1.5); assert.equal(RULES.exit.size, 1000);
+  assert.equal(RULES.primary, 'step'); assert.deepEqual(RULES.exit.targetsPct, [0.5, 1, 1.5]); assert.equal(RULES.exit.stopPct, 1.5); assert.equal(RULES.exit.size, 1000);
   assert.throws(() => { 'use strict'; RULES.minPrice = 1; });
 });
 
@@ -125,6 +125,21 @@ ok('managed exit in percent and 1R before the stop', async () => {
   const { mgmtX } = await import('../engine/shadow/rules.js');
   const x = mgmtX({ r: 1.5, t1: true, t2: false, t3: false, reason: 'trail' }, { entry: 50, R: 1 }, { peakR: 1.8, stopped: false });
   assert.deepEqual(x, { pct: 3, hit: 1, stopped: false, closes: 1, reason: 'trail', r1: true, stop1: false });
+});
+
+ok('stepped exit: thirds, break-even after target 1, stop to target 1 after target 2', async () => {
+  const { stepExit } = await import('../engine/shadow/rules.js');
+  // entry 100, stop 98, targets 102 / 104 / 106
+  const T = [102, 104, 106];
+  // T1 then back to entry: 1/3 at +2%, 2/3 at break-even
+  let x = stepExit([bar(0, 100, 102.2, 99.5, 101.5), bar(1, 101.5, 101.6, 99.9, 100.2)], T0, 100, 98, T, FLAT);
+  assert.deepEqual(x.legs, ['t1', 'be', 'be']); assert.equal(x.pct, +(2 / 3).toFixed(3)); assert.equal(x.closes, 2); assert.equal(x.stopped, false);
+  // T1, T2, then down to T1: 2% + 4% + 2%
+  x = stepExit([bar(0, 100, 102.5, 99.8, 102.2), bar(1, 102.2, 104.3, 102.1, 104), bar(2, 104, 104.1, 101.9, 102)], T0, 100, 98, T, FLAT);
+  assert.deepEqual(x.legs, ['t1', 't2', 'lock']); assert.equal(x.pct, 2.667);
+  // straight to the stop
+  x = stepExit([bar(0, 100, 101, 97.5, 98)], T0, 100, 98, T, FLAT);
+  assert.deepEqual(x.legs, ['stop', 'stop', 'stop']); assert.equal(x.pct, -2); assert.equal(x.stopped, true);
 });
 
 console.log(`${n} shadow tests`);
