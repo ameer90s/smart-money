@@ -9146,6 +9146,98 @@
     "mgmt": 1.75,
     "full15": 12.42
    }
+  },
+  {
+   "day": "2026-11-16",
+   "sym": "CGON",
+   "ty": "EMAX",
+   "et": 12.38,
+   "fa": 1794849780000,
+   "e": 83.95,
+   "R": 1.008,
+   "sp": 0.03,
+   "a5": 2.0159,
+   "atrPct": 2.4,
+   "dS": 15.12,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 1,
+    "legs": [
+     "t1",
+     "t2",
+     "t3"
+    ],
+    "hit": 3,
+    "closes": 3,
+    "stopped": false
+   },
+   "xs": {
+    "2": {
+     "pct": 2,
+     "hit": 1,
+     "stopped": false,
+     "closes": 1
+    },
+    "3": {
+     "pct": 3,
+     "hit": 1,
+     "stopped": false,
+     "closes": 1
+    },
+    "1.5": {
+     "pct": 1.5,
+     "hit": 1,
+     "stopped": false,
+     "closes": 1
+    },
+    "4.5": {
+     "pct": 4.5,
+     "hit": 1,
+     "stopped": false,
+     "closes": 1
+    }
+   },
+   "sr": {
+    "m5": {
+     "up": 0.42,
+     "dn": 1.43,
+     "x": {
+      "pct": 0.42,
+      "hit": 1,
+      "stopped": false,
+      "closes": 1
+     }
+    },
+    "m15": {
+     "up": null,
+     "dn": null
+    },
+    "h1": {
+     "up": 11.91,
+     "dn": 11.42,
+     "x": {
+      "pct": 1.024,
+      "hit": 0,
+      "stopped": false,
+      "closes": 1
+     }
+    },
+    "h4": {
+     "up": null,
+     "dn": 15.12
+    },
+    "d1": {
+     "up": null,
+     "dn": 12.45
+    }
+   },
+   "usd": 5.64,
+   "cmp": {
+    "mgmt": 33.06,
+    "full15": 12.64
+   }
   }
  ]
 }
