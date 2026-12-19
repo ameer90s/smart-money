@@ -1,0 +1,83 @@
+{
+ "rules": {
+  "version": "B-2026-12-19-pct",
+  "types": [
+   "ORB15",
+   "EMAX"
+  ],
+  "minPrice": 40,
+  "minSupportDistPct": 10,
+  "minAtrPct": 2,
+  "forwardFrom": "2026-12-21",
+  "exit": {
+   "targetsPct": [
+    0.5,
+    1,
+    1.5
+   ],
+   "stopPct": 1.5,
+   "size": 1000
+  }
+ },
+ "live": [],
+ "replay": [
+  {
+   "day": "2026-08-10",
+   "sym": "P",
+   "ty": "ORB15",
+   "et": 9.77,
+   "fa": 1786369560000,
+   "e": 97.81,
+   "R": 2.323,
+   "sp": 0.03,
+   "a5": 3.2855,
+   "atrPct": 3.36,
+   "dS": 16.8,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 1,
+    "legs": [
+     "t1",
+     "t2",
+     "t3"
+    ],
+    "hit": 3,
+    "closes": 3,
+    "stopped": false
+   },
+   "usd": 5.69,
+   "mgmtR": 0.8
+  },
+  {
+   "day": "2026-08-10",
+   "sym": "AAOI",
+   "ty": "ORB15",
+   "et": 10.2,
+   "fa": 1786371120000,
+   "e": 148.54,
+   "R": 6.77,
+   "sp": 0.05,
+   "a5": 6.7132,
+   "atrPct": 4.52,
+   "dS": 15.83,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -1.5,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true
+   },
+   "usd": -17.34,
+   "mgmtR": -1
+  }
+ ]
+}
