@@ -28,7 +28,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: smart-money-engine
+  group: smart-money-engine${{ (inputs.mode == 'lab' || inputs.mode == 'shadow') && format('-{0}', inputs.mode) || '' }}
   cancel-in-progress: false
 
 jobs:
@@ -64,7 +64,32 @@ jobs:
             echo "# Smart Money data" > README.md
           fi
 
+      - name: Shadow live test on a simulated clock (test branch only)
+        if: ${{ github.event.inputs.mode == 'shadow' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
+          ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
+          ALPACA_PER_MIN: '150'
+          DATA_DIR: data
+          REF_DIR: data
+          SHADOW_DIR: shadow-test-data
+          SHADOW_BRANCH: shadow-test-data
+          GIT_SYNC: '1'
+          MODE: live
+          MAX_MIN: '3000'
+          SIM_START: '2026-12-18T14:25:00Z'
+          SIM_SPEED: '10'
+        run: |
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          mkdir shadow-test-data && cd shadow-test-data && git init -q -b shadow-test-data && git remote add origin "$URL"
+          echo "# shadow live test on a simulated clock (18 Dec replay); not real results" > README.md
+          cd ..
+          node engine/shadow/run.js
+
       - name: Engine
+        if: ${{ github.event.inputs.mode != 'shadow' }}
         env:
           ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
           ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
