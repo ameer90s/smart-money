@@ -1412,6 +1412,64 @@
     "mgmt": 51.74,
     "full15": 12.65
    }
+  },
+  {
+   "day": "2026-08-28",
+   "sym": "ESTC",
+   "ty": "EMAX",
+   "et": 9.95,
+   "fa": 1787925420000,
+   "e": 104.58,
+   "R": 2.727,
+   "sp": 0.04,
+   "a5": 5.455,
+   "atrPct": 5.22,
+   "dS": 20.15,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -1.5,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true
+   },
+   "xs": {
+    "2": {
+     "pct": -1.5,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    },
+    "3": {
+     "pct": -1.5,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    },
+    "1.5": {
+     "pct": -1.5,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    },
+    "4.5": {
+     "pct": -1.5,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    }
+   },
+   "usd": -17.38,
+   "cmp": {
+    "mgmt": -28.46,
+    "full15": -28.48
+   }
   }
  ]
 }
