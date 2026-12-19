@@ -45,7 +45,7 @@ jobs:
       # The shadow (forward test of setup B) is a separate workflow; it only borrows this run's reliable start time.
       # It shares nothing else with the engine. A second start on the same day just resumes or exits.
       - name: Start the shadow for the day
-        if: ${{ github.event_name == 'schedule' || github.event.inputs.mode == 'auto' }}
+        if: ${{ github.event.schedule == '13 12 * * 1-5' || github.event.inputs.mode == 'auto' }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
