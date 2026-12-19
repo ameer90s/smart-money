@@ -1,0 +1,13 @@
+{
+ "day": "2026-12-18",
+ "rules": "B-2026-12-19-pct",
+ "feed": "sip",
+ "startedAt": "2026-12-18T14:25:13.330Z",
+ "loops": 1,
+ "seen": {},
+ "trades": [],
+ "signals": [],
+ "settled": false,
+ "lastLoopAt": "2026-12-18T14:36:11.980Z",
+ "lastLoopSec": 12
+}
