@@ -66,6 +66,7 @@ jobs:
           ALPACA_SECRET: ${{ secrets.CHILD_ALPACA_SECRET || secrets.ALPACA_SECRET }}
           ALPACA_PER_MIN: '200'
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          CHILD_NTFY_TOPIC: ${{ secrets.CHILD_NTFY_TOPIC }}
           CHILD_DIR: child-data
           REF_DIR: ref-data
           GIT_SYNC: '1'

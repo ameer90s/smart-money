@@ -8,6 +8,7 @@ import { nyToUtc, ny, sleep, now, addDays, dowOf } from '../clock.js';
 import * as store from './store.js';
 import { newPop, evaluate, reproduce } from './evolve.js';
 import { buildReport } from './report.js';
+import { notify as ntfy } from '../notify.js';
 
 const MODE = process.env.MODE || 'observe';
 const POLL_MS = 120000;
@@ -101,9 +102,10 @@ async function history() {
   store.writeJSON('pop.json', pop); store.prune(60); store.sync('child history');
 }
 
+// JSON body: an Arabic title in an HTTP header throws in Node's fetch, so the old header version never reached the phone.
 async function notify(rep) {
-  const topic = process.env.NTFY_TOPIC; if (!topic) return;
-  try { await fetch(`https://ntfy.sh/${topic}`, { method: 'POST', headers: { Title: `الطفل · ${rep.day}`, Priority: '3' }, body: rep.text.slice(0, 900) }); } catch { /* best effort */ }
+  const topic = process.env.CHILD_NTFY_TOPIC || process.env.NTFY_TOPIC; if (!topic) return;
+  await ntfy({ title: `الطفل · ${rep.day}`, message: rep.text.slice(0, 900), priority: 3, topic });
 }
 
 (async () => {
