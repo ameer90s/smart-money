@@ -2,13 +2,18 @@
  "day": "2026-12-18",
  "rules": "B-2026-12-19",
  "startedAt": "2026-12-19T04:05:21.009Z",
- "loops": 31,
+ "loops": 37,
  "seen": {
   "NTSK|ORB15": 1797605100000,
   "BB|ORB15": 1797605100000,
   "IONQ|ORB15": 1797605400000,
   "RGTI|ORB15": 1797605640000,
-  "NTSK|EMAX": 1797606120000
+  "NTSK|EMAX": 1797606120000,
+  "QBTS|ORB15": 1797606420000,
+  "QBTS|EMAX": 1797606420000,
+  "FTNT|ORB15": 1797606420000,
+  "IONQ|EMAX": 1797606480000,
+  "XPRO|ORB15": 1797606600000
  },
  "trades": [],
  "signals": [
@@ -439,9 +444,438 @@
      "ev"
     ]
    }
+  },
+  {
+   "sym": "QBTS",
+   "ty": "ORB15",
+   "fa": 1797606420000,
+   "seenAt": 1797606420230,
+   "lagMin": 0,
+   "e": 10.06,
+   "R": 0.254,
+   "stop": 9.806,
+   "sp": 0.01,
+   "a5": 0.3748,
+   "atrPct": 3.73,
+   "dS": 1.59,
+   "fails": [],
+   "why": [
+    "price",
+    "support"
+   ],
+   "pl": {
+    "setup": "ORB15",
+    "label": "اختراق نطاق الافتتاح 15 د",
+    "entry": 10.06,
+    "maxBuy": 10.11,
+    "stop": 9.81,
+    "R": 0.254,
+    "rPct": 2.52,
+    "atr5": 0.375,
+    "stopAtr": 0.68,
+    "targets": [
+     {
+      "k": 1,
+      "price": 10.47,
+      "r": 1.62,
+      "pct": 4.08,
+      "why": "مضاعف المخاطرة",
+      "prob": 0.256,
+      "n": 506,
+      "netR": 1.5,
+      "netUsd": 38.82,
+      "ev": -0.45
+     },
+     {
+      "k": 2,
+      "price": 11,
+      "r": 3.71,
+      "pct": 9.34,
+      "why": "رقم صحيح",
+      "prob": 0.033,
+      "n": 506,
+      "netR": 3.59,
+      "netUsd": 91.44,
+      "ev": -0.96
+     },
+     {
+      "k": 3,
+      "price": 11.38,
+      "r": 5.21,
+      "pct": 13.13,
+      "why": "امتداد ATR",
+      "prob": 0.02,
+      "n": 506,
+      "netR": 5.09,
+      "netUsd": 129.26,
+      "ev": -0.99
+     }
+    ],
+    "expected": 1,
+    "ev": -0.45,
+    "exit": "scale",
+    "stopProb": 0.744,
+    "sizing": {
+     "shares": 99.4,
+     "cost": 999.96,
+     "riskUsd": 27.22,
+     "fees": 2
+    },
+    "costR": 0.119,
+    "spread": 0.01,
+    "ext": 0.51,
+    "ok": false,
+    "fails": [
+     "prob",
+     "ev"
+    ]
+   }
+  },
+  {
+   "sym": "QBTS",
+   "ty": "EMAX",
+   "fa": 1797606420000,
+   "seenAt": 1797606420230,
+   "lagMin": 0,
+   "e": 9.98,
+   "R": 0.189,
+   "stop": 9.791,
+   "sp": 0.01,
+   "a5": 0.3783,
+   "atrPct": 3.79,
+   "dS": 0.8,
+   "fails": [],
+   "why": [
+    "price",
+    "support"
+   ],
+   "pl": {
+    "setup": "EMAX",
+    "label": "تقاطع EMA9 فوق EMA20",
+    "entry": 9.98,
+    "maxBuy": 10.02,
+    "stop": 9.79,
+    "R": 0.189,
+    "rPct": 1.9,
+    "atr5": 0.378,
+    "stopAtr": 0.5,
+    "targets": [
+     {
+      "k": 1,
+      "price": 10.5,
+      "r": 2.75,
+      "pct": 5.21,
+      "why": "رقم صحيح",
+      "prob": 0.135,
+      "n": 170,
+      "netR": 2.59,
+      "netUsd": 50.1,
+      "ev": -0.65
+     },
+     {
+      "k": 2,
+      "price": 10.69,
+      "r": 3.75,
+      "pct": 7.11,
+      "why": "مضاعف المخاطرة",
+      "prob": 0.071,
+      "n": 170,
+      "netR": 3.59,
+      "netUsd": 69.06,
+      "ev": -0.82
+     },
+     {
+      "k": 3,
+      "price": 11,
+      "r": 5.39,
+      "pct": 10.22,
+      "why": "رقم صحيح",
+      "prob": 0.026,
+      "n": 170,
+      "netR": 5.23,
+      "netUsd": 100.2,
+      "ev": -0.99
+     }
+    ],
+    "expected": 1,
+    "ev": -0.65,
+    "exit": "scale",
+    "stopProb": 0.865,
+    "sizing": {
+     "shares": 100.2,
+     "cost": 1000,
+     "riskUsd": 20.95,
+     "fees": 2
+    },
+    "costR": 0.158,
+    "spread": 0.01,
+    "ext": 0.29,
+    "ok": false,
+    "fails": [
+     "prob",
+     "ev"
+    ]
+   }
+  },
+  {
+   "sym": "FTNT",
+   "ty": "ORB15",
+   "fa": 1797606420000,
+   "seenAt": 1797606420230,
+   "lagMin": 0,
+   "e": 190.26,
+   "R": 1.565,
+   "stop": 188.695,
+   "sp": 0.04,
+   "a5": 3.1295,
+   "atrPct": 1.64,
+   "dS": 8.87,
+   "fails": [],
+   "why": [
+    "support",
+    "atr"
+   ],
+   "pl": {
+    "setup": "ORB15",
+    "label": "اختراق نطاق الافتتاح 15 د",
+    "entry": 190.26,
+    "maxBuy": 190.58,
+    "stop": 188.7,
+    "R": 1.565,
+    "rPct": 0.82,
+    "atr5": 3.129,
+    "stopAtr": 0.5,
+    "targets": [
+     {
+      "k": 1,
+      "price": 193.03,
+      "r": 1.77,
+      "pct": 1.45,
+      "why": "مضاعف المخاطرة",
+      "prob": 0.213,
+      "n": 506,
+      "netR": 1.5,
+      "netUsd": 12.53,
+      "ev": -0.68
+     },
+     {
+      "k": 2,
+      "price": 195,
+      "r": 3.03,
+      "pct": 2.49,
+      "why": "رقم صحيح",
+      "prob": 0.082,
+      "n": 506,
+      "netR": 2.76,
+      "netUsd": 22.86,
+      "ev": -0.94
+     },
+     {
+      "k": 3,
+      "price": 197.35,
+      "r": 4.53,
+      "pct": 3.72,
+      "why": "امتداد ATR",
+      "prob": 0.02,
+      "n": 506,
+      "netR": 4.26,
+      "netUsd": 35.18,
+      "ev": -1.16
+     }
+    ],
+    "expected": 1,
+    "ev": -0.68,
+    "exit": "scale",
+    "stopProb": 0.787,
+    "sizing": {
+     "shares": 5.25,
+     "cost": 998.89,
+     "riskUsd": 10.21,
+     "fees": 2
+    },
+    "costR": 0.269,
+    "spread": 0.04,
+    "ext": 0.35,
+    "ok": false,
+    "fails": [
+     "prob",
+     "ev"
+    ]
+   }
+  },
+  {
+   "sym": "IONQ",
+   "ty": "EMAX",
+   "fa": 1797606480000,
+   "seenAt": 1797606480220,
+   "lagMin": 0,
+   "e": 34.95,
+   "R": 0.679,
+   "stop": 34.271,
+   "sp": 0.01,
+   "a5": 1.3577,
+   "atrPct": 3.88,
+   "dS": 8.66,
+   "fails": [],
+   "why": [
+    "price",
+    "support"
+   ],
+   "pl": {
+    "setup": "EMAX",
+    "label": "تقاطع EMA9 فوق EMA20",
+    "entry": 34.95,
+    "maxBuy": 35.09,
+    "stop": 34.28,
+    "R": 0.679,
+    "rPct": 1.94,
+    "atr5": 1.358,
+    "stopAtr": 0.5,
+    "targets": [
+     {
+      "k": 1,
+      "price": 36.05,
+      "r": 1.62,
+      "pct": 3.14,
+      "why": "مضاعف المخاطرة",
+      "prob": 0.318,
+      "n": 170,
+      "netR": 1.5,
+      "netUsd": 29.41,
+      "ev": -0.28
+     },
+     {
+      "k": 2,
+      "price": 37,
+      "r": 3.01,
+      "pct": 5.85,
+      "why": "رقم صحيح",
+      "prob": 0.104,
+      "n": 170,
+      "netR": 2.89,
+      "netUsd": 56.49,
+      "ev": -0.7
+     },
+     {
+      "k": 3,
+      "price": 38,
+      "r": 4.49,
+      "pct": 8.71,
+      "why": "رقم صحيح",
+      "prob": 0.057,
+      "n": 170,
+      "netR": 4.37,
+      "netUsd": 85.09,
+      "ev": -0.8
+     }
+    ],
+    "expected": 1,
+    "ev": -0.28,
+    "exit": "scale",
+    "stopProb": 0.682,
+    "sizing": {
+     "shares": 28.6,
+     "cost": 999.71,
+     "riskUsd": 21.42,
+     "fees": 2
+    },
+    "costR": 0.118,
+    "spread": 0.01,
+    "ext": 0.37,
+    "ok": false,
+    "fails": [
+     "prob",
+     "ev"
+    ]
+   }
+  },
+  {
+   "sym": "XPRO",
+   "ty": "ORB15",
+   "fa": 1797606600000,
+   "seenAt": 1797606600240,
+   "lagMin": 0,
+   "e": 10.79,
+   "R": 0.169,
+   "stop": 10.621,
+   "sp": 0.02,
+   "a5": 0.225,
+   "atrPct": 2.09,
+   "dS": 11.58,
+   "fails": [],
+   "why": [
+    "price"
+   ],
+   "pl": {
+    "setup": "ORB15",
+    "label": "اختراق نطاق الافتتاح 15 د",
+    "entry": 10.79,
+    "maxBuy": 10.82,
+    "stop": 10.62,
+    "R": 0.169,
+    "rPct": 1.57,
+    "atr5": 0.225,
+    "stopAtr": 0.75,
+    "targets": [
+     {
+      "k": 1,
+      "price": 11.08,
+      "r": 1.75,
+      "pct": 2.73,
+      "why": "مضاعف المخاطرة",
+      "prob": 0.218,
+      "n": 506,
+      "netR": 1.5,
+      "netUsd": 25.33,
+      "ev": -0.65
+     },
+     {
+      "k": 2,
+      "price": 11.25,
+      "r": 2.75,
+      "pct": 4.3,
+      "why": "مضاعف المخاطرة",
+      "prob": 0.089,
+      "n": 506,
+      "netR": 2.5,
+      "netUsd": 40.98,
+      "ev": -0.91
+     },
+     {
+      "k": 3,
+      "price": 11.5,
+      "r": 4.25,
+      "pct": 6.65,
+      "why": "امتداد ATR",
+      "prob": 0.025,
+      "n": 506,
+      "netR": 4,
+      "netUsd": 64.46,
+      "ev": -1.12
+     }
+    ],
+    "expected": 1,
+    "ev": -0.65,
+    "exit": "scale",
+    "stopProb": 0.782,
+    "sizing": {
+     "shares": 92.72,
+     "cost": 999.99,
+     "riskUsd": 17.65,
+     "fees": 2
+    },
+    "costR": 0.246,
+    "spread": 0.02,
+    "ext": 0.7,
+    "ok": false,
+    "fails": [
+     "prob",
+     "ev"
+    ]
+   }
   }
  ],
  "settled": false,
- "lastLoopAt": "2026-12-19T04:09:27.099Z",
- "lastLoopSec": 13
+ "lastLoopAt": "2026-12-19T04:10:03.209Z",
+ "lastLoopSec": 14
 }
