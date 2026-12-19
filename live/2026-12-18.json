@@ -113,14 +113,39 @@
    "real": {
     "entered": true,
     "entry": 127.84,
-    "maxBuy": 128.265
+    "maxBuy": 128.265,
+    "x": {
+     "pct": 1,
+     "legs": [
+      "t1",
+      "t2",
+      "t3"
+     ],
+     "hit": 3,
+     "closes": 3,
+     "stopped": false
+    },
+    "usd": 5.69
    },
    "stopPrice": 125.92,
    "targets": [
     128.48,
     129.12,
     129.76
-   ]
+   ],
+   "x": {
+    "pct": 1,
+    "legs": [
+     "t1",
+     "t2",
+     "t3"
+    ],
+    "hit": 3,
+    "closes": 3,
+    "stopped": false
+   },
+   "usd": 5.69,
+   "mgmtR": 0.11
   }
  ],
  "signals": [
@@ -140,7 +165,19 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "x": {
+    "pct": -1.5,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true
+   },
+   "usd": -17.51
   },
   {
    "sym": "BB",
@@ -158,7 +195,19 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "x": {
+    "pct": 1,
+    "legs": [
+     "t1",
+     "t2",
+     "t3"
+    ],
+    "hit": 3,
+    "closes": 3,
+    "stopped": false
+   },
+   "usd": 5.25
   },
   {
    "sym": "LIF",
@@ -176,7 +225,19 @@
    "fails": [],
    "why": [
     "support"
-   ]
+   ],
+   "x": {
+    "pct": -1.5,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true
+   },
+   "usd": -18.25
   },
   {
    "sym": "CVLT",
@@ -194,7 +255,19 @@
    "fails": [],
    "why": [
     "support"
-   ]
+   ],
+   "x": {
+    "pct": -1.605,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true
+   },
+   "usd": -18.38
   },
   {
    "sym": "RGTI",
@@ -213,7 +286,19 @@
    "why": [
     "price",
     "support"
-   ]
+   ],
+   "x": {
+    "pct": -1.5,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true
+   },
+   "usd": -17.83
   },
   {
    "sym": "NTSK",
@@ -231,7 +316,19 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "x": {
+    "pct": 1,
+    "legs": [
+     "t1",
+     "t2",
+     "t3"
+    ],
+    "hit": 3,
+    "closes": 3,
+    "stopped": false
+   },
+   "usd": 5.49
   },
   {
    "sym": "FTNT",
@@ -250,7 +347,19 @@
    "why": [
     "support",
     "atr"
-   ]
+   ],
+   "x": {
+    "pct": 1,
+    "legs": [
+     "t1",
+     "t2",
+     "t3"
+    ],
+    "hit": 3,
+    "closes": 3,
+    "stopped": false
+   },
+   "usd": 5.79
   },
   {
    "sym": "QBTS",
@@ -269,7 +378,19 @@
    "why": [
     "price",
     "support"
-   ]
+   ],
+   "x": {
+    "pct": 1,
+    "legs": [
+     "t1",
+     "t2",
+     "t3"
+    ],
+    "hit": 3,
+    "closes": 3,
+    "stopped": false
+   },
+   "usd": 5.01
   },
   {
    "sym": "QBTS",
@@ -288,7 +409,19 @@
    "why": [
     "price",
     "support"
-   ]
+   ],
+   "x": {
+    "pct": 1,
+    "legs": [
+     "t1",
+     "t2",
+     "t3"
+    ],
+    "hit": 3,
+    "closes": 3,
+    "stopped": false
+   },
+   "usd": 5.01
   },
   {
    "sym": "XNDU",
@@ -306,7 +439,19 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "x": {
+    "pct": 1,
+    "legs": [
+     "t1",
+     "t2",
+     "t3"
+    ],
+    "hit": 3,
+    "closes": 3,
+    "stopped": false
+   },
+   "usd": 3.22
   },
   {
    "sym": "IE",
@@ -325,7 +470,19 @@
    "why": [
     "price",
     "support"
-   ]
+   ],
+   "x": {
+    "pct": 0,
+    "legs": [
+     "t1",
+     "t2",
+     "stop"
+    ],
+    "hit": 2,
+    "closes": 3,
+    "stopped": true
+   },
+   "usd": -5.66
   },
   {
    "sym": "IE",
@@ -344,7 +501,19 @@
    "why": [
     "price",
     "support"
-   ]
+   ],
+   "x": {
+    "pct": -1.5,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true
+   },
+   "usd": -18.64
   },
   {
    "sym": "CVLT",
@@ -363,7 +532,19 @@
    "why": [
     "support",
     "atr"
-   ]
+   ],
+   "x": {
+    "pct": 0.576,
+    "legs": [
+     "t1",
+     "t2",
+     "time"
+    ],
+    "hit": 2,
+    "closes": 3,
+    "stopped": false
+   },
+   "usd": 1.42
   },
   {
    "sym": "BB",
@@ -381,7 +562,19 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "x": {
+    "pct": -0.833,
+    "legs": [
+     "t1",
+     "stop",
+     "stop"
+    ],
+    "hit": 1,
+    "closes": 2,
+    "stopped": true
+   },
+   "usd": -12.08
   },
   {
    "sym": "AXTI",
@@ -399,7 +592,19 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "x": {
+    "pct": -0.833,
+    "legs": [
+     "t1",
+     "stop",
+     "stop"
+    ],
+    "hit": 1,
+    "closes": 2,
+    "stopped": true
+   },
+   "usd": -11.84
   },
   {
    "sym": "AMPX",
@@ -418,7 +623,19 @@
    "why": [
     "price",
     "atr"
-   ]
+   ],
+   "x": {
+    "pct": 1,
+    "legs": [
+     "t1",
+     "t2",
+     "t3"
+    ],
+    "hit": 3,
+    "closes": 3,
+    "stopped": false
+   },
+   "usd": 4.78
   },
   {
    "sym": "RDWR",
@@ -480,7 +697,19 @@
    "why": [
     "support",
     "atr"
-   ]
+   ],
+   "x": {
+    "pct": -1.5,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true
+   },
+   "usd": -17.21
   },
   {
    "sym": "UTI",
@@ -505,7 +734,8 @@
    ]
   }
  ],
- "settled": false,
+ "settled": true,
  "lastLoopAt": "2026-12-18T20:34:50.870Z",
- "lastLoopSec": 57
+ "lastLoopSec": 57,
+ "settledAt": "2026-12-18T21:10:08.610Z"
 }
