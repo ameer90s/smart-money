@@ -287,6 +287,39 @@ function supportCard(hourly, day, sigPrice, earlyPrice) {
   return { dS: d(sigPrice), dE: earlyPrice ? d(earlyPrice) : null };
 }
 
+// Pullback entry: instead of buying at the plan entry, a limit at entry - k*R (waits up to waitMin minutes, cancelled if the plan stop trades first). After the fill the plan stop stays; target = fixed % above the fill price. k=0 is the plan entry itself.
+// Returns {k: {f: filled?, [tgt%]: result % of the fill price}} so stop distance shrinks while the target stays the same size.
+function pullbackGrid(bars, fillAt, p, flatMs, waitMin = 30) {
+  const R = p.entry - p.stop, out = {};
+  for (const k of [0, 0.25, 0.5]) {
+    const L = p.entry - k * R; let fillT = null, fi = -1;
+    for (let j = 0; j < bars.length; j++) {
+      const b = bars[j], t = ms(b.t);
+      if (t < fillAt) continue;
+      if (t >= flatMs || t > fillAt + waitMin * 60000) break;
+      if (k === 0) { fillT = t; fi = j; break; }
+      if (b.l <= p.stop) break; // plan stop traded first: no entry
+      if (b.l <= L) { fillT = t; fi = j; break; }
+    }
+    const o = { f: fi >= 0 ? 1 : 0 }; if (fi >= 0) o.e = +L.toFixed(4);
+    if (fi >= 0) for (const tg of [0.4, 0.75, 1, 1.5]) {
+      const tp = L * (1 + tg / 100); let res = null, last = L;
+      for (let j = k === 0 ? fi : fi; j < bars.length; j++) {
+        const b = bars[j], t = ms(b.t);
+        if (t >= flatMs) { res = (b.o / L - 1) * 100; break; }
+        if (b.l <= p.stop && !(j === fi && k > 0 && b.l > p.stop)) { res = (p.stop / L - 1) * 100; break; }
+        if (j > fi || k === 0) { if (b.h >= tp) { res = tg; break; } }
+        else if (b.c >= tp) { res = tg; break; }
+        last = b.c;
+      }
+      if (res == null) res = (last / L - 1) * 100;
+      o[tg] = +res.toFixed(3);
+    }
+    out[k] = o;
+  }
+  return out;
+}
+
 // Longer holds: stop only (no target) until the flat time. 'close' keeps the plan stop; 'trail' trails the high by 1R once +1R was reached.
 // Returns [R held to close, R with trailing stop, best excursion in R, worst excursion in R].
 function holdSim(bars, fillAt, p, flatMs) {
@@ -542,6 +575,7 @@ async function labDay(sess, env) {
             ea1: earlyArm(bars, i, s0, ctx.a5, { flatMs, trail: { ...cfg.trail, on: true }, timeStopMin: cfg.timeStopMin, confirm: 1, replan: (s1) => makePlan(s1, ctx, { spread: spread(s1.trigger) }, { ...cfg, nearR: 0 }, { score: sc, regime }) }), // same without the guard (to see the false-entry share)
             be: breakevenArm(bars, fillAt, p, { flatMs }), // 12 Dec experiment: -1R until +1R, half out at +1R, rest at entry
             s4: supportCard(hourlyBars[s], day, p.entry, (() => { const h = earlyEntry(bars, i, s0.trigger, s0.stopStruct, ctx.a5, { confirm: 2, vwap: vwapSeries(bars) }); return h ? h.e : null; })()),
+            pb: pullbackGrid(bars, fillAt, p, flatMs),
             eb: earlyBracket(bars, i, s0, ctx.a5, flatMs, 2),
             eb1: earlyBracket(bars, i, s0, ctx.a5, flatMs, 1),
             bo: offsetGrid(bars, i, flatMs),
