@@ -72,4 +72,11 @@ t('the report names the leader and the totals', () => {
   const p = newPop(3), d = days[0], res = evaluate(p, d), rep = buildReport(d, p, res, []);
   assert.ok(rep.text.includes('الطفل') && rep.text.includes(rep.leader.id)); assert.equal(rep.population.length, POP);
 });
+t('the universe file lists objects with the symbol in .s; both that and plain strings are read (a Monday run saw 0 symbols without this)', () => {
+  const real = store.universeSyms({ symbols: [{ s: 'NVDA', pdc: 1 }, { s: 'ANT' }] });
+  assert.ok(real.has('NVDA') && real.has('ANT') && real.size === 2);
+  assert.ok(store.universeSyms({ symbols: ['AAA', 'BBB'] }).has('BBB'));
+  assert.equal(store.universeSyms(null).size, 0);
+  assert.equal(store.universeSyms({ symbols: [null, {}] }).size, 0);
+});
 console.log(`${n} tests`);

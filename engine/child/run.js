@@ -25,7 +25,7 @@ async function session(day) {
 async function observe() {
   const day = ny().ymd, s = await session(day);
   if (!s) { log('not a trading day'); return 'none'; }
-  const universe = new Set((store.readRef('universe.json', { symbols: [] }).symbols) || []);
+  const universe = store.universeSyms(store.readRef('universe.json', { symbols: [] }));
   const rel = `obs/${day}.json`; const obs = store.readJSON(rel, {});
   const stopMs = Math.min(s.flatMs - 60 * 60000, nyToUtc(day, '15:00'));
   const maxMs = now() + Number(process.env.MAX_MIN || 340) * 60000;
