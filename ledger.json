@@ -835,6 +835,43 @@
     "full15": 12.7,
     "stop15t3": 27.7
    }
+  },
+  {
+   "day": "2026-08-21",
+   "sym": "CRCL",
+   "ty": "ORB15",
+   "et": 9.75,
+   "fa": 1787319900000,
+   "e": 92.57,
+   "R": 2.752,
+   "sp": 0.02,
+   "a5": 2.2964,
+   "atrPct": 2.48,
+   "dS": 23.6,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -2.971,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true,
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -31.93,
+   "cmp": {
+    "liveProgram": -31.95,
+    "labProgram": -31.95,
+    "user": -17.22,
+    "full15": -31.93,
+    "stop15t3": -17.22
+   }
   }
  ]
 }
