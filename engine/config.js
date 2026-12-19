@@ -68,12 +68,15 @@ export const DEFAULTS = {
   // 19 Dec 2026 (user): no monitoring-only recommendations. While a counted one is open, other accepted signals are
   // still recorded as signals (and audited) but no recommendation is issued for them.
   trackExtra: false,
+  // 19 Dec 2026 (user): a signal needs the full 1-hour uptrend (price above the 1H EMA20 and EMA20 above EMA50, frame '11').
+  // 90-day lab, ORB15+EMAX: '11' -0.14$/trade vs '10' -4.29$ and '00' -7.48$; last two weeks live: '11' +4.08$ vs others -3.49$.
+  frameGate1h: process.env.FRAME_GATE_1H !== '0', // FRAME_GATE_1H=0 turns it off (the end-to-end test's mock day has no hourly bars)
   learnProbFloor: 0.06,        // sanity floors for the learning phase: only the extreme tail is blocked (about the lowest 5%
   learnEvFloor: -1.2,          // of signals by probability and by expected value); the normal gates only log
   stateMinN: 30,               // a setup with at least this many cases in the current market state...
   stateBadEv: -0.15,           // ...and a shrunk mean below this takes no primary slot there: it is tracked only
   // 3 Dec 2026: recSetups is the set of setups that are looked for everywhere (also on names outside the watchlist) and audited;
-  // who may actually recommend is decided by pausedSetups below (everything except EMAX and ORB15 is paused).
+  // who may actually recommend is decided by pausedSetups below (everything except EMAX, ORB15 and (since 19 Dec, user) EMA is paused).
   recSetups: ['ORB5', 'ORB15', 'VWAP', 'FLAG', 'EMA', 'EMA20', 'EMA50', 'EMAX', 'DIP', 'PMH', 'PDH'],
   recMinN: 30,                 // other setups qualify once the model has this many trades for them...
   recMinEv: 0.10,              // ...and their expected value (R, shrunk, adjusted for the market state) reaches this
@@ -100,7 +103,7 @@ export const DEFAULTS = {
   // EMAX -0.04/+0.04/+0.06R and ORB15 +0.01/+0.02/-0.05R in three blocks; EMA, EMA20, EMA50, VWAP and the rest were negative.
   // Paused setups are still detected, simulated and audited, so the lab and the live audit keep measuring them.
   // PAUSED_SETUPS (comma list) overrides it, used by the end-to-end test whose mock day was built around the older setups.
-  pausedSetups: process.env.PAUSED_SETUPS != null ? process.env.PAUSED_SETUPS.split(',').filter(Boolean) : ['ORB5', 'VWAP', 'FLAG', 'DIP', 'PMH', 'PDH', 'EMA', 'EMA20', 'EMA50'],
+  pausedSetups: process.env.PAUSED_SETUPS != null ? process.env.PAUSED_SETUPS.split(',').filter(Boolean) : ['ORB5', 'VWAP', 'FLAG', 'DIP', 'PMH', 'PDH', 'EMA20', 'EMA50'],
   sectorCapDay: 3,
   stopStreakBrake: 3,
   fixedR: { DIP: 1.5 },        // single target at k·R, sell everything there (as tested in the lab)
