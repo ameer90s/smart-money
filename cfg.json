@@ -1,0 +1,215 @@
+{
+ "frozenAt": "2026-12-19T08:34:32.034Z",
+ "rules": "B-2026-12-19-mgmt",
+ "cfg": {
+  "capital": 1000,
+  "feePerSide": 1,
+  "minPrice": 3,
+  "maxPrice": 200,
+  "minDollarVol": 5000000,
+  "scanEverySec": 20,
+  "preScanEverySec": 60,
+  "watchMax": 10,
+  "watchEnter": 62,
+  "watchExit": 45,
+  "watchMinDwellMin": 5,
+  "recFrom": "09:35",
+  "recTo": "15:30",
+  "flatAt": "15:55",
+  "maxRecsDay": 3,
+  "dailyLossStop": 15,
+  "dailyLossStopR": 2,
+  "cooldownLosses": 2,
+  "probMinT1": 0.45,
+  "evMin": 0.15,
+  "rrMinNet": 1.5,
+  "costMult": 3,
+  "extMaxAtr5": 2,
+  "stopAtrMin": 0.5,
+  "stopAtrMax": 1.5,
+  "spreadMaxPct": 0.2,
+  "spreadMaxR": 0.15,
+  "spreadGuardPct": 0.5,
+  "proScalperGate": false,
+  "chaseGate": true,
+  "proMinNetUsd": 2,
+  "proMinNetRR": 0.75,
+  "proChasePct": 0.8,
+  "proChaseAtr": 0.5,
+  "confirmSec": 20,
+  "timeStopMin": 60,
+  "learnPhase": true,
+  "learnProbFloor": 0.06,
+  "learnEvFloor": -1.2,
+  "stateMinN": 30,
+  "stateBadEv": -0.15,
+  "recSetups": [
+   "ORB5",
+   "ORB15",
+   "VWAP",
+   "FLAG",
+   "EMA",
+   "EMA20",
+   "EMA50",
+   "EMAX",
+   "DIP",
+   "PMH",
+   "PDH"
+  ],
+  "recMinN": 30,
+  "recMinEv": 0.1,
+  "nearR": 1.25,
+  "qualityGate": true,
+  "minQuality": 2,
+  "qualityMinNews": 3,
+  "onePerStockDay": true,
+  "downMarketOk": [
+   "EMAX",
+   "ORB15"
+  ],
+  "trail": {
+   "on": true,
+   "afterR": 1,
+   "atrK": 1,
+   "minR": 0.5,
+   "maxR": 1.5
+  },
+  "pausedSetups": [
+   "ORB5",
+   "VWAP",
+   "FLAG",
+   "DIP",
+   "PMH",
+   "PDH",
+   "EMA",
+   "EMA20",
+   "EMA50"
+  ],
+  "sectorCapDay": 3,
+  "stopStreakBrake": 3,
+  "fixedR": {
+   "DIP": 1.5
+  },
+  "stopAtrMinBy": {
+   "DIP": 1
+  },
+  "trialGross": true,
+  "inplayMax": 20,
+  "touchFire": [
+   "DIP"
+  ],
+  "touchWindowMin": 3,
+  "profiles": [
+   {
+    "id": "ORB5-a",
+    "setup": "ORB5",
+    "tod": [
+     0,
+     30
+    ],
+    "minRvol": 2,
+    "minChg": 5,
+    "exit": "r15",
+    "desc": "أول 30 دقيقة · حجم ×2 وفوق · مرتفع 5% وفوق · هدف 1.5R",
+    "lab": {
+     "train": 0.09,
+     "test": -0.11
+    }
+   },
+   {
+    "id": "ORB15-a",
+    "setup": "ORB15",
+    "tod": [
+     0,
+     30
+    ],
+    "maxExt": 0.5,
+    "minChg": 5,
+    "exit": "mgmt",
+    "desc": "أول 30 دقيقة · قريب من VWAP (أقل من 0.5 ATR) · مرتفع 5% وفوق",
+    "lab": {
+     "train": 0.4,
+     "test": 0.12
+    }
+   },
+   {
+    "id": "VWAP-a",
+    "setup": "VWAP",
+    "tod": [
+     30,
+     120
+    ],
+    "regime": [
+     "up"
+    ],
+    "maxExt": 1,
+    "maxRvol": 2,
+    "exit": "mgmt",
+    "desc": "10:00–11:30 · السوق صاعد · قريب من VWAP (أقل من 1 ATR) · حجم أقل من ×2",
+    "lab": {
+     "train": 0.28,
+     "test": 0.59
+    }
+   },
+   {
+    "id": "FLAG-a",
+    "setup": "FLAG",
+    "regimeNot": [
+     "down"
+    ],
+    "minChg": 5,
+    "exit": "mgmt",
+    "desc": "السوق مو هابط · مرتفع 5% وفوق",
+    "lab": {
+     "train": 0.07,
+     "test": 0.06
+    }
+   },
+   {
+    "id": "EMA-a",
+    "setup": "EMA",
+    "tod": [
+     30,
+     1000000000
+    ],
+    "maxRvol": 2,
+    "stopAtr": 1,
+    "exit": "r2",
+    "desc": "بعد 10:00 · حجم أقل من ×2 · وقف 1 ATR وفوق · هدف 2R",
+    "lab": {
+     "train": 0.04,
+     "test": 0.11
+    }
+   },
+   {
+    "id": "ORBPLUS-15",
+    "setup": "ORB15",
+    "minChg": 8,
+    "minStopPct": 1,
+    "exit": "mgmt",
+    "desc": "ORB15 · مرتفع 8% وفوق · وقف 1% من السعر وفوق",
+    "lab": {
+     "train": 0,
+     "test": -0.09
+    }
+   },
+   {
+    "id": "ORBPLUS-30",
+    "setup": "ORB30",
+    "minChg": 8,
+    "minStopPct": 1,
+    "exit": "mgmt",
+    "desc": "ORB30 · مرتفع 8% وفوق · وقف 1% من السعر وفوق",
+    "lab": {
+     "train": 0,
+     "test": -0.09
+    }
+   }
+  ],
+  "allowDoubtful": false,
+  "useNews": true,
+  "notifyRec": true,
+  "notifyMgmt": true,
+  "notifyBrief": false
+ }
+}
