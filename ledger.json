@@ -4757,6 +4757,43 @@
     "full15": -25.53,
     "stop15t3": -17.61
    }
+  },
+  {
+   "day": "2026-12-08",
+   "sym": "TENB",
+   "ty": "ORB15",
+   "et": 9.83,
+   "fa": 1796741400000,
+   "e": 57.14,
+   "R": 0.599,
+   "sp": 0.02,
+   "a5": 1.197,
+   "atrPct": 2.09,
+   "dS": 17.75,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -1.05,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true,
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -12.85,
+   "cmp": {
+    "liveProgram": -12.83,
+    "labProgram": -12.83,
+    "user": 5.65,
+    "full15": -12.85,
+    "stop15t3": 6.75
+   }
   }
  ]
 }
