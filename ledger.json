@@ -169,6 +169,154 @@
     "full15": 12.44,
     "stop15t3": -17.56
    }
+  },
+  {
+   "day": "2026-08-14",
+   "sym": "HTFL",
+   "ty": "EMAX",
+   "et": 11.2,
+   "fa": 1786720320000,
+   "e": 41.74,
+   "R": 0.804,
+   "sp": 0.03,
+   "a5": 1.6073,
+   "atrPct": 3.85,
+   "dS": 31.22,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -1.917,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true,
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -21.89,
+   "cmp": {
+    "liveProgram": -21.98,
+    "labProgram": -21.98,
+    "user": -12.05,
+    "full15": -21.89,
+    "stop15t3": -17.72
+   }
+  },
+  {
+   "day": "2026-08-14",
+   "sym": "ETON",
+   "ty": "EMAX",
+   "et": 10.27,
+   "fa": 1786716960000,
+   "e": 56.84,
+   "R": 2.194,
+   "sp": 0.03,
+   "a5": 4.3885,
+   "atrPct": 7.72,
+   "dS": 17.75,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -3.871,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true,
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -41.24,
+   "cmp": {
+    "liveProgram": -41.13,
+    "labProgram": -41.13,
+    "user": -11.86,
+    "full15": -41.24,
+    "stop15t3": -17.53
+   }
+  },
+  {
+   "day": "2026-08-14",
+   "sym": "AAOI",
+   "ty": "ORB15",
+   "et": 9.78,
+   "fa": 1786715220000,
+   "e": 143.67,
+   "R": 6.979,
+   "sp": 0.05,
+   "a5": 5.5852,
+   "atrPct": 3.89,
+   "dS": 10.15,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 4.625,
+    "legs": [
+     "time",
+     "time",
+     "time"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": false,
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 43.9,
+   "cmp": {
+    "liveProgram": 8.82,
+    "labProgram": 43.8,
+    "user": -17.35,
+    "full15": 12.65,
+    "stop15t3": -17.35
+   }
+  },
+  {
+   "day": "2026-08-14",
+   "sym": "OUST",
+   "ty": "EMAX",
+   "et": 10.45,
+   "fa": 1786717620000,
+   "e": 48.06,
+   "R": 0.718,
+   "sp": 0.03,
+   "a5": 1.4351,
+   "atrPct": 2.99,
+   "dS": 12.03,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -1.498,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true,
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -17.6,
+   "cmp": {
+    "liveProgram": -17.56,
+    "labProgram": -17.56,
+    "user": -11.95,
+    "full15": -17.6,
+    "stop15t3": -17.62
+   }
   }
  ]
 }
