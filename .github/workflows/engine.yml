@@ -42,6 +42,15 @@ jobs:
         with:
           node-version: 22
 
+      # The shadow (forward test of setup B) is a separate workflow; it only borrows this run's reliable start time.
+      # It shares nothing else with the engine. A second start on the same day just resumes or exits.
+      - name: Start the shadow for the day
+        if: ${{ github.event_name == 'schedule' || github.event.inputs.mode == 'auto' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: gh workflow run shadow.yml -R "$REPO" -f mode=live || true
+
       - name: Data branch
         env:
           GH_TOKEN: ${{ github.token }}

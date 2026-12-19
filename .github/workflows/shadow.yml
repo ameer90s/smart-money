@@ -2,22 +2,28 @@ name: shadow
 
 # The shadow: forward test of composite setup B (engine/shadow/rules.js, frozen 19 Dec 2026). Completely separate from
 # the main engine: own workflow, own concurrency group, own `shadow-data` branch, its own scan of the universe with the
-# lab's scanner after the close. It only READS the main `data` branch (universe list, Shariah cache, settings snapshot).
+# lab's scanner. It only READS the main `data` branch (universe list, Shariah cache, settings snapshot).
+#   live    = during the session, as if real but in the background (records each trade the moment it appears), then
+#             settles the day after the close. Started by the engine run each morning (and the 12:50 UTC fallback);
+#             a run that reaches the time cap hands over to a new one.
+#   catchup = after the close (fallback): settles any live day not settled, and the lab-style SIP replay of every day.
 # The code is pinned to the tag below, so later changes to the main program do not change the shadow.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'catchup = every unrecorded closed day since the start | settle = one day'
-        default: 'catchup'
+        description: 'live | catchup | settle'
+        default: 'live'
       day:
         description: 'settle only: day YYYY-MM-DD (empty = the last closed day)'
         default: ''
   schedule:
+    - cron: '50 12 * * 1-5'
     - cron: '37 21 * * 1-5'
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: smart-money-shadow
@@ -26,7 +32,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,11 +67,27 @@ jobs:
         env:
           ALPACA_KEY: ${{ secrets.SHADOW_ALPACA_KEY || secrets.ALPACA_KEY }}
           ALPACA_SECRET: ${{ secrets.SHADOW_ALPACA_SECRET || secrets.ALPACA_SECRET }}
+          # the free plan allows 200 data calls a minute per key; on the shared key the shadow keeps to 60 so the engine keeps its share
+          ALPACA_PER_MIN: ${{ secrets.SHADOW_ALPACA_KEY != '' && '150' || '60' }}
           SHADOW_NTFY_TOPIC: ${{ secrets.SHADOW_NTFY_TOPIC }}
           DATA_DIR: ref-data
           REF_DIR: ref-data
           SHADOW_DIR: shadow-data
           GIT_SYNC: '1'
-          MODE: ${{ github.event.inputs.mode || 'catchup' }}
+          REASON_FILE: /tmp/shadow_reason
+          MAX_MIN: '340'
+          MODE: ${{ github.event.inputs.mode || (github.event.schedule == '37 21 * * 1-5' && 'catchup') || 'live' }}
           DAY: ${{ github.event.inputs.day }}
         run: node engine/shadow/run.js
+
+      - name: Hand over when the time cap was reached
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          R=$(cat /tmp/shadow_reason 2>/dev/null || echo none)
+          echo "shadow end reason: $R"
+          if [ "$R" = "max" ]; then
+            gh workflow run shadow.yml -R "$REPO" -f mode=live || true
+          fi

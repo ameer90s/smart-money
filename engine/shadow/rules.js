@@ -117,3 +117,38 @@ export function verdict(sum) {
   const pass = sum.reach1R >= VERDICT.minReach1R && sum.net1000.mgmt >= VERDICT.minNet;
   return { state: pass ? 'pass' : 'fail' };
 }
+
+// "As if real": the alert is seen a minute or two after the fill. A person enters at the price at that moment if it is
+// still at or under the plan's max buy (entry + 0.2R) and above the stop; otherwise the trade is skipped (chased / stopped).
+export function realisticEntry(plan, livePrice) {
+  if (!(livePrice > 0)) return { entered: false, why: 'noprice' };
+  const maxBuy = plan.entry + 0.2 * plan.R;
+  if (livePrice <= plan.stop) return { entered: false, why: 'stopped', maxBuy };
+  if (livePrice > maxBuy) return { entered: false, why: 'chase', maxBuy };
+  return { entered: true, entry: +Math.max(livePrice, 0).toFixed(4), maxBuy };
+}
+
+// The plan with a different entry price: same stop and target prices, R measured from the new entry.
+export function planFrom(plan, entry) {
+  return { ...plan, entry, R: +(entry - plan.stop).toFixed(4) };
+}
+
+// The 20-day average volume on the free real-time feed (IEX) is a small share of the consolidated (SIP) volume.
+// Scaling the daily bars by that share keeps the lab's relative-volume and in-play score on the same footing live.
+export function iexShares(universe) {
+  const out = {};
+  const ratios = [];
+  for (const x of (universe && universe.symbols) || []) {
+    if (!x || !x.s) continue;
+    const r = x.avgIexVol > 0 && x.avgVol > 0 ? x.avgIexVol / x.avgVol : null;
+    if (r != null) { out[x.s] = Math.min(1, Math.max(0.001, r)); ratios.push(out[x.s]); }
+  }
+  ratios.sort((a, b) => a - b);
+  const med = ratios.length ? ratios[Math.floor(ratios.length / 2)] : 0.03;
+  return { of: (s) => out[s] ?? med, median: med };
+}
+export function scaleDaily(daily, shareOf, skip = new Set()) {
+  const out = {};
+  for (const [s, arr] of Object.entries(daily || {})) out[s] = skip.has(s) ? arr : arr.map((b) => ({ ...b, v: b.v * shareOf(s) }));
+  return out;
+}

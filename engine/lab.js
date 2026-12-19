@@ -252,7 +252,8 @@ export async function labDay(sess, env) {
   for (let T = fromMs; T <= toMs; T += SCAN_STEP_MIN * 60000) scanTimes.push(T);
   const rthStart = isoNy(day, sess.open), rthEnd = isoNy(day, sess.close);
 
-  const mk = await alpaca.bars(['SPY', ...SECTOR_ETFS], { timeframe: '1Min', start: rthStart, end: rthEnd, feed: 'sip' });
+  // env.feed / env.endIso: the shadow's live mode replays the day so far on the real-time IEX feed (default: SIP, whole day).
+  const mk = await alpaca.bars(['SPY', ...SECTOR_ETFS], { timeframe: '1Min', start: rthStart, end: env.endIso || rthEnd, feed: env.feed || 'sip' });
   const spy = mk.SPY || [];
   const pcOf = (s) => { const d = dailyContext(daily[s], day); return d ? d.pc : null; };
   const spyPc = pcOf('SPY');
@@ -274,7 +275,7 @@ export async function labDay(sess, env) {
   };
   for (let i = 0; i < syms.length; i += CHUNK) {
     const part = syms.slice(i, i + CHUNK);
-    const bars = await alpaca.bars(part, { timeframe: '1Min', start: rthStart, end: rthEnd, feed: 'sip' });
+    const bars = await alpaca.bars(part, { timeframe: '1Min', start: rthStart, end: env.endIso || rthEnd, feed: env.feed || 'sip' });
     for (const s of part) {
       const dc = dailyContext(daily[s], day);
       if (!dc || !bars[s] || !bars[s].length) continue;
@@ -413,6 +414,7 @@ export async function labDay(sess, env) {
             fa: fillAt, sw: sweepFeat(ctx, dc), aft: afterStop(bars, fillAt, p, flatMs), sd: stopDip(bars, fillAt, p, flatMs), pd: postStopArms(bars, stopBarIndex(bars, fillAt, p.stop), p.stop, ctx.a5, flatMs), lv: s0.lvl || null,
             so: scaleArms(bars, fillAt, p, flatMs, cfg.timeStopMin),
           });
+          if (env.keepPlan) env.rows[env.rows.length - 1].pl = p; // the shadow keeps the plan to replay it on other bars
         }
         if (!todo.length || fails.length) continue;
         const costR = ((2 * cfg.feePerSide) / (cfg.capital / p.entry) + p.spread) / p.R;

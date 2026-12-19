@@ -1,6 +1,6 @@
 // Shadow (composite setup B) rules: support distance, the B filter, trailing exit, peak before the stop, summary, verdict.
 import assert from 'node:assert/strict';
-import { RULES, support4h, supportDistPct, passB, trailExit, peakBeforeStop, usd, summarize, verdict } from '../engine/shadow/rules.js';
+import { RULES, support4h, supportDistPct, passB, trailExit, peakBeforeStop, usd, summarize, verdict, realisticEntry, planFrom, iexShares, scaleDaily } from '../engine/shadow/rules.js';
 
 let n = 0;
 const ok = (name, fn) => { fn(); n++; console.log('PASS', name); };
@@ -75,6 +75,24 @@ ok('summary and verdict', () => {
   assert.equal(verdict(summarize(many)).state, 'pass');
   const bad = Array.from({ length: 20 }, (_, i) => mk(`d${i}`, 10, i < 8 ? 1 : -1, i < 8 ? 1.1 : 0.2, i >= 8));
   assert.equal(verdict(summarize(bad)).state, 'fail');
+});
+
+ok('as if real: enter at the seen price up to max buy, skip when chased or under the stop', () => {
+  const plan = { entry: 50, stop: 49, R: 1, targets: [{ price: 51.6 }] };
+  assert.deepEqual(realisticEntry(plan, 50.1), { entered: true, entry: 50.1, maxBuy: 50.2 });
+  assert.equal(realisticEntry(plan, 50.3).why, 'chase');
+  assert.equal(realisticEntry(plan, 48.9).why, 'stopped');
+  assert.equal(realisticEntry(plan, null).why, 'noprice');
+  const p2 = planFrom(plan, 50.1);
+  assert.equal(p2.R, 1.1); assert.equal(p2.stop, 49); assert.equal(p2.targets[0].price, 51.6);
+});
+
+ok('IEX volume share scales the daily volume (index ETFs untouched)', () => {
+  const u = { symbols: [{ s: 'A', avgVol: 1000, avgIexVol: 30 }, { s: 'B', avgVol: 1000, avgIexVol: 50 }, { s: 'C', avgVol: 1000 }] };
+  const sh = iexShares(u);
+  assert.equal(sh.of('A'), 0.03); assert.equal(sh.of('C'), sh.median);
+  const d = scaleDaily({ A: [{ v: 1000, c: 1 }], SPY: [{ v: 1000, c: 1 }] }, sh.of, new Set(['SPY']));
+  assert.equal(d.A[0].v, 30); assert.equal(d.SPY[0].v, 1000); assert.equal(d.A[0].c, 1);
 });
 
 console.log(`${n} shadow tests`);
