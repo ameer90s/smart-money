@@ -3,7 +3,7 @@
  "rules": "B-2026-12-19-pct",
  "feed": "sip",
  "startedAt": "2026-12-18T14:25:13.330Z",
- "loops": 170,
+ "loops": 176,
  "seen": {
   "NTSK|ORB15": 1797605100000,
   "BB|ORB15": 1797605100000,
@@ -22,7 +22,9 @@
   "BB|EMAX": 1797608160000,
   "AXTI|EMAX": 1797608760000,
   "AMPX|EMAX": 1797610260000,
-  "RDWR|EMAX": 1797614700000
+  "RDWR|EMAX": 1797614700000,
+  "SONO|EMAX": 1797614820000,
+  "FTNT|EMAX": 1797614880000
  },
  "trades": [
   {
@@ -437,9 +439,50 @@
     "fails",
     "atr"
    ]
+  },
+  {
+   "sym": "SONO",
+   "ty": "EMAX",
+   "et": 12.45,
+   "fa": 1797614820000,
+   "seenAt": 1797614821390,
+   "lagMin": 0,
+   "e": 20.32,
+   "R": 0.075,
+   "sp": 0.02,
+   "a5": 0.1076,
+   "atrPct": 0.53,
+   "dS": 10.09,
+   "fails": [
+    "spread"
+   ],
+   "why": [
+    "fails",
+    "price",
+    "atr"
+   ]
+  },
+  {
+   "sym": "FTNT",
+   "ty": "EMAX",
+   "et": 12.47,
+   "fa": 1797614880000,
+   "seenAt": 1797614881400,
+   "lagMin": 0,
+   "e": 191.93,
+   "R": 0.577,
+   "sp": 0.04,
+   "a5": 1.1533,
+   "atrPct": 0.6,
+   "dS": 9.66,
+   "fails": [],
+   "why": [
+    "support",
+    "atr"
+   ]
   }
  ],
  "settled": false,
- "lastLoopAt": "2026-12-18T17:25:30.560Z",
+ "lastLoopAt": "2026-12-18T17:31:29.950Z",
  "lastLoopSec": 29
 }
