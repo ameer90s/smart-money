@@ -28,7 +28,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: smart-money-engine
+  group: smart-money-engine${{ (inputs.mode == 'lab' || inputs.mode == 'shadow') && format('-{0}', inputs.mode) || '' }}
   cancel-in-progress: false
 
 jobs:
@@ -55,7 +55,31 @@ jobs:
             echo "# Smart Money data" > README.md
           fi
 
+      - name: Shadow test run (test branch only)
+        if: ${{ github.event.inputs.mode == 'shadow' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
+          ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
+          DATA_DIR: data
+          REF_DIR: data
+          SHADOW_DIR: shadow-data
+          GIT_SYNC: '1'
+          MODE: catchup
+        run: |
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git ls-remote --exit-code --heads "$URL" shadow-data >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch shadow-data "$URL" shadow-data
+          else
+            mkdir shadow-data && cd shadow-data && git init -q -b shadow-data && git remote add origin "$URL"
+            echo "# Smart Money shadow data (composite setup B forward test)" > README.md
+            cd ..
+          fi
+          node engine/shadow/run.js
+
       - name: Engine
+        if: ${{ github.event.inputs.mode != 'shadow' }}
         env:
           ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
           ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
