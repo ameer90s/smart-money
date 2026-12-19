@@ -2,7 +2,7 @@
  "day": "2026-12-18",
  "rules": "B-2026-12-19",
  "startedAt": "2026-12-19T04:05:21.009Z",
- "loops": 70,
+ "loops": 76,
  "seen": {
   "NTSK|ORB15": 1797605100000,
   "BB|ORB15": 1797605100000,
@@ -15,7 +15,8 @@
   "IONQ|EMAX": 1797606480000,
   "XPRO|ORB15": 1797606600000,
   "TWST|EMAX": 1797607260000,
-  "BB|EMAX": 1797608160000
+  "BB|EMAX": 1797608160000,
+  "AXTI|EMAX": 1797608880000
  },
  "trades": [
   {
@@ -1050,9 +1051,95 @@
      "ev"
     ]
    }
+  },
+  {
+   "sym": "AXTI",
+   "ty": "EMAX",
+   "fa": 1797608880000,
+   "seenAt": 1797608880500,
+   "lagMin": 0,
+   "e": 39.51,
+   "R": 1.047,
+   "stop": 38.463,
+   "sp": 0.02,
+   "a5": 0.7343,
+   "atrPct": 1.86,
+   "dS": 18.78,
+   "fails": [],
+   "why": [
+    "price",
+    "atr"
+   ],
+   "pl": {
+    "setup": "EMAX",
+    "label": "تقاطع EMA9 فوق EMA20",
+    "entry": 39.51,
+    "maxBuy": 39.72,
+    "stop": 38.46,
+    "R": 1.047,
+    "rPct": 2.65,
+    "atr5": 0.734,
+    "stopAtr": 1.43,
+    "targets": [
+     {
+      "k": 1,
+      "price": 41.46,
+      "r": 1.86,
+      "pct": 4.94,
+      "why": "أعلى اليوم",
+      "prob": 0.242,
+      "n": 170,
+      "netR": 1.77,
+      "netUsd": 47.35,
+      "ev": -0.4
+     },
+     {
+      "k": 2,
+      "price": 43,
+      "r": 3.33,
+      "pct": 8.83,
+      "why": "رقم صحيح",
+      "prob": 0.075,
+      "n": 170,
+      "netR": 3.24,
+      "netUsd": 86.33,
+      "ev": -0.77
+     },
+     {
+      "k": 3,
+      "price": 45,
+      "r": 5.25,
+      "pct": 13.9,
+      "why": "رقم صحيح",
+      "prob": 0.032,
+      "n": 170,
+      "netR": 5.15,
+      "netUsd": 136.95,
+      "ev": -0.89
+     }
+    ],
+    "expected": 1,
+    "ev": -0.4,
+    "exit": "scale",
+    "stopProb": 0.758,
+    "sizing": {
+     "shares": 25.31,
+     "cost": 1000,
+     "riskUsd": 28.49,
+     "fees": 2
+    },
+    "costR": 0.095,
+    "spread": 0.02,
+    "ext": 0.37,
+    "ok": false,
+    "fails": [
+     "prob",
+     "ev"
+    ]
+   }
   }
  ],
  "settled": false,
- "lastLoopAt": "2026-12-19T04:13:21.261Z",
- "lastLoopSec": 14
+ "lastLoopAt": "2026-12-19T04:13:57.318Z",
+ "lastLoopSec": 15
 }
