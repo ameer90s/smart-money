@@ -62,5 +62,35 @@
    "day": "2026-12-18"
   }
  ],
- "replay": []
+ "replay": [
+  {
+   "day": "2026-12-18",
+   "sym": "TWST",
+   "ty": "EMAX",
+   "et": 10.32,
+   "fa": 1797607140000,
+   "e": 127.8,
+   "R": 2.325,
+   "stop": 125.475,
+   "sp": 0.04,
+   "a5": 4.65,
+   "atrPct": 3.64,
+   "dS": 11.41,
+   "r": {
+    "mgmt": 0.11,
+    "trail": 0.959
+   },
+   "xr": "timestop",
+   "peakR": 1.591,
+   "stopped": false,
+   "reach1R": true,
+   "stopFirst1R": false,
+   "usd": {
+    "mgmt1000": -0.31,
+    "trail1000": 15.13,
+    "mgmt10000": 14.88,
+    "trail10000": 169.34
+   }
+  }
+ ]
 }
