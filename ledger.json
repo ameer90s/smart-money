@@ -3442,6 +3442,64 @@
     "mgmt": 2.61,
     "full15": 12.45
    }
+  },
+  {
+   "day": "2026-10-14",
+   "sym": "BSP",
+   "ty": "EMAX",
+   "et": 11.28,
+   "fa": 1791991020000,
+   "e": 53.5,
+   "R": 1.562,
+   "sp": 0.02,
+   "a5": 2.8483,
+   "atrPct": 5.32,
+   "dS": 29.91,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -0.833,
+    "legs": [
+     "t1",
+     "stop",
+     "stop"
+    ],
+    "hit": 1,
+    "closes": 2,
+    "stopped": true
+   },
+   "xs": {
+    "2": {
+     "pct": -1.5,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    },
+    "3": {
+     "pct": -1.5,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    },
+    "1.5": {
+     "pct": -1.5,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    },
+    "4.5": {
+     "pct": -1.5,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    }
+   },
+   "usd": -11.7,
+   "cmp": {
+    "mgmt": -31.57,
+    "full15": -31.53
+   }
   }
  ]
 }
