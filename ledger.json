@@ -2648,6 +2648,43 @@
     "full15": 6.13,
     "stop15t3": -17.38
    }
+  },
+  {
+   "day": "2026-10-27",
+   "sym": "PNR",
+   "ty": "EMAX",
+   "et": 10.6,
+   "fa": 1793111760000,
+   "e": 61.59,
+   "R": 0.719,
+   "sp": 0.02,
+   "a5": 1.4385,
+   "atrPct": 2.34,
+   "dS": 10.26,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -1.169,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true,
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -14.01,
+   "cmp": {
+    "liveProgram": -13.99,
+    "labProgram": -13.99,
+    "user": -17.32,
+    "full15": -14.01,
+    "stop15t3": -17.32
+   }
   }
  ]
 }
