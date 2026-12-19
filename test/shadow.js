@@ -10,7 +10,7 @@ const hb = (lows, day = '2026-12-10') => lows.flatMap((l, i) => [0, 1, 2, 3].map
 
 ok('rules are frozen', () => {
   assert.equal(RULES.minPrice, 40); assert.equal(RULES.minSupportDistPct, 10); assert.equal(RULES.minAtrPct, 2);
-  assert.equal(RULES.primary, 'step'); assert.deepEqual(RULES.exit.targetsPct, [0.5, 1, 1.5]); assert.equal(RULES.exit.stopPct, 1.5); assert.equal(RULES.exit.size, 1000);
+  assert.equal(RULES.primary, 'live'); assert.deepEqual(RULES.exit.targetsPct, [0.5, 1, 1.5]); assert.equal(RULES.exit.stopPct, 1.5); assert.equal(RULES.exit.size, 1000);
   assert.throws(() => { 'use strict'; RULES.minPrice = 1; });
 });
 

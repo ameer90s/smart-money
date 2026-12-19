@@ -121,14 +121,14 @@ function exits(bars, fromMs, plan, entry, sp, flatMs, cfg) {
   const p2 = entry === plan.entry ? plan : planFrom(plan, entry);
   const pk = peakBeforeStop(bars, fromMs, p2.entry, p2.stop, flatMs);
   const st = stepExit(bars, fromMs, entry, p2.stop, p2.targets.map((t) => t.price), flatMs);
-  const x = { ...st, r1: pk.peakR >= 1, stop1: pk.peakR < 1 && pk.stopped };
   const livePlan = { ...p2, near: { price: p2.entry + (cfg.nearR || 1.25) * p2.R } };
-  const liveM = mgmtX(simulate(bars, fromMs, livePlan, { flatMs, timeStopMin: cfg.timeStopMin, trail: { ...cfg.trail, on: true } }), p2);
+  const liveM = mgmtX(simulate(bars, fromMs, livePlan, { flatMs, timeStopMin: cfg.timeStopMin, trail: { ...cfg.trail, on: true } }), p2, pk);
+  const x = liveM;
   const labM = mgmtX(simulate(bars, fromMs, p2, { flatMs, timeStopMin: cfg.timeStopMin }), p2);
   const user = pctExit(bars, fromMs, entry, flatMs);
   const full15 = exitPlan(bars, fromMs, entry, plan.stop, [1.5], flatMs);
   const t3s15 = exitPlan(bars, fromMs, entry, entry * 0.985, [3], flatMs);
-  return { x, usd: usdPct(entry, sp, x), cmp: { liveProgram: usdPct(entry, sp, liveM), labProgram: usdPct(entry, sp, labM), user: usdPct(entry, sp, user), full15: usdPct(entry, sp, full15), stop15t3: usdPct(entry, sp, t3s15) } };
+  return { x, usd: usdPct(entry, sp, x), cmp: { step: usdPct(entry, sp, st), labProgram: usdPct(entry, sp, labM), user: usdPct(entry, sp, user), full15: usdPct(entry, sp, full15), stop15t3: usdPct(entry, sp, t3s15) } };
 }
 
 // ---------- live ----------
@@ -264,11 +264,11 @@ function writeSummary(lastDay) {
   const sReal = summarize(real), sPlan = summarize(atPlan), sReplay = summarize(replayB);
   const avg$ = (l, f) => { const v = l.map(f).filter((x) => x != null); return v.length ? { n: v.length, perTrade: +(v.reduce((a, x) => a + x, 0) / v.length).toFixed(2), net: +v.reduce((a, x) => a + x, 0).toFixed(2) } : null; };
   const liveReal = liveTrades.filter((t) => t.real && t.real.cmp);
-  const cmpOf = (l, g) => ({ step: avg$(l, (t) => g(t).usd), liveProgram: avg$(l, (t) => g(t).cmp.liveProgram), labProgram: avg$(l, (t) => g(t).cmp.labProgram), user: avg$(l, (t) => g(t).cmp.user), full15: avg$(l, (t) => g(t).cmp.full15), stop15t3: avg$(l, (t) => g(t).cmp.stop15t3) });
+  const cmpOf = (l, g) => ({ liveProgram: avg$(l, (t) => g(t).usd), step: avg$(l, (t) => g(t).cmp.step), labProgram: avg$(l, (t) => g(t).cmp.labProgram), user: avg$(l, (t) => g(t).cmp.user), full15: avg$(l, (t) => g(t).cmp.full15), stop15t3: avg$(l, (t) => g(t).cmp.stop15t3) });
   const compare = { liveAsIfReal: cmpOf(liveReal, (t) => t.real), replay: cmpOf(replayB.filter((t) => t.cmp), (t) => t) };
-  const cmpLine = (n, c) => (c && c.step ? `${n} للصفقة: الخروج المتدرج ${c.step.perTrade}$ · إدارة البرنامج الحي ${c.liveProgram.perTrade}$ · نسخة المختبر ${c.labProgram.perTrade}$ · أهداف 0.5/1/1.5% ${c.user.perTrade}$ · وقف 1.5% وهدف 3% ${c.stop15t3.perTrade}$` : null);
+  const cmpLine = (n, c) => (c && c.liveProgram ? `${n} للصفقة: إدارة البرنامج الحي ${c.liveProgram.perTrade}$ · الخروج المتدرج ${c.step.perTrade}$ · نسخة المختبر ${c.labProgram.perTrade}$ · أهداف 0.5/1/1.5% ${c.user.perTrade}$ · وقف 1.5% وهدف 3% ${c.stop15t3.perTrade}$` : null);
   const v = verdict(sReal);
-  const lines = [`الشادو (التوليفة B، خروج متدرج: تعادل عند الهدف 1 ثم الوقف إلى الهدف 1 عند الهدف 2) حتى ${lastDay}`];
+  const lines = [`الشادو (التوليفة B بإدارة البرنامج الحي) حتى ${lastDay}`];
   lines.push(line('الحي كأنه حقيقي', sReal) + (skipped ? ` · فاتت ${skipped}` : ''));
   if (atPlan.length) lines.push(line('الحي بسعر الخطة', sPlan));
   lines.push(line('إعادة بعد الإغلاق', sReplay));

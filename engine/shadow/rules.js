@@ -4,16 +4,16 @@
 // Changing a number here starts a new forward test (bump RULES.version), it does not continue this one.
 
 export const RULES = Object.freeze({
-  version: 'B-2026-12-19-step',
+  version: 'B-2026-12-19-live',
   types: ['ORB15', 'EMAX'],
   minPrice: 40,           // share price, USD
   minSupportDistPct: 10,  // price at least 10% above the nearest 4-hour swing-low support
   minAtrPct: 2,           // 5-minute ATR at least 2% of the price
   forwardFrom: '2026-12-21', // first live day of this version
-  // Primary exit (user, 19 Dec): the plan's three targets, a third sold at each; stop to the entry (break-even) once
-  // target 1 trades, to target 1 once target 2 trades; the rest at target 3, the stop or the flat time. No time stop.
-  // 1000 USD a trade; fees 1 USD to open and 1 USD per closing order.
-  primary: 'step',
+  // Primary exit (user, 19 Dec): the live program's own management on the plan: a third at the near target (1.25R) with
+  // the stop to break-even, more at target 1 with the stop to the near target, stop to target 1 at target 2, trailing stop,
+  // time stop. The steadiest exit in the 90-day backtest of these trades. 1000 USD a trade, 2 USD fees.
+  primary: 'live',
   // Recorded next to it for comparison: the user's thirds at +0.5/+1/+1.5% with a 1.5% stop, one +1.5% exit with the
   // plan stop, and a 1.5% stop with a +3% target.
   exit: Object.freeze({ targetsPct: [0.5, 1, 1.5], stopPct: 1.5, size: 1000 }),
