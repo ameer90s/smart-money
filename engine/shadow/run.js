@@ -36,7 +36,7 @@ function frozenCfg() {
   if (have && have.cfg) return have.cfg;
   const settings = (store.readRef('state.json', {}) || {}).settings || {};
   const cfg = JSON.parse(JSON.stringify({ ...DEFAULTS, ...settings }));
-  store.writeJSON('cfg.json', { frozenAt: new Date().toISOString(), rules: RULES.version, cfg });
+  store.writeJSON('cfg.json', { frozenAt: new Date(now()).toISOString(), rules: RULES.version, cfg });
   return cfg;
 }
 
@@ -96,7 +96,7 @@ async function live() {
   const openMs = nyToUtc(day, sess.open), closeMs = nyToUtc(day, sess.close);
   const lastRecMs = Math.min(nyToUtc(day, cfg.recTo), closeMs - 30 * 60000) + 5 * 60000; // a few minutes for the last fills
   const settleAt = closeMs + 20 * 60000; // SIP bars are open to the free plan 15 minutes after the fact
-  const L = store.readJSON(`live/${day}.json`) || { day, rules: RULES.version, startedAt: new Date().toISOString(), loops: 0, seen: {}, trades: [], signals: [], settled: false };
+  const L = store.readJSON(`live/${day}.json`) || { day, rules: RULES.version, startedAt: new Date(now()).toISOString(), loops: 0, seen: {}, trades: [], signals: [], settled: false };
   if (L.settled) { log('live day already settled'); return 'done'; }
 
   if (now() < lastRecMs) {
@@ -135,7 +135,7 @@ async function live() {
             await notify('الشادو · صفقة افتراضية (لا تدخل)', msg);
           }
         }
-        L.loops++; L.lastLoopAt = new Date().toISOString(); L.lastLoopSec = Math.round((now() - t0) / 1000);
+        L.loops++; L.lastLoopAt = new Date(now()).toISOString(); L.lastLoopSec = Math.round((now() - t0) / 1000);
         store.writeJSON(`live/${day}.json`, L);
         if (found || now() - lastSync > 5 * 60000) { store.sync(`shadow live ${day} ${hhmm(now())}`); lastSync = now(); }
       } catch (e) { console.error('[shadow] live loop', e.message || e); }
@@ -181,7 +181,7 @@ async function settleLive(day, sess, cfg) {
     }
   }
   for (const s of L.signals) { if (s.fails && s.fails.length) continue; const o = outcome(s); s.r = o.r; s.usd1000 = o.usd.mgmt1000; }
-  L.settled = true; L.settledAt = new Date().toISOString();
+  L.settled = true; L.settledAt = new Date(now()).toISOString();
   store.writeJSON(`live/${day}.json`, L);
   writeSummary(day);
   store.sync(`shadow settle ${day}`);
@@ -215,7 +215,7 @@ async function replayDays(sessions, cfg) {
       });
       const others = signals.filter((x) => !x.b.ok && !(x.r.fails && x.r.fails.length));
       store.writeJSON(`days/${day}.json`, {
-        day, rules: RULES.version, scanned: syms.length, inPlay: res.inPlay, at: new Date().toISOString(),
+        day, rules: RULES.version, scanned: syms.length, inPlay: res.inPlay, at: new Date(now()).toISOString(),
         signals: signals.map(({ r, dS, b }) => ({ sym: r.s, ty: r.ty, et: r.et, e: r.e, R: r.R, sp: r.sp, atrPct: b.atrPct, dS, fails: r.fails, b: b.ok, why: b.why, rMgmt: r.x.mgmt, usd1000: usd(r, r.x.mgmt) })),
         trades, others: { n: others.length, net1000: +others.reduce((a, x) => a + usd(x.r, x.r.x.mgmt), 0).toFixed(2) },
       });
@@ -247,7 +247,7 @@ function writeSummary(lastDay) {
   lines.push(v.state === 'collecting' ? `الحالة: نجمع (باقي ${v.need} صفقة للحكم)` : v.state === 'pass' ? 'الحالة: نجحت شروط الحكم' : 'الحالة: لم تنجح شروط الحكم');
   const text = lines.join('\n');
   store.writeJSON('summary.json', {
-    at: new Date().toISOString(), rules: RULES, lastDay,
+    at: new Date(now()).toISOString(), rules: RULES, lastDay,
     live: { asIfReal: sReal, atPlanEntry: sLive, skipped, otherSignals: { n: liveOthers.length, net1000: +liveOthers.reduce((a, s) => a + s.usd1000, 0).toFixed(2) } },
     replay: sReplay, verdict: v, text,
   });
