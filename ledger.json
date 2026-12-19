@@ -5380,6 +5380,92 @@
     "mgmt": 43.12,
     "full15": 12.64
    }
+  },
+  {
+   "day": "2026-10-19",
+   "sym": "IRON",
+   "ty": "ORB15",
+   "et": 10.08,
+   "fa": 1792418700000,
+   "e": 76.57,
+   "R": 3.343,
+   "sp": 0.04,
+   "a5": 4.4562,
+   "atrPct": 5.82,
+   "dS": 11.82,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -1.593,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true
+   },
+   "xs": {
+    "2": {
+     "pct": -1.593,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    },
+    "3": {
+     "pct": -1.593,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    },
+    "1.5": {
+     "pct": -1.593,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    },
+    "4.5": {
+     "pct": -1.593,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    }
+   },
+   "sr": {
+    "m5": {
+     "up": null,
+     "dn": 8.61
+    },
+    "m15": {
+     "up": null,
+     "dn": null
+    },
+    "h1": {
+     "up": null,
+     "dn": 15.84
+    },
+    "h4": {
+     "up": null,
+     "dn": 11.82
+    },
+    "d1": {
+     "up": 1.19,
+     "dn": 0.9,
+     "x": {
+      "pct": -1.593,
+      "hit": 0,
+      "stopped": true,
+      "closes": 1
+     }
+    }
+   },
+   "usd": -18.45,
+   "cmp": {
+    "mgmt": 9.7,
+    "full15": 12.48
+   }
   }
  ]
 }
