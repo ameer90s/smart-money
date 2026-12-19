@@ -4,20 +4,23 @@
 // Changing a number here starts a new forward test (bump RULES.version), it does not continue this one.
 
 export const RULES = Object.freeze({
-  version: 'B-2026-12-19-pct',
+  version: 'B-2026-12-19-mgmt',
   types: ['ORB15', 'EMAX'],
   minPrice: 40,           // share price, USD
   minSupportDistPct: 10,  // price at least 10% above the nearest 4-hour swing-low support
   minAtrPct: 2,           // 5-minute ATR at least 2% of the price
   forwardFrom: '2026-12-21', // first live day of this version
-  // Exit set by the user on 19 Dec: a third sold at +0.5%, +1% and +1.5% of the entry price, stop 1.5% under the entry,
-  // nothing else moves; whatever is left goes at the flat time. One position of 1000 USD per trade.
+  // Primary exit (agreed 19 Dec): the current program's managed exit on the plan (half at target 1, rest managed,
+  // time stop), the best exit in the 90-day backtest of these trades. 1000 USD a trade, 2 USD fees as the program counts.
+  primary: 'mgmt',
+  // Recorded next to it for comparison: the user's thirds at +0.5/+1/+1.5% with a 1.5% stop, one +1.5% exit with the
+  // plan stop, and a 1.5% stop with a +3% target.
   exit: Object.freeze({ targetsPct: [0.5, 1, 1.5], stopPct: 1.5, size: 1000 }),
 });
 
-// Pass criteria of the forward test: after at least 20 shadow trades, the first target reached before the stop in
-// >= 55% of them and a non-negative net result in dollars.
-export const VERDICT = Object.freeze({ minTrades: 20, minReachT1: 0.55, minNet: 0 });
+// Pass criteria of the forward test: after at least 20 shadow trades, 1R reached before the stop in >= 55% of them and a
+// non-negative net result in dollars.
+export const VERDICT = Object.freeze({ minTrades: 20, minReach1R: 0.55, minNet: 0 });
 
 const ms = (t) => (typeof t === 'number' ? t : Date.parse(t));
 
@@ -117,6 +120,16 @@ export function exitPlan(bars, fromMs, entry, stop, targetsPct, flatMs) {
   return { pct: +pct.toFixed(3), legs: legs.map((l) => l.why), hit: legs.filter((l) => /^t\d$/.test(l.why)).length, closes, stopped: legs.some((l) => l.why === 'stop') };
 }
 
+// The program's managed exit (a simulate() result on the plan) in the same shape as a percent exit, plus whether 1R came
+// before the stop. Fees as the program counts them: 1 USD to open, 1 USD to close.
+export function mgmtX(sim, plan, pk) {
+  return {
+    pct: +((sim.r * plan.R) / plan.entry * 100).toFixed(3), hit: [sim.t1, sim.t2, sim.t3].filter(Boolean).length,
+    stopped: sim.reason === 'stop', closes: 1, reason: sim.reason,
+    ...(pk ? { r1: pk.peakR >= 1, stop1: pk.peakR < 1 && pk.stopped } : {}),
+  };
+}
+
 // Net dollars of a % result on a position of `size`: gross − shares × spread − 1 USD to open − 1 USD per closing order.
 export function usdPct(e, sp, x, size = RULES.exit.size) {
   const sh = size / e;
@@ -136,6 +149,7 @@ export function summarize(trades) {
     n, days: new Set(trades.map((t) => t.day)).size,
     t1First: share((t) => t.x.hit >= 1), t2: share((t) => t.x.hit >= 2), t3: share((t) => t.x.hit >= 3),
     stopBeforeT1: share((t) => t.x.hit === 0 && t.x.stopped),
+    reach1R: share((t) => t.x.r1), stopFirst1R: share((t) => t.x.stop1),
     net: r2(trades.reduce((a, t) => a + $(t), 0)), perTrade: r2(mean(trades, $)),
     win: share((t) => $(t) > 0), avgWin: r2(mean(wins, $)), avgLoss: r2(mean(losses, $)),
     firstOfDay: { n: firstOfDay.length, net: r2(firstOfDay.reduce((a, t) => a + $(t), 0)) },
@@ -145,7 +159,7 @@ export function summarize(trades) {
 // Verdict of the forward test so far.
 export function verdict(sum) {
   if (!sum || sum.n < VERDICT.minTrades) return { state: 'collecting', need: VERDICT.minTrades - (sum ? sum.n : 0) };
-  const pass = sum.t1First >= VERDICT.minReachT1 && sum.net >= VERDICT.minNet;
+  const pass = sum.reach1R >= VERDICT.minReach1R && sum.net >= VERDICT.minNet;
   return { state: pass ? 'pass' : 'fail' };
 }
 

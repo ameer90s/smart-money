@@ -10,7 +10,7 @@ const hb = (lows, day = '2026-12-10') => lows.flatMap((l, i) => [0, 1, 2, 3].map
 
 ok('rules are frozen', () => {
   assert.equal(RULES.minPrice, 40); assert.equal(RULES.minSupportDistPct, 10); assert.equal(RULES.minAtrPct, 2);
-  assert.deepEqual(RULES.exit.targetsPct, [0.5, 1, 1.5]); assert.equal(RULES.exit.stopPct, 1.5); assert.equal(RULES.exit.size, 1000);
+  assert.equal(RULES.primary, 'mgmt'); assert.deepEqual(RULES.exit.targetsPct, [0.5, 1, 1.5]); assert.equal(RULES.exit.stopPct, 1.5); assert.equal(RULES.exit.size, 1000);
   assert.throws(() => { 'use strict'; RULES.minPrice = 1; });
 });
 
@@ -84,7 +84,7 @@ ok('percent exit dollars: 1000 USD, spread once, 1 USD to open and 1 USD per clo
 });
 
 ok('summary and verdict', () => {
-  const mk = (day, et, pct, hit, stopped, closes = 1) => ({ day, et, e: 100, sp: 0, x: { pct, hit, stopped, closes } });
+  const mk = (day, et, pct, hit, stopped, closes = 1) => ({ day, et, e: 100, sp: 0, x: { pct, hit, stopped, closes, r1: hit >= 1, stop1: hit === 0 && stopped } });
   const tr = [mk('d1', 10, 1, 3, false, 3), mk('d1', 11, -1.5, 0, true), mk('d2', 10, -0.833, 1, true, 2)];
   const s = summarize(tr);
   assert.equal(s.n, 3); assert.equal(s.days, 2);
@@ -119,6 +119,12 @@ ok('IEX volume share scales the daily volume (index ETFs untouched)', () => {
 ok('one full exit at +1.5% with a given stop price', () => {
   assert.deepEqual(exitPlan([bar(0, 100, 101.6, 99, 101.5)], T0, 100, 97.5, [1.5], FLAT), { pct: 1.5, legs: ['t1'], hit: 1, closes: 1, stopped: false });
   assert.equal(exitPlan([bar(0, 100, 101, 97.4, 98)], T0, 100, 97.5, [1.5], FLAT).pct, -2.5);
+});
+
+ok('managed exit in percent and 1R before the stop', async () => {
+  const { mgmtX } = await import('../engine/shadow/rules.js');
+  const x = mgmtX({ r: 1.5, t1: true, t2: false, t3: false, reason: 'trail' }, { entry: 50, R: 1 }, { peakR: 1.8, stopped: false });
+  assert.deepEqual(x, { pct: 3, hit: 1, stopped: false, closes: 1, reason: 'trail', r1: true, stop1: false });
 });
 
 console.log(`${n} shadow tests`);
