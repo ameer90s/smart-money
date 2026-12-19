@@ -2574,6 +2574,80 @@
     "full15": 12.3,
     "stop15t3": 27.3
    }
+  },
+  {
+   "day": "2026-10-26",
+   "sym": "RRC",
+   "ty": "ORB15",
+   "et": 9.83,
+   "fa": 1793022600000,
+   "e": 52.81,
+   "R": 1.282,
+   "sp": 0.02,
+   "a5": 2.4202,
+   "atrPct": 4.58,
+   "dS": 19.37,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 1.041,
+    "legs": [
+     "time",
+     "time",
+     "time"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": false,
+    "r1": false,
+    "stop1": false
+   },
+   "usd": 8.03,
+   "cmp": {
+    "liveProgram": -7.96,
+    "labProgram": -7.96,
+    "user": -4.38,
+    "full15": 12.62,
+    "stop15t3": -17.38
+   }
+  },
+  {
+   "day": "2026-10-26",
+   "sym": "RRC",
+   "ty": "EMAX",
+   "et": 10.25,
+   "fa": 1793024100000,
+   "e": 52.91,
+   "R": 0.922,
+   "sp": 0.02,
+   "a5": 1.8439,
+   "atrPct": 3.48,
+   "dS": 19.52,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 0.851,
+    "legs": [
+     "time",
+     "time",
+     "time"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": false,
+    "r1": false,
+    "stop1": false
+   },
+   "usd": 6.13,
+   "cmp": {
+    "liveProgram": -11.96,
+    "labProgram": -11.96,
+    "user": -17.38,
+    "full15": 6.13,
+    "stop15t3": -17.38
+   }
   }
  ]
 }
