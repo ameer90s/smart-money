@@ -3,7 +3,7 @@
  "rules": "B-2026-12-19-pct",
  "feed": "sip",
  "startedAt": "2026-12-18T14:25:13.330Z",
- "loops": 44,
+ "loops": 50,
  "seen": {
   "NTSK|ORB15": 1797605100000,
   "BB|ORB15": 1797605100000,
@@ -17,7 +17,8 @@
   "XNDU|EMAX": 1797606480000,
   "IE|EMAX": 1797606540000,
   "IE|ORB15": 1797607080000,
-  "TWST|EMAX": 1797607140000
+  "TWST|EMAX": 1797607140000,
+  "CVLT|EMAX": 1797607200000
  },
  "trades": [
   {
@@ -337,9 +338,28 @@
     "price",
     "support"
    ]
+  },
+  {
+   "sym": "CVLT",
+   "ty": "EMAX",
+   "et": 10.33,
+   "fa": 1797607200000,
+   "seenAt": 1797607200290,
+   "lagMin": 0,
+   "e": 178.8,
+   "R": 2.211,
+   "sp": 0.06,
+   "a5": 3.4245,
+   "atrPct": 1.92,
+   "dS": 3.07,
+   "fails": [],
+   "why": [
+    "support",
+    "atr"
+   ]
   }
  ],
  "settled": false,
- "lastLoopAt": "2026-12-18T15:19:17.750Z",
- "lastLoopSec": 17
+ "lastLoopAt": "2026-12-18T15:25:15.820Z",
+ "lastLoopSec": 16
 }
