@@ -1279,6 +1279,43 @@
     "full15": 12.51,
     "stop15t3": 27.51
    }
+  },
+  {
+   "day": "2026-09-10",
+   "sym": "PLSE",
+   "ty": "EMAX",
+   "et": 10.57,
+   "fa": 1789050840000,
+   "e": 55.02,
+   "R": 0.717,
+   "sp": 0.06,
+   "a5": 1.4348,
+   "atrPct": 2.61,
+   "dS": 13.3,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 2.669,
+    "legs": [
+     "t1",
+     "t2",
+     "lock"
+    ],
+    "hit": 2,
+    "closes": 3,
+    "stopped": false,
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 21.6,
+   "cmp": {
+    "liveProgram": 15.28,
+    "labProgram": 19.59,
+    "user": 4.91,
+    "full15": 11.91,
+    "stop15t3": 26.91
+   }
   }
  ]
 }
