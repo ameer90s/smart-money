@@ -234,7 +234,8 @@ async function replayDays(sessions, cfg) {
         const dS = supportDistPct(hourly(r.s), day, r.e);
         const b = passB(r, dS);
         const x = pctExit(mins[r.s] || [], r.fa, r.e, flatMs);
-        return { day, sym: r.s, ty: r.ty, et: r.et, fa: r.fa, e: r.e, R: r.R, sp: r.sp, a5: r.a5, atrPct: b.atrPct, dS, fails: r.fails, b: b.ok, why: b.why, x, usd: usdPct(r.e, r.sp, x), cmp: compareExits(mins[r.s] || [], r.fa, r.pl, r.e, r.sp, flatMs, cfg) };
+        const xs = Object.fromEntries([1.5, 2, 3, 4.5].map((tg) => { const v = exitPlan(mins[r.s] || [], r.fa, r.e, r.e * 0.985, [tg], flatMs); return [tg, { pct: v.pct, hit: v.hit, stopped: v.stopped, closes: v.closes }]; }));
+        return { day, sym: r.s, ty: r.ty, et: r.et, fa: r.fa, e: r.e, R: r.R, sp: r.sp, a5: r.a5, atrPct: b.atrPct, dS, fails: r.fails, b: b.ok, why: b.why, x, xs, usd: usdPct(r.e, r.sp, x), cmp: compareExits(mins[r.s] || [], r.fa, r.pl, r.e, r.sp, flatMs, cfg) };
       });
       const trades = signals.filter((s) => s.b);
       store.writeJSON(`days/${day}.json`, { day, rules: RULES.version, scanned: syms.length, inPlay: res.inPlay, at: iso(now()), signals, trades: trades.map((t) => t.sym) });

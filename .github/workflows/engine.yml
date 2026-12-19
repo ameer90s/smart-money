@@ -28,7 +28,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: smart-money-engine
+  group: smart-money-engine${{ (inputs.mode == 'lab' || inputs.mode == 'shadowbt') && format('-{0}', inputs.mode) || '' }}
   cancel-in-progress: false
 
 jobs:
@@ -64,7 +64,30 @@ jobs:
             echo "# Smart Money data" > README.md
           fi
 
+      - name: Shadow experiment (test branch only)
+        if: ${{ github.event.inputs.mode == 'shadowbt' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
+          ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
+          ALPACA_PER_MIN: '300'
+          DATA_DIR: data
+          REF_DIR: data
+          GIT_SYNC: '1'
+          SHADOW_DIR: sbt
+          SHADOW_BRANCH: shadow-exp-2x
+          MODE: backtest
+          FROM: '2026-08-10'
+          TO: '2026-12-18'
+          MAX_MIN: '330'
+        run: |
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          mkdir sbt && cd sbt && git init -q -b shadow-exp-2x && git remote add origin "$URL" && echo "# experiment" > README.md && cd ..
+          node engine/shadow/run.js
+
       - name: Engine
+        if: ${{ github.event.inputs.mode != 'shadowbt' }}
         env:
           ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
           ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
