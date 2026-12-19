@@ -1,0 +1,172 @@
+{
+ "at": "2026-12-19T10:42:10.915Z",
+ "rules": {
+  "version": "B-2026-12-19-step",
+  "types": [
+   "ORB15",
+   "EMAX"
+  ],
+  "minPrice": 40,
+  "minSupportDistPct": 10,
+  "minAtrPct": 2,
+  "forwardFrom": "2026-12-21",
+  "primary": "step",
+  "exit": {
+   "targetsPct": [
+    0.5,
+    1,
+    1.5
+   ],
+   "stopPct": 1.5,
+   "size": 1000
+  }
+ },
+ "lastDay": "2026-08-10",
+ "verdict": {
+  "state": "collecting",
+  "need": 20
+ },
+ "text": "الشادو (التوليفة B، خروج متدرج: تعادل عند الهدف 1 ثم الوقف إلى الهدف 1 عند الهدف 2) حتى 2026-08-10\nالحي كأنه حقيقي: 0 صفقة · 1R قبل الوقف 0% · الوقف أولًا 0% · الهدف 1 0% · الرابحة 0% · الصافي 0$ (0$ للصفقة)\nإعادة بعد الإغلاق: 2 صفقة · 1R قبل الوقف 50% · الوقف أولًا 50% · الهدف 1 50% · الرابحة 50% · الصافي -38.59$ (-19.3$ للصفقة)\nمقارنة الإعادة للصفقة: الخروج المتدرج -19.3$ · إدارة البرنامج الحي -8.85$ · نسخة المختبر -15.62$ · أهداف 0.5/1/1.5% -5.82$ · وقف 1.5% وهدف 3% 5.18$\nالحالة: نجمع (باقي 20 صفقة للحكم)",
+ "compare": {
+  "liveAsIfReal": {
+   "step": null,
+   "liveProgram": null,
+   "labProgram": null,
+   "user": null,
+   "full15": null,
+   "stop15t3": null
+  },
+  "replay": {
+   "step": {
+    "n": 2,
+    "perTrade": -19.3,
+    "net": -38.59
+   },
+   "liveProgram": {
+    "n": 2,
+    "perTrade": -8.85,
+    "net": -17.69
+   },
+   "labProgram": {
+    "n": 2,
+    "perTrade": -15.62,
+    "net": -31.23
+   },
+   "user": {
+    "n": 2,
+    "perTrade": -5.82,
+    "net": -11.65
+   },
+   "full15": {
+    "n": 2,
+    "perTrade": -17.62,
+    "net": -35.23
+   },
+   "stop15t3": {
+    "n": 2,
+    "perTrade": 5.18,
+    "net": 10.35
+   }
+  }
+ },
+ "live": {
+  "asIfReal": {
+   "n": 0,
+   "days": 0,
+   "t1First": null,
+   "t2": null,
+   "t3": null,
+   "stopBeforeT1": null,
+   "reach1R": null,
+   "stopFirst1R": null,
+   "net": 0,
+   "perTrade": null,
+   "win": null,
+   "avgWin": null,
+   "avgLoss": null,
+   "firstOfDay": {
+    "n": 0,
+    "net": 0
+   }
+  },
+  "atPlanEntry": {
+   "n": 0,
+   "days": 0,
+   "t1First": null,
+   "t2": null,
+   "t3": null,
+   "stopBeforeT1": null,
+   "reach1R": null,
+   "stopFirst1R": null,
+   "net": 0,
+   "perTrade": null,
+   "win": null,
+   "avgWin": null,
+   "avgLoss": null,
+   "firstOfDay": {
+    "n": 0,
+    "net": 0
+   }
+  },
+  "skipped": 0,
+  "otherSignals": {
+   "n": 0,
+   "days": 0,
+   "t1First": null,
+   "t2": null,
+   "t3": null,
+   "stopBeforeT1": null,
+   "reach1R": null,
+   "stopFirst1R": null,
+   "net": 0,
+   "perTrade": null,
+   "win": null,
+   "avgWin": null,
+   "avgLoss": null,
+   "firstOfDay": {
+    "n": 0,
+    "net": 0
+   }
+  }
+ },
+ "replay": {
+  "b": {
+   "n": 2,
+   "days": 1,
+   "t1First": 0.5,
+   "t2": 0,
+   "t3": 0,
+   "stopBeforeT1": 0.5,
+   "reach1R": 0.5,
+   "stopFirst1R": 0.5,
+   "net": -38.59,
+   "perTrade": -19.3,
+   "win": 0.5,
+   "avgWin": 9.33,
+   "avgLoss": -47.92,
+   "firstOfDay": {
+    "n": 1,
+    "net": 9.33
+   }
+  },
+  "otherSignals": {
+   "n": 16,
+   "days": 1,
+   "t1First": 0.38,
+   "t2": 0.13,
+   "t3": 0,
+   "stopBeforeT1": 0.5,
+   "reach1R": 0.56,
+   "stopFirst1R": 0.38,
+   "net": 42.78,
+   "perTrade": 2.67,
+   "win": 0.38,
+   "avgWin": 49.91,
+   "avgLoss": -25.67,
+   "firstOfDay": {
+    "n": 1,
+    "net": 104.17
+   }
+  }
+ }
+}

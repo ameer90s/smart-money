@@ -1,0 +1,100 @@
+{
+ "rules": {
+  "version": "B-2026-12-19-step",
+  "types": [
+   "ORB15",
+   "EMAX"
+  ],
+  "minPrice": 40,
+  "minSupportDistPct": 10,
+  "minAtrPct": 2,
+  "forwardFrom": "2026-12-21",
+  "primary": "step",
+  "exit": {
+   "targetsPct": [
+    0.5,
+    1,
+    1.5
+   ],
+   "stopPct": 1.5,
+   "size": 1000
+  }
+ },
+ "live": [],
+ "replay": [
+  {
+   "day": "2026-08-10",
+   "sym": "P",
+   "ty": "ORB15",
+   "et": 9.77,
+   "fa": 1786369560000,
+   "e": 97.81,
+   "R": 2.323,
+   "sp": 0.03,
+   "a5": 3.2855,
+   "atrPct": 3.36,
+   "dS": 16.8,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 1.264,
+    "legs": [
+     "t1",
+     "be",
+     "be"
+    ],
+    "hit": 1,
+    "closes": 2,
+    "stopped": false,
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 9.33,
+   "cmp": {
+    "liveProgram": 30.23,
+    "labProgram": 16.69,
+    "user": 5.69,
+    "full15": 12.69,
+    "stop15t3": 27.69
+   }
+  },
+  {
+   "day": "2026-08-10",
+   "sym": "AAOI",
+   "ty": "ORB15",
+   "et": 10.2,
+   "fa": 1786371120000,
+   "e": 148.54,
+   "R": 6.77,
+   "sp": 0.05,
+   "a5": 6.7132,
+   "atrPct": 4.52,
+   "dS": 15.83,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -4.558,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true,
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -47.92,
+   "cmp": {
+    "liveProgram": -47.92,
+    "labProgram": -47.92,
+    "user": -17.34,
+    "full15": -47.92,
+    "stop15t3": -17.34
+   }
+  }
+ ]
+}
