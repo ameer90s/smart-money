@@ -3384,6 +3384,64 @@
     "mgmt": -19.47,
     "full15": -19.51
    }
+  },
+  {
+   "day": "2026-10-08",
+   "sym": "MANE",
+   "ty": "EMAX",
+   "et": 11.95,
+   "fa": 1791475020000,
+   "e": 127.98,
+   "R": 2.539,
+   "sp": 0.07,
+   "a5": 2.9734,
+   "atrPct": 2.32,
+   "dS": 10.3,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 1,
+    "legs": [
+     "t1",
+     "t2",
+     "t3"
+    ],
+    "hit": 3,
+    "closes": 3,
+    "stopped": false
+   },
+   "xs": {
+    "2": {
+     "pct": 2,
+     "hit": 1,
+     "stopped": false,
+     "closes": 1
+    },
+    "3": {
+     "pct": -1.547,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    },
+    "1.5": {
+     "pct": 1.5,
+     "hit": 1,
+     "stopped": false,
+     "closes": 1
+    },
+    "4.5": {
+     "pct": -1.547,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    }
+   },
+   "usd": 5.45,
+   "cmp": {
+    "mgmt": 2.61,
+    "full15": 12.45
+   }
   }
  ]
 }
