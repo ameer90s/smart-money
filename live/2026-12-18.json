@@ -2,7 +2,7 @@
  "day": "2026-12-18",
  "rules": "B-2026-12-19",
  "startedAt": "2026-12-19T04:05:21.009Z",
- "loops": 43,
+ "loops": 46,
  "seen": {
   "NTSK|ORB15": 1797605100000,
   "BB|ORB15": 1797605100000,
@@ -13,9 +13,100 @@
   "QBTS|EMAX": 1797606420000,
   "FTNT|ORB15": 1797606420000,
   "IONQ|EMAX": 1797606480000,
-  "XPRO|ORB15": 1797606600000
+  "XPRO|ORB15": 1797606600000,
+  "TWST|EMAX": 1797607260000
  },
- "trades": [],
+ "trades": [
+  {
+   "sym": "TWST",
+   "ty": "EMAX",
+   "fa": 1797607260000,
+   "seenAt": 1797607260330,
+   "lagMin": 0,
+   "e": 128.62,
+   "R": 1.737,
+   "stop": 126.883,
+   "sp": 0.04,
+   "a5": 3.4738,
+   "atrPct": 2.7,
+   "dS": 11.97,
+   "fails": [],
+   "et": 10.35,
+   "pl": {
+    "setup": "EMAX",
+    "label": "تقاطع EMA9 فوق EMA20",
+    "entry": 128.62,
+    "maxBuy": 128.97,
+    "stop": 126.88,
+    "R": 1.737,
+    "rPct": 1.35,
+    "atr5": 3.474,
+    "stopAtr": 0.5,
+    "targets": [
+     {
+      "k": 1,
+      "price": 131.52,
+      "r": 1.67,
+      "pct": 2.26,
+      "why": "مضاعف المخاطرة",
+      "prob": 0.3,
+      "n": 170,
+      "netR": 1.5,
+      "netUsd": 20.55,
+      "ev": -0.37
+     },
+     {
+      "k": 2,
+      "price": 135,
+      "r": 3.67,
+      "pct": 4.96,
+      "why": "رقم صحيح",
+      "prob": 0.072,
+      "n": 170,
+      "netR": 3.5,
+      "netUsd": 47.57,
+      "ev": -0.84
+     },
+     {
+      "k": 3,
+      "price": 137.61,
+      "r": 5.17,
+      "pct": 6.99,
+      "why": "امتداد ATR",
+      "prob": 0.039,
+      "n": 170,
+      "netR": 5,
+      "netUsd": 67.82,
+      "ev": -0.93
+     }
+    ],
+    "expected": 1,
+    "ev": -0.37,
+    "exit": "scale",
+    "stopProb": 0.7,
+    "sizing": {
+     "shares": 7.77,
+     "cost": 999.38,
+     "riskUsd": 15.5,
+     "fees": 2
+    },
+    "costR": 0.171,
+    "spread": 0.04,
+    "ext": 0.27,
+    "ok": false,
+    "fails": [
+     "prob",
+     "ev"
+    ]
+   },
+   "livePrice": 128.91,
+   "real": {
+    "entered": true,
+    "entry": 128.91,
+    "maxBuy": 128.9674
+   }
+  }
+ ],
  "signals": [
   {
    "sym": "NTSK",
@@ -876,6 +967,6 @@
   }
  ],
  "settled": false,
- "lastLoopAt": "2026-12-19T04:10:39.257Z",
- "lastLoopSec": 14
+ "lastLoopAt": "2026-12-19T04:10:57.505Z",
+ "lastLoopSec": 17
 }
