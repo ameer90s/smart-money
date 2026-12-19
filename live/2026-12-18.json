@@ -1,0 +1,12 @@
+{
+ "day": "2026-12-18",
+ "rules": "B-2026-12-19",
+ "startedAt": "2026-12-19T04:05:21.009Z",
+ "loops": 1,
+ "seen": {},
+ "trades": [],
+ "signals": [],
+ "settled": false,
+ "lastLoopAt": "2026-12-19T04:06:26.992Z",
+ "lastLoopSec": 12
+}
