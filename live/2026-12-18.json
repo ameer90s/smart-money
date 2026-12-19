@@ -2,7 +2,7 @@
  "day": "2026-12-18",
  "rules": "B-2026-12-19",
  "startedAt": "2026-12-19T04:05:21.009Z",
- "loops": 88,
+ "loops": 94,
  "seen": {
   "NTSK|ORB15": 1797605100000,
   "BB|ORB15": 1797605100000,
@@ -1140,6 +1140,6 @@
   }
  ],
  "settled": false,
- "lastLoopAt": "2026-12-19T04:15:09.373Z",
- "lastLoopSec": 15
+ "lastLoopAt": "2026-12-19T04:15:45.564Z",
+ "lastLoopSec": 17
 }
