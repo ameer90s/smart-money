@@ -2685,6 +2685,43 @@
     "full15": -14.01,
     "stop15t3": -17.32
    }
+  },
+  {
+   "day": "2026-10-28",
+   "sym": "TWST",
+   "ty": "EMAX",
+   "et": 10.82,
+   "fa": 1793198940000,
+   "e": 175.34,
+   "R": 2.489,
+   "sp": 0.06,
+   "a5": 3.5802,
+   "atrPct": 2.04,
+   "dS": 13.03,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -1.42,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true,
+    "r1": true,
+    "stop1": false
+   },
+   "usd": -16.54,
+   "cmp": {
+    "liveProgram": 3.62,
+    "labProgram": 1.07,
+    "user": 5.66,
+    "full15": 12.66,
+    "stop15t3": -17.34
+   }
   }
  ]
 }
