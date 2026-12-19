@@ -59,6 +59,7 @@ export class Recs {
     const t = now();
     // The first recommendation while no counted one is open has priority and counts; later ones are tracked only.
     const counted = !trackOnly && !this.active().some((r) => r.counted !== false);
+    if (!counted && this.cfg.trackExtra === false) return null; // monitoring-only recommendations are off
     const rec = {
       id: `${this.day}-${it.sym}-${setup.type}`, counted, day: this.day, sym: it.sym, name: it.name, version: VERSION,
       firedAt: t, firedNy: ny(t).hm, validUntil: t + 15 * 60000,

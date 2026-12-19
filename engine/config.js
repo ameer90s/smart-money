@@ -65,6 +65,9 @@ export const DEFAULTS = {
   // recommendation is open, new ones are issued too, but only tracked (counted: false): they never enter the
   // weekly target, the balance or the daily limits, and send no phone alert.
   learnPhase: true,
+  // 19 Dec 2026 (user): no monitoring-only recommendations. While a counted one is open, other accepted signals are
+  // still recorded as signals (and audited) but no recommendation is issued for them.
+  trackExtra: false,
   learnProbFloor: 0.06,        // sanity floors for the learning phase: only the extreme tail is blocked (about the lowest 5%
   learnEvFloor: -1.2,          // of signals by probability and by expected value); the normal gates only log
   stateMinN: 30,               // a setup with at least this many cases in the current market state...

@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 // Approximate AAOIFI screen from Finnhub data (free). This applies published criteria,
 // it is not a fatwa. Statuses: ok | no | doubt | unknown. Only "ok" is tradable by default.
 import { finnhub } from './finnhub.js';
@@ -33,7 +34,11 @@ let cache = null;
 
 export function loadCache() { if (!cache) cache = readJSON(REL, {}); return cache; }
 export function saveCache() { if (cache) writeJSON(REL, cache); }
-export function statusOf(sym) { const c = loadCache()[sym]; return c ? c.st : 'pending'; }
+// 19 Dec 2026 (user): compliant stocks whose interest income is 5% of revenue or more (Finnhub as-reported, latest
+// 10-K, 13 Dec run) are out. The debt calculation is to be reviewed at the start of the month.
+const IMPURE = JSON.parse(fs.readFileSync(new URL('./impure-fails.json', import.meta.url), 'utf8'));
+export const impureOf = (sym) => IMPURE[sym] || null;
+export function statusOf(sym) { if (IMPURE[sym]) return 'no'; const c = loadCache()[sym]; return c ? c.st : 'pending'; }
 export function recordOf(sym) { return loadCache()[sym] || null; }
 export function needsCheck(sym, t = Date.now()) { const c = loadCache()[sym]; return !c || t - c.at > TTL || c.st === 'unknown'; }
 
