@@ -76,14 +76,14 @@ jobs:
           REF_DIR: data
           GIT_SYNC: '1'
           SHADOW_DIR: sbt
-          SHADOW_BRANCH: shadow-exp-2x
+          SHADOW_BRANCH: shadow-exp-sr
           MODE: backtest
           FROM: '2026-08-10'
           TO: '2026-12-18'
           MAX_MIN: '330'
         run: |
           URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
-          mkdir sbt && cd sbt && git init -q -b shadow-exp-2x && git remote add origin "$URL" && echo "# experiment" > README.md && cd ..
+          mkdir sbt && cd sbt && git init -q -b shadow-exp-sr && git remote add origin "$URL" && echo "# experiment" > README.md && cd ..
           node engine/shadow/run.js
 
       - name: Engine

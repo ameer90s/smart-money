@@ -216,6 +216,33 @@ async function settleLive(day, sess, cfg) {
 }
 
 // ---------- after-close replay (lab-equivalent view) ----------
+// ---- support / resistance per timeframe (experiment) ----
+function groupBars(bars, k) { const out = []; for (let i = 0; i < bars.length; i += k) { const c = bars.slice(i, i + k); out.push({ h: Math.max(...c.map((b) => b.h)), l: Math.min(...c.map((b) => b.l)) }); } return out; }
+function srLevels(g, price, w = 2) {
+  let sup = null, res = null;
+  for (let i = w; i < g.length - w; i++) {
+    let lo = true, hi = true;
+    for (let j = 1; j <= w; j++) { if (!(g[i].l <= g[i - j].l && g[i].l <= g[i + j].l)) lo = false; if (!(g[i].h >= g[i - j].h && g[i].h >= g[i + j].h)) hi = false; }
+    if (lo && g[i].l < price && (sup == null || g[i].l > sup)) sup = g[i].l;
+    if (hi && g[i].h > price && (res == null || g[i].h < res)) res = g[i].h;
+  }
+  return { sup, res };
+}
+function srCard(r, day, minBars, hourly, dailyBars, flatMs) {
+  const before = minBars.filter((b) => ms(b.t) < r.fa);
+  const prevH = (hourly || []).filter((b) => String(b.t).slice(0, 10) < day);
+  const prevD = (dailyBars || []).filter((b) => String(b.t).slice(0, 10) < day).slice(-120);
+  const tfs = { m5: groupBars(before, 5), m15: groupBars(before, 15), h1: [...groupBars(prevH, 1).slice(-120), ...groupBars(before, 60)], h4: [...groupBars(prevH, 4).slice(-60), ...groupBars(before, 240)], d1: groupBars(prevD, 1) };
+  const out = {};
+  for (const [k, g] of Object.entries(tfs)) {
+    const { sup, res } = srLevels(g, r.e);
+    const o = { up: res ? +((res / r.e - 1) * 100).toFixed(2) : null, dn: sup ? +((1 - sup / r.e) * 100).toFixed(2) : null };
+    if (res && sup) { const v = exitPlan(minBars, r.fa, r.e, sup * 0.999, [o.up], flatMs); o.x = { pct: v.pct, hit: v.hit, stopped: v.stopped, closes: v.closes }; }
+    out[k] = o;
+  }
+  return out;
+}
+
 async function replayDays(sessions, cfg) {
   if (!sessions.length) return;
   const { syms, advOf } = universeInfo();
@@ -234,8 +261,9 @@ async function replayDays(sessions, cfg) {
         const dS = supportDistPct(hourly(r.s), day, r.e);
         const b = passB(r, dS);
         const x = pctExit(mins[r.s] || [], r.fa, r.e, flatMs);
+        const sr = srCard(r, day, mins[r.s] || [], hourly(r.s), daily[r.s], flatMs);
         const xs = Object.fromEntries([1.5, 2, 3, 4.5].map((tg) => { const v = exitPlan(mins[r.s] || [], r.fa, r.e, r.e * 0.985, [tg], flatMs); return [tg, { pct: v.pct, hit: v.hit, stopped: v.stopped, closes: v.closes }]; }));
-        return { day, sym: r.s, ty: r.ty, et: r.et, fa: r.fa, e: r.e, R: r.R, sp: r.sp, a5: r.a5, atrPct: b.atrPct, dS, fails: r.fails, b: b.ok, why: b.why, x, xs, usd: usdPct(r.e, r.sp, x), cmp: compareExits(mins[r.s] || [], r.fa, r.pl, r.e, r.sp, flatMs, cfg) };
+        return { day, sym: r.s, ty: r.ty, et: r.et, fa: r.fa, e: r.e, R: r.R, sp: r.sp, a5: r.a5, atrPct: b.atrPct, dS, fails: r.fails, b: b.ok, why: b.why, x, xs, sr, usd: usdPct(r.e, r.sp, x), cmp: compareExits(mins[r.s] || [], r.fa, r.pl, r.e, r.sp, flatMs, cfg) };
       });
       const trades = signals.filter((s) => s.b);
       store.writeJSON(`days/${day}.json`, { day, rules: RULES.version, scanned: syms.length, inPlay: res.inPlay, at: iso(now()), signals, trades: trades.map((t) => t.sym) });
