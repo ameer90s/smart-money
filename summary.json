@@ -1,0 +1,102 @@
+{
+ "at": "2026-12-19T04:46:50.253Z",
+ "rules": {
+  "version": "B-2026-12-19",
+  "types": [
+   "ORB15",
+   "EMAX"
+  ],
+  "minPrice": 40,
+  "minSupportDistPct": 10,
+  "minAtrPct": 2,
+  "forwardFrom": "2026-12-18"
+ },
+ "lastDay": "2026-12-18",
+ "live": {
+  "asIfReal": {
+   "n": 1,
+   "days": 1,
+   "reach1R": 1,
+   "stopFirst1R": 0,
+   "net1000": {
+    "mgmt": -12.55,
+    "trail": 6.38
+   },
+   "net10000": {
+    "mgmt": -107.46,
+    "trail": 81.82
+   },
+   "perTrade1000": {
+    "mgmt": -12.55,
+    "trail": 6.38
+   },
+   "win": 0,
+   "avgWin": null,
+   "avgLoss": -12.55,
+   "firstOfDay": {
+    "n": 1,
+    "net1000": -12.55
+   }
+  },
+  "atPlanEntry": {
+   "n": 1,
+   "days": 1,
+   "reach1R": 1,
+   "stopFirst1R": 0,
+   "net1000": {
+    "mgmt": -10.68,
+    "trail": 8.65
+   },
+   "net10000": {
+    "mgmt": -88.84,
+    "trail": 104.55
+   },
+   "perTrade1000": {
+    "mgmt": -10.68,
+    "trail": 8.65
+   },
+   "win": 0,
+   "avgWin": null,
+   "avgLoss": -10.68,
+   "firstOfDay": {
+    "n": 1,
+    "net1000": -10.68
+   }
+  },
+  "skipped": 0,
+  "otherSignals": {
+   "n": 12,
+   "net1000": -42.05
+  }
+ },
+ "replay": {
+  "n": 0,
+  "days": 0,
+  "reach1R": null,
+  "stopFirst1R": null,
+  "net1000": {
+   "mgmt": 0,
+   "trail": 0
+  },
+  "net10000": {
+   "mgmt": 0,
+   "trail": 0
+  },
+  "perTrade1000": {
+   "mgmt": null,
+   "trail": null
+  },
+  "win": null,
+  "avgWin": null,
+  "avgLoss": null,
+  "firstOfDay": {
+   "n": 0,
+   "net1000": 0
+  }
+ },
+ "verdict": {
+  "state": "collecting",
+  "need": 19
+ },
+ "text": "الشادو (التوليفة B) حتى 2026-12-18\nالحي كأنه حقيقي: 1 صفقة دخلت (فاتت 0) · 1R أولًا 100% · الوقف أولًا 0% · الصافي -12.55$ لكل 1000$ (-107.46$ لكل 10,000$)\nالحي بسعر الخطة: 1 صفقة · الصافي -10.68$ · بالوقف المتحرك 8.65$\nإعادة التشغيل بعد الإغلاق (مثل المختبر): 0 صفقة · الصافي 0$\nالحالة: نجمع (باقي 19 صفقة للحكم)"
+}

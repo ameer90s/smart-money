@@ -1,0 +1,66 @@
+{
+ "rules": {
+  "version": "B-2026-12-19",
+  "types": [
+   "ORB15",
+   "EMAX"
+  ],
+  "minPrice": 40,
+  "minSupportDistPct": 10,
+  "minAtrPct": 2,
+  "forwardFrom": "2026-12-18"
+ },
+ "live": [
+  {
+   "sym": "TWST",
+   "ty": "EMAX",
+   "fa": 1797607260000,
+   "seenAt": 1797607260330,
+   "lagMin": 0,
+   "e": 128.62,
+   "R": 1.737,
+   "stop": 126.883,
+   "sp": 0.04,
+   "a5": 3.4738,
+   "atrPct": 2.7,
+   "dS": 11.97,
+   "fails": [],
+   "et": 10.35,
+   "livePrice": 128.91,
+   "real": {
+    "entered": true,
+    "entry": 128.91,
+    "maxBuy": 128.9674,
+    "R": 2.03,
+    "r": {
+     "mgmt": -0.65,
+     "trail": 0.552
+    },
+    "peakR": 1.276,
+    "stopped": false,
+    "usd": {
+     "mgmt1000": -12.55,
+     "trail1000": 6.38,
+     "mgmt10000": -107.46,
+     "trail10000": 81.82
+    }
+   },
+   "r": {
+    "mgmt": -0.62,
+    "trail": 0.812
+   },
+   "peakR": 1.658,
+   "stopped": false,
+   "reach1R": true,
+   "stopFirst1R": false,
+   "usd": {
+    "mgmt1000": -10.68,
+    "trail1000": 8.65,
+    "mgmt10000": -88.84,
+    "trail10000": 104.55
+   },
+   "day": "2026-12-18"
+  }
+ ],
+ "replay": []
+}
