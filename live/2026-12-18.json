@@ -3,11 +3,11 @@
  "rules": "B-2026-12-19-pct",
  "feed": "sip",
  "startedAt": "2026-12-18T14:25:13.330Z",
- "loops": 1,
+ "loops": 7,
  "seen": {},
  "trades": [],
  "signals": [],
  "settled": false,
- "lastLoopAt": "2026-12-18T14:36:11.980Z",
+ "lastLoopAt": "2026-12-18T14:42:11.630Z",
  "lastLoopSec": 12
 }
