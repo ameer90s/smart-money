@@ -24,7 +24,7 @@ import { tradable } from '../universe.js';
 import { SECTOR_ETFS } from '../market.js';
 import { notify as ntfy } from '../notify.js';
 import * as store from './store.js';
-import { RULES, supportDistPct, passB, pctExit, usdPct, summarize, verdict, realisticEntry, iexShares, scaleDaily } from './rules.js';
+import { RULES, supportDistPct, passB, pctExit, exitPlan, usdPct, usd, summarize, verdict, realisticEntry, planFrom, iexShares, scaleDaily } from './rules.js';
 
 const MODE = process.env.MODE || 'catchup';
 const START = now();
@@ -113,6 +113,15 @@ async function livePrices(syms, t0, feed) {
   return out;
 }
 
+// The same trade under two other exits, for comparison only: the current program's managed exit (from the plan) and
+// one full exit at +1.5% with the plan's own (structural) stop. Dollars on 1000 USD.
+function compareExits(bars, fromMs, plan, entry, sp, flatMs, cfg) {
+  const p2 = entry === plan.entry ? plan : planFrom(plan, entry);
+  const r = simulate(bars, fromMs, p2, { flatMs, timeStopMin: cfg.timeStopMin }).r;
+  const full15 = exitPlan(bars, fromMs, entry, plan.stop, [1.5], flatMs);
+  return { mgmt: usd({ e: entry, R: p2.R, sp }, r), full15: usdPct(entry, sp, full15) };
+}
+
 // ---------- live ----------
 async function live() {
   const day = ny().ymd;
@@ -189,10 +198,12 @@ async function settleLive(day, sess, cfg) {
     const b = bars[t.sym] || [];
     t.x = pctExit(b, t.fa, t.e, flatMs);
     t.usd = usdPct(t.e, t.sp, t.x);
-    t.mgmtR = +simulate(b, t.fa, t.pl, { flatMs, timeStopMin: cfg.timeStopMin }).r.toFixed(3);
+    t.cmp = compareExits(b, t.fa, t.pl, t.e, t.sp, flatMs, cfg);
     if (t.real && t.real.entered) {
-      t.real.x = pctExit(b, Math.max(t.seenAt, t.fa), t.real.entry, flatMs);
+      const from = Math.max(t.seenAt, t.fa);
+      t.real.x = pctExit(b, from, t.real.entry, flatMs);
       t.real.usd = usdPct(t.real.entry, t.sp, t.real.x);
+      t.real.cmp = compareExits(b, from, t.pl, t.real.entry, t.sp, flatMs, cfg);
     }
   }
   for (const s of L.signals) { if (s.fails && s.fails.length) continue; s.x = pctExit(bars[s.sym] || [], s.fa, s.e, flatMs); s.usd = usdPct(s.e, s.sp, s.x); }
@@ -213,7 +224,7 @@ async function replayDays(sessions, cfg) {
     try {
       const day = sess.date;
       const rows = [];
-      const res = await labDay(sess, { syms, daily, hourlyBars: {}, cfg, record: () => {}, advOf, rows, ipRows: [], regRows: [], swRows: [] });
+      const res = await labDay(sess, { syms, daily, hourlyBars: {}, cfg, record: () => {}, advOf, rows, ipRows: [], regRows: [], swRows: [], keepPlan: true });
       const cands = rows.filter((r) => RULES.types.includes(r.ty));
       const hourly = await hourlyFor([...new Set(cands.map((r) => r.s))], day);
       const flatMs = flatOf(cfg, day, sess);
@@ -222,7 +233,7 @@ async function replayDays(sessions, cfg) {
         const dS = supportDistPct(hourly(r.s), day, r.e);
         const b = passB(r, dS);
         const x = pctExit(mins[r.s] || [], r.fa, r.e, flatMs);
-        return { day, sym: r.s, ty: r.ty, et: r.et, fa: r.fa, e: r.e, R: r.R, sp: r.sp, a5: r.a5, atrPct: b.atrPct, dS, fails: r.fails, b: b.ok, why: b.why, x, usd: usdPct(r.e, r.sp, x), mgmtR: r.x.mgmt };
+        return { day, sym: r.s, ty: r.ty, et: r.et, fa: r.fa, e: r.e, R: r.R, sp: r.sp, a5: r.a5, atrPct: b.atrPct, dS, fails: r.fails, b: b.ok, why: b.why, x, usd: usdPct(r.e, r.sp, x), cmp: compareExits(mins[r.s] || [], r.fa, r.pl, r.e, r.sp, flatMs, cfg) };
       });
       const trades = signals.filter((s) => s.b);
       store.writeJSON(`days/${day}.json`, { day, rules: RULES.version, scanned: syms.length, inPlay: res.inPlay, at: iso(now()), signals, trades: trades.map((t) => t.sym) });
@@ -251,15 +262,23 @@ function writeSummary(lastDay) {
   const replaySignals = listDays('days').flatMap((d) => ((store.readJSON(`days/${d}.json`) || {}).signals || []));
   const replayB = replaySignals.filter((s) => s.b), replayOthers = replaySignals.filter((s) => !s.b && !(s.fails && s.fails.length));
   const sReal = summarize(real), sPlan = summarize(atPlan), sReplay = summarize(replayB);
+  const avg$ = (l, f) => { const v = l.map(f).filter((x) => x != null); return v.length ? { n: v.length, perTrade: +(v.reduce((a, x) => a + x, 0) / v.length).toFixed(2), net: +v.reduce((a, x) => a + x, 0).toFixed(2) } : null; };
+  const liveReal = liveTrades.filter((t) => t.real && t.real.cmp);
+  const compare = {
+    liveAsIfReal: { userExit: avg$(liveReal, (t) => t.real.usd), current: avg$(liveReal, (t) => t.real.cmp.mgmt), full15: avg$(liveReal, (t) => t.real.cmp.full15) },
+    replay: { userExit: avg$(replayB, (t) => t.usd), current: avg$(replayB.filter((t) => t.cmp), (t) => t.cmp.mgmt), full15: avg$(replayB.filter((t) => t.cmp), (t) => t.cmp.full15) },
+  };
+  const cmpLine = (n, c) => (c && c.userExit ? `${n} للصفقة: خروجك ${c.userExit.perTrade}$ · إدارة البرنامج ${c.current ? c.current.perTrade : '-'}$ · هدف واحد 1.5% بوقف الخطة ${c.full15 ? c.full15.perTrade : '-'}$` : null);
   const v = verdict(sReal);
   const lines = [`الشادو (التوليفة B، أهداف 0.5/1/1.5% ووقف 1.5%) حتى ${lastDay}`];
   lines.push(line('الحي كأنه حقيقي', sReal) + (skipped ? ` · فاتت ${skipped}` : ''));
   if (atPlan.length) lines.push(line('الحي بسعر الخطة', sPlan));
   lines.push(line('إعادة بعد الإغلاق', sReplay));
+  for (const l of [cmpLine('مقارنة الحي', compare.liveAsIfReal), cmpLine('مقارنة الإعادة', compare.replay)]) if (l) lines.push(l);
   lines.push(v.state === 'collecting' ? `الحالة: نجمع (باقي ${v.need} صفقة للحكم)` : v.state === 'pass' ? 'الحالة: نجحت شروط الحكم' : 'الحالة: لم تنجح شروط الحكم');
   const text = lines.join('\n');
   store.writeJSON('summary.json', {
-    at: iso(now()), rules: RULES, lastDay, verdict: v, text,
+    at: iso(now()), rules: RULES, lastDay, verdict: v, text, compare,
     live: { asIfReal: sReal, atPlanEntry: sPlan, skipped, otherSignals: summarize(liveOthers) },
     replay: { b: sReplay, otherSignals: summarize(replayOthers) },
   });

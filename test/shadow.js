@@ -1,6 +1,6 @@
 // Shadow (composite setup B) rules: support distance, the B filter, trailing exit, peak before the stop, summary, verdict.
 import assert from 'node:assert/strict';
-import { RULES, support4h, supportDistPct, passB, trailExit, peakBeforeStop, usd, summarize, verdict, realisticEntry, planFrom, iexShares, scaleDaily, pctExit, usdPct } from '../engine/shadow/rules.js';
+import { RULES, support4h, supportDistPct, passB, trailExit, peakBeforeStop, usd, summarize, verdict, realisticEntry, planFrom, iexShares, scaleDaily, pctExit, usdPct, exitPlan } from '../engine/shadow/rules.js';
 
 let n = 0;
 const ok = (name, fn) => { fn(); n++; console.log('PASS', name); };
@@ -114,6 +114,11 @@ ok('IEX volume share scales the daily volume (index ETFs untouched)', () => {
   assert.equal(sh.of('A'), 0.03); assert.equal(sh.of('C'), sh.median);
   const d = scaleDaily({ A: [{ v: 1000, c: 1 }], SPY: [{ v: 1000, c: 1 }] }, sh.of, new Set(['SPY']));
   assert.equal(d.A[0].v, 30); assert.equal(d.SPY[0].v, 1000); assert.equal(d.A[0].c, 1);
+});
+
+ok('one full exit at +1.5% with a given stop price', () => {
+  assert.deepEqual(exitPlan([bar(0, 100, 101.6, 99, 101.5)], T0, 100, 97.5, [1.5], FLAT), { pct: 1.5, legs: ['t1'], hit: 1, closes: 1, stopped: false });
+  assert.equal(exitPlan([bar(0, 100, 101, 97.4, 98)], T0, 100, 97.5, [1.5], FLAT).pct, -2.5);
 });
 
 console.log(`${n} shadow tests`);

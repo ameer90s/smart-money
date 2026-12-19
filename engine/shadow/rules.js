@@ -94,8 +94,12 @@ export function usd(t, r, size = 1000) {
 // before any target in the same bar (conservative). Returns the average % result of the three thirds, the exit of each
 // third, how many targets were hit and the number of separate closing orders (for the fees).
 export function pctExit(bars, fromMs, entry, flatMs, ex = RULES.exit) {
-  const stop = entry * (1 - ex.stopPct / 100);
-  const tps = ex.targetsPct.map((p) => entry * (1 + p / 100));
+  return exitPlan(bars, fromMs, entry, entry * (1 - ex.stopPct / 100), ex.targetsPct, flatMs);
+}
+
+// Equal parts sold at each target (% above the entry), everything left at the stop price or the flat time.
+export function exitPlan(bars, fromMs, entry, stop, targetsPct, flatMs) {
+  const tps = targetsPct.map((p) => entry * (1 + p / 100));
   const legs = [];
   let k = 0, last = entry, closes = 0;
   const rest = (pct, why) => { if (k < tps.length) closes++; while (k < tps.length) { legs.push({ pct, why }); k++; } };
@@ -104,7 +108,7 @@ export function pctExit(bars, fromMs, entry, flatMs, ex = RULES.exit) {
     if (t < fromMs) continue;
     if (t >= flatMs) { rest((b.o / entry - 1) * 100, 'time'); break; }
     if (b.l <= stop) { rest((Math.min(b.o, stop) / entry - 1) * 100, 'stop'); break; }
-    while (k < tps.length && b.h >= tps[k]) { legs.push({ pct: ex.targetsPct[k], why: `t${k + 1}` }); k++; closes++; }
+    while (k < tps.length && b.h >= tps[k]) { legs.push({ pct: targetsPct[k], why: `t${k + 1}` }); k++; closes++; }
     if (k >= tps.length) break;
     last = b.c;
   }
