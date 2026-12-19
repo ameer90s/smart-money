@@ -65,6 +65,7 @@ async function sessionOf(day) {
   return c && c[0] && c[0].date === day ? c[0] : null;
 }
 async function sessionsBetween(from, to) {
+  if (!from || !to || from > to) return [];
   const cal = await alpaca.calendar(from, to);
   return (cal || []).filter((c) => c.date >= from && c.date <= to);
 }
