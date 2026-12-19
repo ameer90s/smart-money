@@ -1,0 +1,12 @@
+// 4-hour support distance used by the main scanner's gate (same rule as the lab and the shadow).
+import assert from 'node:assert/strict';
+import { support4h, supportDistPct } from '../engine/support.js';
+import { DEFAULTS } from '../engine/config.js';
+const hb = (lows, day = '2026-12-10') => lows.flatMap((l, i) => [0, 1, 2, 3].map((k) => ({ t: `${day}T${String(10 + k).padStart(2, '0')}:00:00Z`, l: k === 0 ? l : l + 1, c: l + 1 })));
+const h = hb([50, 48, 45, 47, 49, 46, 44, 47, 50]);
+assert.equal(support4h(h, '2026-12-18', 60), 45);
+assert.equal(supportDistPct(h, '2026-12-18', 60), 25);
+assert.equal(supportDistPct(h, '2026-12-18', 40), null);
+assert.equal(support4h(hb([50, 48, 45, 47, 49], '2026-12-18'), '2026-12-18', 60), null); // the day itself is not used
+assert.equal(DEFAULTS.minSupportDistPct, 6);
+console.log('support checks passed');

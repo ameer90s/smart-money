@@ -37,7 +37,7 @@ export async function hourlyBefore(sym, day) {
   let out = [];
   try {
     const r = await alpaca.bars([sym], { timeframe: '1Hour', start: isoNy(addDays(day, -45), '00:00'), end: isoNy(day, '00:00') });
-    out = (r[sym] || []).map((b) => ({ t: b.t, c: b.c }));
+    out = (r[sym] || []).map((b) => ({ t: b.t, c: b.c, h: b.h, l: b.l })); // h/l also feed the 4H support distance
   } catch (e) { warn(`frames hourly ${sym}`, e); }
   cache.set(k, out);
   return out;

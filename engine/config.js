@@ -71,6 +71,10 @@ export const DEFAULTS = {
   // 19 Dec 2026 (user): a signal needs the full 1-hour uptrend (price above the 1H EMA20 and EMA20 above EMA50, frame '11').
   // 90-day lab, ORB15+EMAX: '11' -0.14$/trade vs '10' -4.29$ and '00' -7.48$; last two weeks live: '11' +4.08$ vs others -3.49$.
   frameGate1h: process.env.FRAME_GATE_1H !== '0', // FRAME_GATE_1H=0 turns it off (the end-to-end test's mock day has no hourly bars)
+  // 19 Dec 2026 (user): added one at a time. Step 1 (from 21 Dec): the entry must sit at least 6% above the nearest 4-hour
+  // support (90-day lab on '11' trades: under 6% -3.41$/trade, -1.93 / -6.05 by half; 6%+ +0.97$, +0.85 / +1.20).
+  // Next: ATR >= 1.4% of price (Tue 22 Dec), relative volume >= 1.3 (Wed 23 Dec).
+  minSupportDistPct: Number(process.env.MIN_SUPPORT_DIST ?? 6),
   learnProbFloor: 0.06,        // sanity floors for the learning phase: only the extreme tail is blocked (about the lowest 5%
   learnEvFloor: -1.2,          // of signals by probability and by expected value); the normal gates only log
   stateMinN: 30,               // a setup with at least this many cases in the current market state...

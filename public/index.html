@@ -467,7 +467,7 @@ ${rows.length ? rows.map((x) => `<article class="card" style="flex-direction:row
 }
 
 // ---------- AI ----------
-const FILTER_AR = { frame1h: 'اتجاه الساعة ليس صاعدًا كاملًا', ev: 'القيمة المتوقعة', prob: 'الاحتمال', cost: 'التكلفة', shadow: 'نمط للمراقبة فقط', earnings: 'يوم أرباح', busy: 'صفقة مفتوحة', probFloor: 'احتمال شبه معدوم', evFloor: 'قيمة متوقعة سيئة جداً', paused: 'نمط موقوف', chase: 'مطاردة', quality: 'جودة الإشارة', window: 'خارج النافذة', cooldown: 'فترة تهدئة', other: 'أخرى' };
+const FILTER_AR = { support4h: 'قريب من دعم 4 ساعات (أقل من 6%)', frame1h: 'اتجاه الساعة ليس صاعدًا كاملًا', ev: 'القيمة المتوقعة', prob: 'الاحتمال', cost: 'التكلفة', shadow: 'نمط للمراقبة فقط', earnings: 'يوم أرباح', busy: 'صفقة مفتوحة', probFloor: 'احتمال شبه معدوم', evFloor: 'قيمة متوقعة سيئة جداً', paused: 'نمط موقوف', chase: 'مطاردة', quality: 'جودة الإشارة', window: 'خارج النافذة', cooldown: 'فترة تهدئة', other: 'أخرى' };
 function aiScreen() {
   const a = L && L.analyst;
   const props = ((L && L.proposals) || []).slice().reverse();
