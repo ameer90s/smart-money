@@ -1,0 +1,71 @@
+name: shadow
+
+# The shadow: forward test of composite setup B (engine/shadow/rules.js, frozen 19 Dec 2026). Completely separate from
+# the main engine: own workflow, own concurrency group, own `shadow-data` branch, its own scan of the universe with the
+# lab's scanner after the close. It only READS the main `data` branch (universe list, Shariah cache, settings snapshot).
+# The code is pinned to the tag below, so later changes to the main program do not change the shadow.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'catchup = every unrecorded closed day since the start | settle = one day'
+        default: 'catchup'
+      day:
+        description: 'settle only: day YYYY-MM-DD (empty = the last closed day)'
+        default: ''
+  schedule:
+    - cron: '37 21 * * 1-5'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: smart-money-shadow
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: shadow-b-v1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Main data branch (read only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git clone -q --depth 1 --branch data "$URL" ref-data || mkdir ref-data
+
+      - name: Shadow data branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git ls-remote --exit-code --heads "$URL" shadow-data >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch shadow-data "$URL" shadow-data
+          else
+            mkdir shadow-data && cd shadow-data && git init -q -b shadow-data && git remote add origin "$URL"
+            echo "# Smart Money shadow data (composite setup B forward test)" > README.md
+          fi
+
+      - name: Shadow
+        env:
+          ALPACA_KEY: ${{ secrets.SHADOW_ALPACA_KEY || secrets.ALPACA_KEY }}
+          ALPACA_SECRET: ${{ secrets.SHADOW_ALPACA_SECRET || secrets.ALPACA_SECRET }}
+          SHADOW_NTFY_TOPIC: ${{ secrets.SHADOW_NTFY_TOPIC }}
+          DATA_DIR: ref-data
+          REF_DIR: ref-data
+          SHADOW_DIR: shadow-data
+          GIT_SYNC: '1'
+          MODE: ${{ github.event.inputs.mode || 'catchup' }}
+          DAY: ${{ github.event.inputs.day }}
+        run: node engine/shadow/run.js

@@ -239,7 +239,7 @@ function add(st, gross, net) {
 const fin = (st) => ({ n: st.n, win: st.n ? +(st.wins / st.n).toFixed(3) : null, avgR: st.n ? +(st.gross / st.n).toFixed(3) : null, avgNet: st.n ? +(st.net / st.n).toFixed(3) : null, pf: st.neg > 0 ? +(st.pos / st.neg).toFixed(2) : null, totalNet: +st.net.toFixed(1) });
 
 // ---------- one session ----------
-async function labDay(sess, env) {
+export async function labDay(sess, env) {
   const { syms, daily, cfg, record, hourlyBars = {} } = env;
   const day = sess.date;
   const openMs = nyToUtc(day, sess.open);

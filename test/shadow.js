@@ -1,0 +1,80 @@
+// Shadow (composite setup B) rules: support distance, the B filter, trailing exit, peak before the stop, summary, verdict.
+import assert from 'node:assert/strict';
+import { RULES, support4h, supportDistPct, passB, trailExit, peakBeforeStop, usd, summarize, verdict } from '../engine/shadow/rules.js';
+
+let n = 0;
+const ok = (name, fn) => { fn(); n++; console.log('PASS', name); };
+
+// hourly bars of earlier sessions: 4H lows built from groups of four
+const hb = (lows, day = '2026-12-10') => lows.flatMap((l, i) => [0, 1, 2, 3].map((k) => ({ t: `${day}T${String(10 + k).padStart(2, '0')}:00:00Z`, l: k === 0 ? l : l + 1, c: l + 1 })));
+
+ok('rules are frozen', () => {
+  assert.equal(RULES.minPrice, 40); assert.equal(RULES.minSupportDistPct, 10); assert.equal(RULES.minAtrPct, 2);
+  assert.throws(() => { 'use strict'; RULES.minPrice = 1; });
+});
+
+ok('support is the highest 4H swing low below the price', () => {
+  // 4H lows: 50 48 45 47 49 46 44 47 50 -> swing lows 45 and 44; both below 60, highest is 45
+  const h = hb([50, 48, 45, 47, 49, 46, 44, 47, 50]);
+  assert.equal(support4h(h, '2026-12-18', 60), 45);
+  assert.equal(supportDistPct(h, '2026-12-18', 60), 25);
+  // bars on or after the day are ignored
+  assert.equal(support4h(hb([50, 48, 45, 47, 49], '2026-12-18'), '2026-12-18', 60), null);
+  // no swing low below the price
+  assert.equal(supportDistPct(h, '2026-12-18', 40), null);
+});
+
+ok('B needs type, no structural fail, price, support distance and ATR', () => {
+  const row = { ty: 'EMAX', fails: [], e: 50, a5: 1.2 };
+  assert.deepEqual(passB(row, 12).why, []);
+  assert.equal(passB(row, 12).ok, true);
+  assert.deepEqual(passB({ ...row, ty: 'VWAP' }, 12).why, ['type']);
+  assert.deepEqual(passB({ ...row, fails: ['spread'] }, 12).why, ['fails']);
+  assert.deepEqual(passB({ ...row, e: 39.9, a5: 1 }, 12).why, ['price']);
+  assert.deepEqual(passB(row, 9.9).why, ['support']);
+  assert.deepEqual(passB(row, null).why, ['support']);
+  assert.deepEqual(passB({ ...row, a5: 0.9 }, 12).why, ['atr']);
+});
+
+const T0 = Date.parse('2026-12-18T15:00:00Z');
+const bar = (k, o, h, l, c) => ({ t: new Date(T0 + k * 60000).toISOString(), o, h, l, c });
+const FLAT = T0 + 100 * 60000;
+
+ok('trailing exit: plan stop until +2R, then keeps 80% of the best gain', () => {
+  // entry 100, stop 99 (R=1). Rises to 103 (+3R) -> stop 102.4, then falls through it
+  const bars = [bar(0, 100, 100.5, 99.8, 100.4), bar(1, 100.4, 103, 100.3, 102.9), bar(2, 102.9, 102.95, 102.0, 102.1)];
+  assert.equal(+trailExit(bars, T0, 100, 99, FLAT).toFixed(2), 2.4);
+  // never reaches +2R and hits the plan stop
+  assert.equal(trailExit([bar(0, 100, 101, 99.5, 100), bar(1, 100, 100.2, 98.5, 99)], T0, 100, 99, FLAT), -1);
+  // flat time: exit at the open of the flat bar
+  assert.equal(trailExit([bar(0, 100, 100.6, 99.9, 100.5), { ...bar(100, 100.7, 101, 100.5, 100.8) }], T0, 100, 99, FLAT).toFixed(1), '0.7');
+});
+
+ok('peak before the stop ignores the high of the bar that touches the stop', () => {
+  const bars = [bar(0, 100, 100.8, 99.6, 100.5), bar(1, 100.5, 102, 98.9, 99)];
+  assert.deepEqual(peakBeforeStop(bars, T0, 100, 99, FLAT), { peakR: 0.8, stopped: true });
+  assert.deepEqual(peakBeforeStop([bar(0, 100, 101.2, 99.6, 101)], T0, 100, 99, FLAT), { peakR: 1.2, stopped: false });
+});
+
+ok('dollars: shares x R x r - shares x spread - 2', () => {
+  const t = { e: 50, R: 1, sp: 0.02 };
+  assert.equal(usd(t, 1), 20 - 0.4 - 2);
+  assert.equal(usd(t, -1, 10000), -200 - 4 - 2);
+});
+
+ok('summary and verdict', () => {
+  const mk = (day, et, mg, peakR, stopped) => ({ day, et, e: 50, R: 1, sp: 0, r: { mgmt: mg, trail: mg }, peakR, stopped });
+  const tr = [mk('d1', 10, 1, 1.2, false), mk('d1', 11, -1, 0.3, true), mk('d2', 10, 0.5, 0.6, false)];
+  const s = summarize(tr);
+  assert.equal(s.n, 3); assert.equal(s.days, 2);
+  assert.equal(s.reach1R, 0.33); assert.equal(s.stopFirst1R, 0.33);
+  assert.equal(s.net1000.mgmt, 18 - 22 + 8);
+  assert.equal(s.firstOfDay.n, 2); assert.equal(s.firstOfDay.net1000, 18 + 8);
+  assert.equal(verdict(s).state, 'collecting'); assert.equal(verdict(s).need, 17);
+  const many = Array.from({ length: 20 }, (_, i) => mk(`d${i}`, 10, i < 12 ? 1 : -1, i < 12 ? 1.1 : 0.2, i >= 12));
+  assert.equal(verdict(summarize(many)).state, 'pass');
+  const bad = Array.from({ length: 20 }, (_, i) => mk(`d${i}`, 10, i < 8 ? 1 : -1, i < 8 ? 1.1 : 0.2, i >= 8));
+  assert.equal(verdict(summarize(bad)).state, 'fail');
+});
+
+console.log(`${n} shadow tests`);
