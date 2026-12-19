@@ -1,0 +1,49 @@
+{
+ "at": "2026-12-19T03:49:34.522Z",
+ "rules": {
+  "version": "B-2026-12-19",
+  "types": [
+   "ORB15",
+   "EMAX"
+  ],
+  "minPrice": 40,
+  "minSupportDistPct": 10,
+  "minAtrPct": 2,
+  "forwardFrom": "2026-12-18"
+ },
+ "lastDay": "2026-12-18",
+ "b": {
+  "n": 1,
+  "days": 1,
+  "reach1R": 1,
+  "stopFirst1R": 0,
+  "net1000": {
+   "mgmt": -0.31,
+   "trail": 15.13
+  },
+  "net10000": {
+   "mgmt": 14.88,
+   "trail": 169.34
+  },
+  "perTrade1000": {
+   "mgmt": -0.31,
+   "trail": 15.13
+  },
+  "win": 0,
+  "avgWin": null,
+  "avgLoss": -0.31,
+  "firstOfDay": {
+   "n": 1,
+   "net1000": -0.31
+  }
+ },
+ "verdict": {
+  "state": "collecting",
+  "need": 19
+ },
+ "baselineOtherSignals": {
+  "n": 17,
+  "net1000": -102.53
+ },
+ "text": "الشادو (التوليفة B) · 2026-12-18\nTWST EMAX 10:19 دخول 127.8 وقف 125.475 → -0.31$ (1R قبل الوقف)\nالتراكمي: 1 صفقة في 1 يوم · 1R أولًا 100% · الوقف أولًا 0% · الصافي -0.31$ لكل 1000$ (14.88$ لكل 10,000$)\nالحالة: نجمع (باقي 19 صفقة للحكم)"
+}
