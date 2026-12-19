@@ -3906,6 +3906,43 @@
     "full15": 12.42,
     "stop15t3": -0.3
    }
+  },
+  {
+   "day": "2026-11-16",
+   "sym": "CGON",
+   "ty": "EMAX",
+   "et": 12.38,
+   "fa": 1794849780000,
+   "e": 83.95,
+   "R": 1.008,
+   "sp": 0.03,
+   "a5": 2.0159,
+   "atrPct": 2.4,
+   "dS": 15.12,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 3.439,
+    "legs": [
+     "t1",
+     "t2",
+     "t3"
+    ],
+    "hit": 3,
+    "closes": 3,
+    "stopped": false,
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 30.03,
+   "cmp": {
+    "liveProgram": 26.22,
+    "labProgram": 33.06,
+    "user": 5.64,
+    "full15": 12.64,
+    "stop15t3": 27.64
+   }
   }
  ]
 }
