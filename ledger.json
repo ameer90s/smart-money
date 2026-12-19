@@ -7270,6 +7270,180 @@
     "mgmt": 0.54,
     "full15": 11.75
    }
+  },
+  {
+   "day": "2026-12-07",
+   "sym": "SILC",
+   "ty": "EMAX",
+   "et": 10.15,
+   "fa": 1796656140000,
+   "e": 44.78,
+   "R": 1.888,
+   "sp": 0.05,
+   "a5": 2.667,
+   "atrPct": 5.96,
+   "dS": 34.68,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 1,
+    "legs": [
+     "t1",
+     "t2",
+     "t3"
+    ],
+    "hit": 3,
+    "closes": 3,
+    "stopped": false
+   },
+   "xs": {
+    "2": {
+     "pct": 2,
+     "hit": 1,
+     "stopped": false,
+     "closes": 1
+    },
+    "3": {
+     "pct": 3,
+     "hit": 1,
+     "stopped": false,
+     "closes": 1
+    },
+    "1.5": {
+     "pct": 1.5,
+     "hit": 1,
+     "stopped": false,
+     "closes": 1
+    },
+    "4.5": {
+     "pct": 4.5,
+     "hit": 1,
+     "stopped": false,
+     "closes": 1
+    }
+   },
+   "usd": 4.88,
+   "cmp": {
+    "mgmt": 9.11,
+    "full15": 11.88
+   }
+  },
+  {
+   "day": "2026-12-07",
+   "sym": "SILC",
+   "ty": "ORB15",
+   "et": 10.43,
+   "fa": 1796657160000,
+   "e": 46.9,
+   "R": 2.554,
+   "sp": 0.05,
+   "a5": 2.3673,
+   "atrPct": 5.05,
+   "dS": 37.63,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -2.026,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true
+   },
+   "xs": {
+    "2": {
+     "pct": -2.026,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    },
+    "3": {
+     "pct": -2.026,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    },
+    "1.5": {
+     "pct": -2.026,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    },
+    "4.5": {
+     "pct": -2.026,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    }
+   },
+   "usd": -23.33,
+   "cmp": {
+    "mgmt": -35.2,
+    "full15": -57.44
+   }
+  },
+  {
+   "day": "2026-12-07",
+   "sym": "WGS",
+   "ty": "EMAX",
+   "et": 10.17,
+   "fa": 1796656200000,
+   "e": 65.89,
+   "R": 1.491,
+   "sp": 0.04,
+   "a5": 2.9817,
+   "atrPct": 4.53,
+   "dS": 10.03,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -0.833,
+    "legs": [
+     "t1",
+     "stop",
+     "stop"
+    ],
+    "hit": 1,
+    "closes": 2,
+    "stopped": true
+   },
+   "xs": {
+    "2": {
+     "pct": -1.5,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    },
+    "3": {
+     "pct": -1.5,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    },
+    "1.5": {
+     "pct": -1.5,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    },
+    "4.5": {
+     "pct": -1.5,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    }
+   },
+   "usd": -11.94,
+   "cmp": {
+    "mgmt": -25.24,
+    "full15": -25.53
+   }
   }
  ]
 }
