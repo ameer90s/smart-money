@@ -2,10 +2,12 @@
  "day": "2026-12-18",
  "rules": "B-2026-12-19",
  "startedAt": "2026-12-19T04:05:21.009Z",
- "loops": 13,
+ "loops": 19,
  "seen": {
   "NTSK|ORB15": 1797605100000,
-  "BB|ORB15": 1797605100000
+  "BB|ORB15": 1797605100000,
+  "IONQ|ORB15": 1797605400000,
+  "RGTI|ORB15": 1797605640000
  },
  "trades": [],
  "signals": [
@@ -178,9 +180,181 @@
      "ev"
     ]
    }
+  },
+  {
+   "sym": "IONQ",
+   "ty": "ORB15",
+   "fa": 1797605400000,
+   "seenAt": 1797605400110,
+   "lagMin": 0,
+   "e": 35.02,
+   "R": 0.882,
+   "stop": 34.138,
+   "sp": 0.01,
+   "a5": 1.669,
+   "atrPct": 4.77,
+   "dS": 8.84,
+   "fails": [],
+   "why": [
+    "price",
+    "support"
+   ],
+   "pl": {
+    "setup": "ORB15",
+    "label": "اختراق نطاق الافتتاح 15 د",
+    "entry": 35.02,
+    "maxBuy": 35.2,
+    "stop": 34.14,
+    "R": 0.882,
+    "rPct": 2.52,
+    "atr5": 1.669,
+    "stopAtr": 0.53,
+    "targets": [
+     {
+      "k": 1,
+      "price": 37,
+      "r": 2.25,
+      "pct": 5.65,
+      "why": "رقم صحيح",
+      "prob": 0.103,
+      "n": 506,
+      "netR": 2.16,
+      "netUsd": 54.53,
+      "ev": -0.76
+     },
+     {
+      "k": 2,
+      "price": 38,
+      "r": 3.38,
+      "pct": 8.51,
+      "why": "رقم صحيح",
+      "prob": 0.039,
+      "n": 506,
+      "netR": 3.29,
+      "netUsd": 83.08,
+      "ev": -0.92
+     },
+     {
+      "k": 3,
+      "price": 39,
+      "r": 4.52,
+      "pct": 11.36,
+      "why": "رقم صحيح",
+      "prob": 0.02,
+      "n": 506,
+      "netR": 4.42,
+      "netUsd": 111.63,
+      "ev": -0.98
+     }
+    ],
+    "expected": 1,
+    "ev": -0.76,
+    "exit": "scale",
+    "stopProb": 0.897,
+    "sizing": {
+     "shares": 28.55,
+     "cost": 999.82,
+     "riskUsd": 27.17,
+     "fees": 2
+    },
+    "costR": 0.091,
+    "spread": 0.01,
+    "ext": 0.48,
+    "ok": false,
+    "fails": [
+     "prob",
+     "ev"
+    ]
+   }
+  },
+  {
+   "sym": "RGTI",
+   "ty": "ORB15",
+   "fa": 1797605640000,
+   "seenAt": 1797605640150,
+   "lagMin": 0,
+   "e": 12.12,
+   "R": 0.265,
+   "stop": 11.855,
+   "sp": 0.01,
+   "a5": 0.4843,
+   "atrPct": 4,
+   "dS": 8,
+   "fails": [],
+   "why": [
+    "price",
+    "support"
+   ],
+   "pl": {
+    "setup": "ORB15",
+    "label": "اختراق نطاق الافتتاح 15 د",
+    "entry": 12.12,
+    "maxBuy": 12.17,
+    "stop": 11.86,
+    "R": 0.265,
+    "rPct": 2.18,
+    "atr5": 0.484,
+    "stopAtr": 0.55,
+    "targets": [
+     {
+      "k": 1,
+      "price": 12.55,
+      "r": 1.63,
+      "pct": 3.56,
+      "why": "مضاعف المخاطرة",
+      "prob": 0.2,
+      "n": 506,
+      "netR": 1.5,
+      "netUsd": 33.58,
+      "ev": -0.6
+     },
+     {
+      "k": 2,
+      "price": 13,
+      "r": 3.32,
+      "pct": 7.26,
+      "why": "رقم صحيح",
+      "prob": 0.039,
+      "n": 506,
+      "netR": 3.2,
+      "netUsd": 70.6,
+      "ev": -0.96
+     },
+     {
+      "k": 3,
+      "price": 13.4,
+      "r": 4.82,
+      "pct": 10.54,
+      "why": "امتداد ATR",
+      "prob": 0.02,
+      "n": 506,
+      "netR": 4.7,
+      "netUsd": 103.36,
+      "ev": -1.01
+     }
+    ],
+    "expected": 1,
+    "ev": -0.6,
+    "exit": "scale",
+    "stopProb": 0.8,
+    "sizing": {
+     "shares": 82.5,
+     "cost": 999.9,
+     "riskUsd": 23.84,
+     "fees": 2
+    },
+    "costR": 0.129,
+    "spread": 0.01,
+    "ext": 0.5,
+    "ok": false,
+    "fails": [
+     "prob",
+     "ev"
+    ]
+   }
   }
  ],
  "settled": false,
- "lastLoopAt": "2026-12-19T04:07:38.938Z",
- "lastLoopSec": 11
+ "lastLoopAt": "2026-12-19T04:08:15.354Z",
+ "lastLoopSec": 15
 }
