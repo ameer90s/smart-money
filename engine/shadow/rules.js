@@ -4,17 +4,20 @@
 // Changing a number here starts a new forward test (bump RULES.version), it does not continue this one.
 
 export const RULES = Object.freeze({
-  version: 'B-2026-12-19',
+  version: 'B-2026-12-19-pct',
   types: ['ORB15', 'EMAX'],
   minPrice: 40,           // share price, USD
   minSupportDistPct: 10,  // price at least 10% above the nearest 4-hour swing-low support
   minAtrPct: 2,           // 5-minute ATR at least 2% of the price
-  forwardFrom: '2026-12-18', // first day the lab never saw (the last lab run covered up to 17 Dec)
+  forwardFrom: '2026-12-21', // first live day of this version
+  // Exit set by the user on 19 Dec: a third sold at +0.5%, +1% and +1.5% of the entry price, stop 1.5% under the entry,
+  // nothing else moves; whatever is left goes at the flat time. One position of 1000 USD per trade.
+  exit: Object.freeze({ targetsPct: [0.5, 1, 1.5], stopPct: 1.5, size: 1000 }),
 });
 
-// Pass criteria of the forward test (agreed with the user): after at least 20 shadow trades,
-// 1R reached before the stop in >= 55% of them and a non-negative net result.
-export const VERDICT = Object.freeze({ minTrades: 20, minReach1R: 0.55, minNet: 0 });
+// Pass criteria of the forward test: after at least 20 shadow trades, the first target reached before the stop in
+// >= 55% of them and a non-negative net result in dollars.
+export const VERDICT = Object.freeze({ minTrades: 20, minReachT1: 0.55, minNet: 0 });
 
 const ms = (t) => (typeof t === 'number' ? t : Date.parse(t));
 
@@ -87,34 +90,58 @@ export function usd(t, r, size = 1000) {
   return +(sh * t.R * r - sh * (t.sp || 0) - 2).toFixed(2);
 }
 
-// Summary of a list of shadow trades (each with e, R, sp, r.mgmt, r.trail, peakR, stopped, day, et).
+// The user's exit: thirds at the targets, fixed stop, rest at the flat time. A bar that touches the stop counts as stopped
+// before any target in the same bar (conservative). Returns the average % result of the three thirds, the exit of each
+// third, how many targets were hit and the number of separate closing orders (for the fees).
+export function pctExit(bars, fromMs, entry, flatMs, ex = RULES.exit) {
+  const stop = entry * (1 - ex.stopPct / 100);
+  const tps = ex.targetsPct.map((p) => entry * (1 + p / 100));
+  const legs = [];
+  let k = 0, last = entry, closes = 0;
+  const rest = (pct, why) => { if (k < tps.length) closes++; while (k < tps.length) { legs.push({ pct, why }); k++; } };
+  for (const b of bars) {
+    const t = ms(b.t);
+    if (t < fromMs) continue;
+    if (t >= flatMs) { rest((b.o / entry - 1) * 100, 'time'); break; }
+    if (b.l <= stop) { rest((Math.min(b.o, stop) / entry - 1) * 100, 'stop'); break; }
+    while (k < tps.length && b.h >= tps[k]) { legs.push({ pct: ex.targetsPct[k], why: `t${k + 1}` }); k++; closes++; }
+    if (k >= tps.length) break;
+    last = b.c;
+  }
+  rest((last / entry - 1) * 100, 'end');
+  const pct = legs.reduce((a, l) => a + l.pct, 0) / legs.length;
+  return { pct: +pct.toFixed(3), legs: legs.map((l) => l.why), hit: legs.filter((l) => /^t\d$/.test(l.why)).length, closes, stopped: legs.some((l) => l.why === 'stop') };
+}
+
+// Net dollars of a % result on a position of `size`: gross − shares × spread − 1 USD to open − 1 USD per closing order.
+export function usdPct(e, sp, x, size = RULES.exit.size) {
+  const sh = size / e;
+  return +(size * x.pct / 100 - sh * (sp || 0) - 1 - x.closes).toFixed(2);
+}
+
+// Summary of shadow trades, each with day, et, e, sp and x (a pctExit result).
 export function summarize(trades) {
   const n = trades.length;
-  const avg = (f) => (n ? trades.reduce((a, t) => a + f(t), 0) / n : null);
-  const reach1 = trades.filter((t) => t.peakR >= 1).length;
-  const stopFirst = trades.filter((t) => t.peakR < 1 && t.stopped).length;
-  const net = (k, size) => trades.reduce((a, t) => a + usd(t, t.r[k], size), 0);
-  const wins = trades.filter((t) => usd(t, t.r.mgmt) > 0);
-  const losses = trades.filter((t) => usd(t, t.r.mgmt) <= 0);
+  const $ = (t) => usdPct(t.e, t.sp, t.x);
+  const r2 = (v) => (v == null ? null : +v.toFixed(2));
+  const wins = trades.filter((t) => $(t) > 0), losses = trades.filter((t) => $(t) <= 0);
   const mean = (l, f) => (l.length ? l.reduce((a, t) => a + f(t), 0) / l.length : null);
-  // the realistic one-at-a-time version: only the first B trade of each day
   const firstOfDay = Object.values(trades.reduce((o, t) => { if (!o[t.day] || t.et < o[t.day].et) o[t.day] = t; return o; }, {}));
-  const r2 = (x) => (x == null ? null : +x.toFixed(2));
+  const share = (f) => (n ? r2(trades.filter(f).length / n) : null);
   return {
     n, days: new Set(trades.map((t) => t.day)).size,
-    reach1R: n ? r2(reach1 / n) : null, stopFirst1R: n ? r2(stopFirst / n) : null,
-    net1000: { mgmt: r2(net('mgmt', 1000)), trail: r2(net('trail', 1000)) },
-    net10000: { mgmt: r2(net('mgmt', 10000)), trail: r2(net('trail', 10000)) },
-    perTrade1000: { mgmt: r2(avg((t) => usd(t, t.r.mgmt))), trail: r2(avg((t) => usd(t, t.r.trail))) },
-    win: n ? r2(wins.length / n) : null, avgWin: r2(mean(wins, (t) => usd(t, t.r.mgmt))), avgLoss: r2(mean(losses, (t) => usd(t, t.r.mgmt))),
-    firstOfDay: { n: firstOfDay.length, net1000: r2(firstOfDay.reduce((a, t) => a + usd(t, t.r.mgmt), 0)) },
+    t1First: share((t) => t.x.hit >= 1), t2: share((t) => t.x.hit >= 2), t3: share((t) => t.x.hit >= 3),
+    stopBeforeT1: share((t) => t.x.hit === 0 && t.x.stopped),
+    net: r2(trades.reduce((a, t) => a + $(t), 0)), perTrade: r2(mean(trades, $)),
+    win: share((t) => $(t) > 0), avgWin: r2(mean(wins, $)), avgLoss: r2(mean(losses, $)),
+    firstOfDay: { n: firstOfDay.length, net: r2(firstOfDay.reduce((a, t) => a + $(t), 0)) },
   };
 }
 
 // Verdict of the forward test so far.
 export function verdict(sum) {
   if (!sum || sum.n < VERDICT.minTrades) return { state: 'collecting', need: VERDICT.minTrades - (sum ? sum.n : 0) };
-  const pass = sum.reach1R >= VERDICT.minReach1R && sum.net1000.mgmt >= VERDICT.minNet;
+  const pass = sum.t1First >= VERDICT.minReachT1 && sum.net >= VERDICT.minNet;
   return { state: pass ? 'pass' : 'fail' };
 }
 

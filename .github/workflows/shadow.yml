@@ -67,8 +67,8 @@ jobs:
         env:
           ALPACA_KEY: ${{ secrets.SHADOW_ALPACA_KEY || secrets.ALPACA_KEY }}
           ALPACA_SECRET: ${{ secrets.SHADOW_ALPACA_SECRET || secrets.ALPACA_SECRET }}
-          # the free plan allows 200 data calls a minute per key; on the shared key the shadow keeps to 60 so the engine keeps its share
-          ALPACA_PER_MIN: ${{ secrets.SHADOW_ALPACA_KEY != '' && '150' || '60' }}
+          # the account's real-time SIP plan allows far more data calls a minute than the engine and the shadow need together
+          ALPACA_PER_MIN: '300'
           SHADOW_NTFY_TOPIC: ${{ secrets.SHADOW_NTFY_TOPIC }}
           DATA_DIR: ref-data
           REF_DIR: ref-data

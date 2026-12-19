@@ -1,6 +1,6 @@
 // Shadow (composite setup B) rules: support distance, the B filter, trailing exit, peak before the stop, summary, verdict.
 import assert from 'node:assert/strict';
-import { RULES, support4h, supportDistPct, passB, trailExit, peakBeforeStop, usd, summarize, verdict, realisticEntry, planFrom, iexShares, scaleDaily } from '../engine/shadow/rules.js';
+import { RULES, support4h, supportDistPct, passB, trailExit, peakBeforeStop, usd, summarize, verdict, realisticEntry, planFrom, iexShares, scaleDaily, pctExit, usdPct } from '../engine/shadow/rules.js';
 
 let n = 0;
 const ok = (name, fn) => { fn(); n++; console.log('PASS', name); };
@@ -10,6 +10,7 @@ const hb = (lows, day = '2026-12-10') => lows.flatMap((l, i) => [0, 1, 2, 3].map
 
 ok('rules are frozen', () => {
   assert.equal(RULES.minPrice, 40); assert.equal(RULES.minSupportDistPct, 10); assert.equal(RULES.minAtrPct, 2);
+  assert.deepEqual(RULES.exit.targetsPct, [0.5, 1, 1.5]); assert.equal(RULES.exit.stopPct, 1.5); assert.equal(RULES.exit.size, 1000);
   assert.throws(() => { 'use strict'; RULES.minPrice = 1; });
 });
 
@@ -62,18 +63,38 @@ ok('dollars: shares x R x r - shares x spread - 2', () => {
   assert.equal(usd(t, -1, 10000), -200 - 4 - 2);
 });
 
+ok('percent exit: thirds at +0.5/+1/+1.5%, stop -1.5%, rest at the flat time', () => {
+  // entry 100: targets 100.5 / 101 / 101.5, stop 98.5
+  const all3 = [bar(0, 100, 100.6, 99.9, 100.5), bar(1, 100.5, 101.2, 100.4, 101.1), bar(2, 101.1, 101.6, 101, 101.5)];
+  assert.deepEqual(pctExit(all3, T0, 100, FLAT), { pct: 1, legs: ['t1', 't2', 't3'], hit: 3, closes: 3, stopped: false });
+  // first target, then the stop takes the other two thirds
+  const x = pctExit([bar(0, 100, 100.6, 99.9, 100.2), bar(1, 100.2, 100.3, 98.4, 98.6)], T0, 100, FLAT);
+  assert.deepEqual(x.legs, ['t1', 'stop', 'stop']); assert.equal(x.hit, 1); assert.equal(x.closes, 2); assert.equal(x.pct, +((0.5 - 1.5 - 1.5) / 3).toFixed(3));
+  // a bar touching the stop and a target counts as stopped first
+  assert.deepEqual(pctExit([bar(0, 100, 100.7, 98.4, 99)], T0, 100, FLAT).legs, ['stop', 'stop', 'stop']);
+  // gap under the stop: filled at the open
+  assert.equal(pctExit([bar(0, 100, 100.2, 99.8, 100), bar(1, 98, 98.2, 97.9, 98)], T0, 100, FLAT).pct, -2);
+  // nothing hit: all at the flat bar's open
+  assert.deepEqual(pctExit([bar(0, 100, 100.3, 99.5, 100.1), bar(100, 100.2, 100.3, 100.1, 100.2)], T0, 100, FLAT), { pct: 0.2, legs: ['time', 'time', 'time'], hit: 0, closes: 1, stopped: false });
+});
+
+ok('percent exit dollars: 1000 USD, spread once, 1 USD to open and 1 USD per closing order', () => {
+  assert.equal(usdPct(100, 0.02, { pct: 1, closes: 3 }), 5.8);
+  assert.equal(usdPct(50, 0, { pct: -1.5, closes: 1 }), -15 - 2);
+});
+
 ok('summary and verdict', () => {
-  const mk = (day, et, mg, peakR, stopped) => ({ day, et, e: 50, R: 1, sp: 0, r: { mgmt: mg, trail: mg }, peakR, stopped });
-  const tr = [mk('d1', 10, 1, 1.2, false), mk('d1', 11, -1, 0.3, true), mk('d2', 10, 0.5, 0.6, false)];
+  const mk = (day, et, pct, hit, stopped, closes = 1) => ({ day, et, e: 100, sp: 0, x: { pct, hit, stopped, closes } });
+  const tr = [mk('d1', 10, 1, 3, false, 3), mk('d1', 11, -1.5, 0, true), mk('d2', 10, -0.833, 1, true, 2)];
   const s = summarize(tr);
   assert.equal(s.n, 3); assert.equal(s.days, 2);
-  assert.equal(s.reach1R, 0.33); assert.equal(s.stopFirst1R, 0.33);
-  assert.equal(s.net1000.mgmt, 18 - 22 + 8);
-  assert.equal(s.firstOfDay.n, 2); assert.equal(s.firstOfDay.net1000, 18 + 8);
+  assert.equal(s.t1First, 0.67); assert.equal(s.t3, 0.33); assert.equal(s.stopBeforeT1, 0.33);
+  assert.equal(s.net, +((10 - 4) + (-15 - 2) + (-8.33 - 3)).toFixed(2));
+  assert.equal(s.firstOfDay.n, 2);
   assert.equal(verdict(s).state, 'collecting'); assert.equal(verdict(s).need, 17);
-  const many = Array.from({ length: 20 }, (_, i) => mk(`d${i}`, 10, i < 12 ? 1 : -1, i < 12 ? 1.1 : 0.2, i >= 12));
+  const many = Array.from({ length: 20 }, (_, i) => mk(`d${i}`, 10, i < 16 ? 1 : -1.5, i < 16 ? 3 : 0, i >= 16, i < 16 ? 3 : 1));
   assert.equal(verdict(summarize(many)).state, 'pass');
-  const bad = Array.from({ length: 20 }, (_, i) => mk(`d${i}`, 10, i < 8 ? 1 : -1, i < 8 ? 1.1 : 0.2, i >= 8));
+  const bad = Array.from({ length: 20 }, (_, i) => mk(`d${i}`, 10, i < 8 ? 1 : -1.5, i < 8 ? 3 : 0, i >= 8, i < 8 ? 3 : 1));
   assert.equal(verdict(summarize(bad)).state, 'fail');
 });
 
