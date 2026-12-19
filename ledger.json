@@ -132,6 +132,43 @@
     "full15": 12.46,
     "stop15t3": -17.54
    }
+  },
+  {
+   "day": "2026-08-12",
+   "sym": "ATRO",
+   "ty": "ORB15",
+   "et": 9.75,
+   "fa": 1786542300000,
+   "e": 89.96,
+   "R": 4.095,
+   "sp": 0.05,
+   "a5": 8.1897,
+   "atrPct": 9.1,
+   "dS": 18.14,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -4.546,
+    "legs": [
+     "stop",
+     "stop",
+     "stop"
+    ],
+    "hit": 0,
+    "closes": 1,
+    "stopped": true,
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -48.02,
+   "cmp": {
+    "liveProgram": -34.42,
+    "labProgram": -34.42,
+    "user": 5.44,
+    "full15": 12.44,
+    "stop15t3": -17.56
+   }
   }
  ]
 }
