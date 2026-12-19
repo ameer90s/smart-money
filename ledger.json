@@ -296,6 +296,92 @@
     "mgmt": -26.64,
     "full15": 12.46
    }
+  },
+  {
+   "day": "2026-08-12",
+   "sym": "ATRO",
+   "ty": "ORB15",
+   "et": 9.75,
+   "fa": 1786542300000,
+   "e": 89.96,
+   "R": 4.095,
+   "sp": 0.05,
+   "a5": 8.1897,
+   "atrPct": 9.1,
+   "dS": 18.14,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 1,
+    "legs": [
+     "t1",
+     "t2",
+     "t3"
+    ],
+    "hit": 3,
+    "closes": 3,
+    "stopped": false
+   },
+   "xs": {
+    "2": {
+     "pct": 2,
+     "hit": 1,
+     "stopped": false,
+     "closes": 1
+    },
+    "3": {
+     "pct": -1.5,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    },
+    "1.5": {
+     "pct": 1.5,
+     "hit": 1,
+     "stopped": false,
+     "closes": 1
+    },
+    "4.5": {
+     "pct": -1.5,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1
+    }
+   },
+   "sr": {
+    "m5": {
+     "up": null,
+     "dn": null
+    },
+    "m15": {
+     "up": null,
+     "dn": null
+    },
+    "h1": {
+     "up": null,
+     "dn": 15.78
+    },
+    "h4": {
+     "up": null,
+     "dn": 17.64
+    },
+    "d1": {
+     "up": 0.77,
+     "dn": 8.03,
+     "x": {
+      "pct": 0.77,
+      "hit": 1,
+      "stopped": false,
+      "closes": 1
+     }
+    }
+   },
+   "usd": 5.44,
+   "cmp": {
+    "mgmt": -34.42,
+    "full15": 12.44
+   }
   }
  ]
 }
