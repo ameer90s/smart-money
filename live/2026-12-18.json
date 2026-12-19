@@ -2,12 +2,13 @@
  "day": "2026-12-18",
  "rules": "B-2026-12-19",
  "startedAt": "2026-12-19T04:05:21.009Z",
- "loops": 25,
+ "loops": 31,
  "seen": {
   "NTSK|ORB15": 1797605100000,
   "BB|ORB15": 1797605100000,
   "IONQ|ORB15": 1797605400000,
-  "RGTI|ORB15": 1797605640000
+  "RGTI|ORB15": 1797605640000,
+  "NTSK|EMAX": 1797606120000
  },
  "trades": [],
  "signals": [
@@ -352,9 +353,95 @@
      "ev"
     ]
    }
+  },
+  {
+   "sym": "NTSK",
+   "ty": "EMAX",
+   "fa": 1797606120000,
+   "seenAt": 1797606120210,
+   "lagMin": 0,
+   "e": 39.22,
+   "R": 0.701,
+   "stop": 38.519,
+   "sp": 0.02,
+   "a5": 1.4013,
+   "atrPct": 3.57,
+   "dS": 9.96,
+   "fails": [],
+   "why": [
+    "price",
+    "support"
+   ],
+   "pl": {
+    "setup": "EMAX",
+    "label": "تقاطع EMA9 فوق EMA20",
+    "entry": 39.22,
+    "maxBuy": 39.36,
+    "stop": 38.52,
+    "R": 0.701,
+    "rPct": 1.79,
+    "atr5": 1.401,
+    "stopAtr": 0.5,
+    "targets": [
+     {
+      "k": 1,
+      "price": 41,
+      "r": 2.54,
+      "pct": 4.54,
+      "why": "رقم صحيح",
+      "prob": 0.166,
+      "n": 170,
+      "netR": 2.4,
+      "netUsd": 43.37,
+      "ev": -0.55
+     },
+     {
+      "k": 2,
+      "price": 42,
+      "r": 3.97,
+      "pct": 7.09,
+      "why": "رقم صحيح",
+      "prob": 0.067,
+      "n": 170,
+      "netR": 3.83,
+      "netUsd": 68.86,
+      "ev": -0.81
+     },
+     {
+      "k": 3,
+      "price": 43,
+      "r": 5.39,
+      "pct": 9.64,
+      "why": "رقم صحيح",
+      "prob": 0.026,
+      "n": 170,
+      "netR": 5.25,
+      "netUsd": 94.35,
+      "ev": -0.97
+     }
+    ],
+    "expected": 1,
+    "ev": -0.55,
+    "exit": "scale",
+    "stopProb": 0.834,
+    "sizing": {
+     "shares": 25.49,
+     "cost": 999.72,
+     "riskUsd": 19.86,
+     "fees": 2
+    },
+    "costR": 0.141,
+    "spread": 0.02,
+    "ext": 0.28,
+    "ok": false,
+    "fails": [
+     "prob",
+     "ev"
+    ]
+   }
   }
  ],
  "settled": false,
- "lastLoopAt": "2026-12-19T04:08:51.119Z",
+ "lastLoopAt": "2026-12-19T04:09:27.099Z",
  "lastLoopSec": 13
 }
