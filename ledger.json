@@ -3486,6 +3486,39 @@
     "full15": 12.61,
     "stop15t3": 27.61
    }
+  },
+  {
+   "day": "2026-11-09",
+   "sym": "VSEC",
+   "ty": "EMAX",
+   "et": 10.57,
+   "fa": 1794238440000,
+   "e": 186.41,
+   "R": 2.593,
+   "sp": 0.1,
+   "a5": 4.4684,
+   "atrPct": 2.4,
+   "dS": 12.95,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 2.031,
+    "hit": 1,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 17.77,
+   "cmp": {
+    "step": 14.23,
+    "labProgram": 16.66,
+    "user": 5.46,
+    "full15": 12.46,
+    "stop15t3": 27.46
+   }
   }
  ]
 }
