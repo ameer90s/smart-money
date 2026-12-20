@@ -2199,6 +2199,39 @@
     "full15": 12.48,
     "stop15t3": -18.45
    }
+  },
+  {
+   "day": "2026-10-21",
+   "sym": "APPN",
+   "ty": "ORB15",
+   "et": 9.87,
+   "fa": 1792590720000,
+   "e": 46.73,
+   "R": 1.333,
+   "sp": 0.03,
+   "a5": 1.0635,
+   "atrPct": 2.28,
+   "dS": 14.02,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 4.621,
+    "hit": 1,
+    "stopped": false,
+    "closes": 1,
+    "reason": "time",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 43.57,
+   "cmp": {
+    "step": 48.57,
+    "labProgram": 48.71,
+    "user": 5.36,
+    "full15": 12.36,
+    "stop15t3": 27.36
+   }
   }
  ]
 }
