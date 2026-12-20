@@ -2397,6 +2397,39 @@
     "full15": -17.55,
     "stop15t3": -17.55
    }
+  },
+  {
+   "day": "2026-10-23",
+   "sym": "RHI",
+   "ty": "EMAX",
+   "et": 10.1,
+   "fa": 1792764360000,
+   "e": 42.88,
+   "R": 1.126,
+   "sp": 0.03,
+   "a5": 2.2518,
+   "atrPct": 5.25,
+   "dS": 14.34,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 5.357,
+    "hit": 2,
+    "stopped": false,
+    "closes": 1,
+    "reason": "time",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 50.87,
+   "cmp": {
+    "step": 62.27,
+    "labProgram": 61.37,
+    "user": 5.3,
+    "full15": 12.3,
+    "stop15t3": 27.3
+   }
   }
  ]
 }
