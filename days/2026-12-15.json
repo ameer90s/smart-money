@@ -1,0 +1,447 @@
+{
+ "day": "2026-12-15",
+ "rules": "B-2026-12-19-live",
+ "scanned": 867,
+ "inPlay": 106,
+ "at": "2026-12-20T05:48:25.121Z",
+ "signals": [
+  {
+   "day": "2026-12-15",
+   "sym": "MANE",
+   "ty": "ORB15",
+   "et": 9.93,
+   "fa": 1797346560000,
+   "e": 148.77,
+   "R": 4.914,
+   "sp": 0.08,
+   "a5": 7.3053,
+   "atrPct": 4.91,
+   "dS": 9.99,
+   "fails": [],
+   "b": false,
+   "why": [
+    "support"
+   ],
+   "x": {
+    "pct": -3.303,
+    "hit": 0,
+    "stopped": true,
+    "closes": 1,
+    "reason": "stop",
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -35.57,
+   "cmp": {
+    "step": -35.54,
+    "labProgram": -35.57,
+    "user": -17.54,
+    "full15": -35.54,
+    "stop15t3": -17.54
+   }
+  },
+  {
+   "day": "2026-12-15",
+   "sym": "MANE",
+   "ty": "EMAX",
+   "et": 12.48,
+   "fa": 1797355740000,
+   "e": 145.87,
+   "R": 0.858,
+   "sp": 0.08,
+   "a5": 1.7154,
+   "atrPct": 1.18,
+   "dS": 8.2,
+   "fails": [],
+   "b": false,
+   "why": [
+    "support",
+    "atr"
+   ],
+   "x": {
+    "pct": 0.247,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": -0.08,
+   "cmp": {
+    "step": -0.12,
+    "labProgram": 3.16,
+    "user": 2.14,
+    "full15": -8.45,
+    "stop15t3": 2.52
+   }
+  },
+  {
+   "day": "2026-12-15",
+   "sym": "KOD",
+   "ty": "EMAX",
+   "et": 9.95,
+   "fa": 1797346620000,
+   "e": 128.5,
+   "R": 4.477,
+   "sp": 0.04,
+   "a5": 8.9549,
+   "atrPct": 6.97,
+   "dS": 10.83,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -1.289,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": -15.2,
+   "cmp": {
+    "step": -37.17,
+    "labProgram": -26.7,
+    "user": 5.69,
+    "full15": 12.69,
+    "stop15t3": 27.69
+   }
+  },
+  {
+   "day": "2026-12-15",
+   "sym": "ARQQ",
+   "ty": "EMAX",
+   "et": 11.8,
+   "fa": 1797353280000,
+   "e": 16.15,
+   "R": 0.224,
+   "sp": 0.01,
+   "a5": 0.4484,
+   "atrPct": 2.78,
+   "dS": 2.11,
+   "fails": [],
+   "b": false,
+   "why": [
+    "price",
+    "support"
+   ],
+   "x": {
+    "pct": 0.208,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "timestop",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": -0.54,
+   "cmp": {
+    "step": -16.24,
+    "labProgram": -0.54,
+    "user": 5.38,
+    "full15": 12.38,
+    "stop15t3": -17.62
+   }
+  },
+  {
+   "day": "2026-12-15",
+   "sym": "UTI",
+   "ty": "ORB15",
+   "et": 9.83,
+   "fa": 1797346200000,
+   "e": 26.24,
+   "R": 0.474,
+   "sp": 0.02,
+   "a5": 0.812,
+   "atrPct": 3.09,
+   "dS": 18.37,
+   "fails": [],
+   "b": false,
+   "why": [
+    "price"
+   ],
+   "x": {
+    "pct": -1.788,
+    "hit": 0,
+    "stopped": true,
+    "closes": 1,
+    "reason": "stop",
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -20.64,
+   "cmp": {
+    "step": -20.67,
+    "labProgram": -20.64,
+    "user": -17.76,
+    "full15": -20.67,
+    "stop15t3": -17.76
+   }
+  },
+  {
+   "day": "2026-12-15",
+   "sym": "FENC",
+   "ty": "EMAX",
+   "et": 10.97,
+   "fa": 1797350280000,
+   "e": 16.45,
+   "R": 0.119,
+   "sp": 0.04,
+   "a5": 0.1692,
+   "atrPct": 1.03,
+   "dS": 11.19,
+   "fails": [
+    "spread"
+   ],
+   "b": false,
+   "why": [
+    "fails",
+    "price",
+    "atr"
+   ],
+   "x": {
+    "pct": 0.383,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": -0.6,
+   "cmp": {
+    "step": 12.2,
+    "labProgram": -4.72,
+    "user": 3.57,
+    "full15": 10.57,
+    "stop15t3": 14.41
+   }
+  },
+  {
+   "day": "2026-12-15",
+   "sym": "LINC",
+   "ty": "ORB15",
+   "et": 9.83,
+   "fa": 1797346200000,
+   "e": 26.97,
+   "R": 0.273,
+   "sp": 0.03,
+   "a5": 0.5215,
+   "atrPct": 1.93,
+   "dS": 13.9,
+   "fails": [],
+   "b": false,
+   "why": [
+    "price",
+    "atr"
+   ],
+   "x": {
+    "pct": 0.425,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 1.14,
+   "cmp": {
+    "step": -13.12,
+    "labProgram": -13.13,
+    "user": -5.11,
+    "full15": -13.12,
+    "stop15t3": -18.11
+   }
+  },
+  {
+   "day": "2026-12-15",
+   "sym": "YAAS",
+   "ty": "EMAX",
+   "et": 10.98,
+   "fa": 1797350340000,
+   "e": 3.08,
+   "R": 0.251,
+   "sp": 0.01,
+   "a5": 0.503,
+   "atrPct": 16.33,
+   "dS": 47.08,
+   "fails": [],
+   "b": false,
+   "why": [
+    "price"
+   ],
+   "x": {
+    "pct": -8.149,
+    "hit": 0,
+    "stopped": true,
+    "closes": 1,
+    "reason": "stop",
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -86.74,
+   "cmp": {
+    "step": -86.42,
+    "labProgram": -86.74,
+    "user": -27.94,
+    "full15": 9.75,
+    "stop15t3": -27.94
+   }
+  },
+  {
+   "day": "2026-12-15",
+   "sym": "EGG",
+   "ty": "EMAX",
+   "et": 11,
+   "fa": 1797350400000,
+   "e": 12.78,
+   "R": 0.138,
+   "sp": 0.03,
+   "a5": 0.1583,
+   "atrPct": 1.24,
+   "dS": 9.15,
+   "fails": [
+    "spread"
+   ],
+   "b": false,
+   "why": [
+    "fails",
+    "price",
+    "support",
+    "atr"
+   ],
+   "x": {
+    "pct": 0,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "timestop",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": -4.35,
+   "cmp": {
+    "step": 1.43,
+    "labProgram": -4.35,
+    "user": 3.65,
+    "full15": 10.65,
+    "stop15t3": -19.35
+   }
+  },
+  {
+   "day": "2026-12-15",
+   "sym": "TDW",
+   "ty": "EMAX",
+   "et": 14.15,
+   "fa": 1797361740000,
+   "e": 68.68,
+   "R": 0.327,
+   "sp": 0.04,
+   "a5": 0.2467,
+   "atrPct": 0.36,
+   "dS": 0.2,
+   "fails": [],
+   "b": false,
+   "why": [
+    "support",
+    "atr"
+   ],
+   "x": {
+    "pct": 0.148,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": -1.1,
+   "cmp": {
+    "step": -7.6,
+    "labProgram": -5.48,
+    "user": -10.7,
+    "full15": -7.6,
+    "stop15t3": -15.76
+   }
+  },
+  {
+   "day": "2026-12-15",
+   "sym": "IRD",
+   "ty": "EMAX",
+   "et": 14.77,
+   "fa": 1797363960000,
+   "e": 6.25,
+   "R": 0.04,
+   "sp": 0.02,
+   "a5": 0.0472,
+   "atrPct": 0.76,
+   "dS": 24.01,
+   "fails": [
+    "spread"
+   ],
+   "b": false,
+   "why": [
+    "fails",
+    "price",
+    "atr"
+   ],
+   "x": {
+    "pct": -0.64,
+    "hit": 0,
+    "stopped": true,
+    "closes": 1,
+    "reason": "stop",
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -11.6,
+   "cmp": {
+    "step": -11.6,
+    "labProgram": -11.6,
+    "user": -14.53,
+    "full15": -11.6,
+    "stop15t3": -20.2
+   }
+  },
+  {
+   "day": "2026-12-15",
+   "sym": "PPCB",
+   "ty": "EMAX",
+   "et": 11.62,
+   "fa": 1797352620000,
+   "e": 3.51,
+   "R": 0.262,
+   "sp": 0.01,
+   "a5": 0.2439,
+   "atrPct": 6.95,
+   "dS": 49.28,
+   "fails": [],
+   "b": false,
+   "why": [
+    "price"
+   ],
+   "x": {
+    "pct": 21.945,
+    "hit": 3,
+    "stopped": false,
+    "closes": 1,
+    "reason": "t3",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 214.6,
+   "cmp": {
+    "step": 275.2,
+    "labProgram": 277.3,
+    "user": -6.85,
+    "full15": 10.15,
+    "stop15t3": -19.85
+   }
+  }
+ ],
+ "trades": [
+  "KOD"
+ ]
+}
