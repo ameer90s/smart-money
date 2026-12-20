@@ -582,6 +582,39 @@
     "full15": 12.34,
     "stop15t3": 27.34
    }
+  },
+  {
+   "day": "2026-08-18",
+   "sym": "HTFL",
+   "ty": "ORB15",
+   "et": 9.85,
+   "fa": 1787061060000,
+   "e": 42.84,
+   "R": 0.821,
+   "sp": 0.03,
+   "a5": 1.6425,
+   "atrPct": 3.83,
+   "dS": 32.98,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -0.096,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "timestop",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": -3.66,
+   "cmp": {
+    "step": 50.61,
+    "labProgram": -3.66,
+    "user": 5.3,
+    "full15": 12.3,
+    "stop15t3": 27.3
+   }
   }
  ]
 }
