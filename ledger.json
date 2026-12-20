@@ -2133,6 +2133,39 @@
     "full15": -31.53,
     "stop15t3": -17.37
    }
+  },
+  {
+   "day": "2026-10-15",
+   "sym": "BSP",
+   "ty": "EMAX",
+   "et": 10.78,
+   "fa": 1792075620000,
+   "e": 55.01,
+   "R": 0.851,
+   "sp": 0.02,
+   "a5": 1.2962,
+   "atrPct": 2.36,
+   "dS": 32.74,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 4.1,
+    "hit": 2,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 38.64,
+   "cmp": {
+    "step": 47.45,
+    "labProgram": 43.12,
+    "user": 5.64,
+    "full15": 12.64,
+    "stop15t3": 27.64
+   }
   }
  ]
 }
