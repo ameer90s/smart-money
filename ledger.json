@@ -4608,6 +4608,39 @@
     "full15": 11.91,
     "stop15t3": -18.09
    }
+  },
+  {
+   "day": "2026-12-11",
+   "sym": "VKTX",
+   "ty": "ORB15",
+   "et": 9.92,
+   "fa": 1797000900000,
+   "e": 41.11,
+   "R": 0.943,
+   "sp": 0.02,
+   "a5": 1.4899,
+   "atrPct": 3.62,
+   "dS": 17.47,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -0.275,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "timestop",
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -5.24,
+   "cmp": {
+    "step": -25.36,
+    "labProgram": -5.24,
+    "user": -17.49,
+    "full15": -25.36,
+    "stop15t3": -17.49
+   }
   }
  ]
 }
