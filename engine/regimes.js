@@ -22,7 +22,7 @@ const late = (b, flatMs) => t(b) >= flatMs - MIN30;
 
 // Falling stocks: buy the first touch of a drop of X% from the day's running high (X = 4, 5, 7, 10, 12), aiming at a small bounce.
 // Targets: +2%, half the drop back, the whole drop back. Stops: -2%, -4%, none (hold to the flat time).
-export function downEvents(bars, f, flatMs, drops = [4, 5, 7, 10, 12]) {
+export function downEvents(bars, f, flatMs, drops = [10, 11, 11.5, 12, 13]) {
   const out = [], fired = new Set();
   let H = -Infinity;
   for (let i = f; i < bars.length; i++) {
@@ -35,7 +35,7 @@ export function downEvents(bars, f, flatMs, drops = [4, 5, 7, 10, 12]) {
         fired.add(X);
         const e = Math.min(L, b.o);
         if (!(e > 3)) continue;
-        out.push({ k: 'down', p: String(X), i, e, g: grid(bars, i, e, { 2: e * 1.02, h: e + 0.5 * (H - e), f: H }, { 2: e * 0.98, 4: e * 0.96, n: null }, flatMs) });
+        out.push({ k: 'down', p: String(X), i, e, g: grid(bars, i, e, { 2: e * 1.02, 3: e * 1.03, h: e + 0.5 * (H - e), f: H }, { 1: e * 0.99, 15: e * 0.985, 2: e * 0.98, n: null }, flatMs) });
       }
     }
     H = Math.max(H, b.h);

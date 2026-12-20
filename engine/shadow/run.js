@@ -225,7 +225,9 @@ async function replayDays(sessions, cfg) {
     try {
       const day = sess.date;
       const rows = [];
-      const res = await labDay(sess, { syms, daily, hourlyBars: {}, cfg, record: () => {}, advOf, rows, ipRows: [], regRows: [], swRows: [], keepPlan: true });
+      const regRows = [];
+      const res = await labDay(sess, { syms, daily, hourlyBars: {}, cfg, record: () => {}, advOf, rows, ipRows: [], regRows, swRows: [], keepPlan: true });
+      store.writeJSON(`reg/${day}.json`, regRows.filter((x) => x.k === 'down'));
       const cands = rows.filter((r) => RULES.types.includes(r.ty));
       const hourly = await hourlyFor([...new Set(cands.map((r) => r.s))], day);
       const flatMs = flatOf(cfg, day, sess);
