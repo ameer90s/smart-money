@@ -978,6 +978,39 @@
     "full15": 12,
     "stop15t3": 27
    }
+  },
+  {
+   "day": "2026-08-26",
+   "sym": "ANF",
+   "ty": "ORB15",
+   "et": 9.98,
+   "fa": 1787752740000,
+   "e": 141.99,
+   "R": 4.389,
+   "sp": 0.05,
+   "a5": 8.7775,
+   "atrPct": 6.18,
+   "dS": 23.83,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 4.575,
+    "hit": 1,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 43.4,
+   "cmp": {
+    "step": 49.78,
+    "labProgram": 51.74,
+    "user": 5.65,
+    "full15": 12.65,
+    "stop15t3": 27.65
+   }
   }
  ]
 }
