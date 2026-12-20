@@ -1572,6 +1572,138 @@
     "full15": -23.72,
     "stop15t3": -17.36
    }
+  },
+  {
+   "day": "2026-09-21",
+   "sym": "AXTI",
+   "ty": "ORB15",
+   "et": 9.78,
+   "fa": 1789998420000,
+   "e": 74.81,
+   "R": 1.021,
+   "sp": 0.03,
+   "a5": 1.8187,
+   "atrPct": 2.43,
+   "dS": 11.11,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 1.897,
+    "hit": 1,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 16.57,
+   "cmp": {
+    "step": 38.51,
+    "labProgram": 43.73,
+    "user": 5.6,
+    "full15": 12.6,
+    "stop15t3": 27.6
+   }
+  },
+  {
+   "day": "2026-09-21",
+   "sym": "MXL",
+   "ty": "ORB15",
+   "et": 9.75,
+   "fa": 1789998300000,
+   "e": 87.94,
+   "R": 2.666,
+   "sp": 0.05,
+   "a5": 1.8986,
+   "atrPct": 2.16,
+   "dS": 23.22,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -0.728,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "timestop",
+    "r1": false,
+    "stop1": false
+   },
+   "usd": -9.85,
+   "cmp": {
+    "step": -26.34,
+    "labProgram": -9.85,
+    "user": -4.57,
+    "full15": -26.34,
+    "stop15t3": -17.57
+   }
+  },
+  {
+   "day": "2026-09-21",
+   "sym": "INTC",
+   "ty": "EMAX",
+   "et": 9.92,
+   "fa": 1789998900000,
+   "e": 117.91,
+   "R": 1.727,
+   "sp": 0.03,
+   "a5": 3.4544,
+   "atrPct": 2.93,
+   "dS": 13.77,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 2.607,
+    "hit": 1,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 23.82,
+   "cmp": {
+    "step": 27.73,
+    "labProgram": 27.04,
+    "user": 5.75,
+    "full15": 12.75,
+    "stop15t3": 27.75
+   }
+  },
+  {
+   "day": "2026-09-21",
+   "sym": "INTC",
+   "ty": "ORB15",
+   "et": 10.18,
+   "fa": 1789999860000,
+   "e": 119.56,
+   "R": 2.32,
+   "sp": 0.03,
+   "a5": 2.926,
+   "atrPct": 2.45,
+   "dS": 14.96,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 2.057,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 18.32,
+   "cmp": {
+    "step": 17.82,
+    "labProgram": 17.74,
+    "user": 5.75,
+    "full15": 12.75,
+    "stop15t3": 27.75
+   }
   }
  ]
 }
