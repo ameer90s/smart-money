@@ -3948,6 +3948,270 @@
     "full15": -20.57,
     "stop15t3": -17.55
    }
+  },
+  {
+   "day": "2026-12-03",
+   "sym": "LSCC",
+   "ty": "ORB15",
+   "et": 9.83,
+   "fa": 1796309400000,
+   "e": 146.19,
+   "R": 4.936,
+   "sp": 0.03,
+   "a5": 7.1255,
+   "atrPct": 4.87,
+   "dS": 20.09,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 4.828,
+    "hit": 1,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 46.07,
+   "cmp": {
+    "step": 16.88,
+    "labProgram": 27.84,
+    "user": 5.79,
+    "full15": 12.79,
+    "stop15t3": 27.79
+   }
+  },
+  {
+   "day": "2026-12-03",
+   "sym": "FTNT",
+   "ty": "EMAX",
+   "et": 9.95,
+   "fa": 1796309820000,
+   "e": 164.51,
+   "R": 2.788,
+   "sp": 0.04,
+   "a5": 5.5757,
+   "atrPct": 3.39,
+   "dS": 13.43,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 2.525,
+    "hit": 1,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 23.01,
+   "cmp": {
+    "step": 7.88,
+    "labProgram": 14.37,
+    "user": -17.24,
+    "full15": 12.76,
+    "stop15t3": -17.24
+   }
+  },
+  {
+   "day": "2026-12-03",
+   "sym": "FTNT",
+   "ty": "ORB15",
+   "et": 10.6,
+   "fa": 1796312160000,
+   "e": 166.02,
+   "R": 2.655,
+   "sp": 0.04,
+   "a5": 3.8513,
+   "atrPct": 2.32,
+   "dS": 14.22,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 0.848,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 6.24,
+   "cmp": {
+    "step": -9.77,
+    "labProgram": 2.4,
+    "user": 5.76,
+    "full15": 12.76,
+    "stop15t3": -9.77
+   }
+  },
+  {
+   "day": "2026-12-03",
+   "sym": "SNDK",
+   "ty": "ORB15",
+   "et": 9.92,
+   "fa": 1796309700000,
+   "e": 97.84,
+   "R": 2.285,
+   "sp": 0.02,
+   "a5": 2.8971,
+   "atrPct": 2.96,
+   "dS": 12.09,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 0.584,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "timestop",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 3.64,
+   "cmp": {
+    "step": 23.71,
+    "labProgram": 3.64,
+    "user": 5.8,
+    "full15": 12.8,
+    "stop15t3": -17.2
+   }
+  },
+  {
+   "day": "2026-12-03",
+   "sym": "SNDK",
+   "ty": "EMAX",
+   "et": 10.92,
+   "fa": 1796313300000,
+   "e": 98.19,
+   "R": 1.453,
+   "sp": 0.02,
+   "a5": 2.0546,
+   "atrPct": 2.09,
+   "dS": 12.4,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 2.338,
+    "hit": 1,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 21.18,
+   "cmp": {
+    "step": 17.03,
+    "labProgram": 19.11,
+    "user": 5.8,
+    "full15": 12.8,
+    "stop15t3": 27.8
+   }
+  },
+  {
+   "day": "2026-12-03",
+   "sym": "TENB",
+   "ty": "ORB15",
+   "et": 9.92,
+   "fa": 1796309700000,
+   "e": 53.18,
+   "R": 1.65,
+   "sp": 0.02,
+   "a5": 1.7734,
+   "atrPct": 3.33,
+   "dS": 11.62,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 4.22,
+    "hit": 1,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 39.82,
+   "cmp": {
+    "step": 47.27,
+    "labProgram": 47.88,
+    "user": 5.62,
+    "full15": 12.62,
+    "stop15t3": 27.62
+   }
+  },
+  {
+   "day": "2026-12-03",
+   "sym": "TENB",
+   "ty": "EMAX",
+   "et": 9.92,
+   "fa": 1796309700000,
+   "e": 53.12,
+   "R": 1.589,
+   "sp": 0.02,
+   "a5": 1.7876,
+   "atrPct": 3.37,
+   "dS": 11.52,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 4.068,
+    "hit": 1,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 38.3,
+   "cmp": {
+    "step": 47.51,
+    "labProgram": 47.58,
+    "user": 5.62,
+    "full15": 12.62,
+    "stop15t3": 27.62
+   }
+  },
+  {
+   "day": "2026-12-03",
+   "sym": "ALNY",
+   "ty": "EMAX",
+   "et": 10.8,
+   "fa": 1796312880000,
+   "e": 176.65,
+   "R": 2.134,
+   "sp": 0.06,
+   "a5": 4.0744,
+   "atrPct": 2.31,
+   "dS": 10.63,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 1.691,
+    "hit": 1,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 14.57,
+   "cmp": {
+    "step": 3.47,
+    "labProgram": 7.93,
+    "user": 5.66,
+    "full15": 12.66,
+    "stop15t3": -17.34
+   }
   }
  ]
 }
