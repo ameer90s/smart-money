@@ -2694,6 +2694,39 @@
     "full15": 12.66,
     "stop15t3": 7.16
    }
+  },
+  {
+   "day": "2026-10-30",
+   "sym": "CDNA",
+   "ty": "EMAX",
+   "et": 10.47,
+   "fa": 1793370480000,
+   "e": 88.5,
+   "R": 2.403,
+   "sp": 0.03,
+   "a5": 4.8058,
+   "atrPct": 5.43,
+   "dS": 22.03,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -0.679,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "timestop",
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -9.13,
+   "cmp": {
+    "step": -29.46,
+    "labProgram": -9.13,
+    "user": -17.34,
+    "full15": -29.46,
+    "stop15t3": -17.34
+   }
   }
  ]
 }
