@@ -2793,6 +2793,39 @@
     "full15": -12.56,
     "stop15t3": -10.89
    }
+  },
+  {
+   "day": "2026-11-03",
+   "sym": "NBIX",
+   "ty": "EMAX",
+   "et": 10.75,
+   "fa": 1793720700000,
+   "e": 164.49,
+   "R": 1.886,
+   "sp": 0.05,
+   "a5": 3.7725,
+   "atrPct": 2.29,
+   "dS": 13.06,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 1.72,
+    "hit": 1,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 14.9,
+   "cmp": {
+    "step": 9.89,
+    "labProgram": 13.29,
+    "user": 5.7,
+    "full15": 12.7,
+    "stop15t3": 27.7
+   }
   }
  ]
 }
