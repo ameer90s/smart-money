@@ -2166,6 +2166,39 @@
     "full15": 12.64,
     "stop15t3": 27.64
    }
+  },
+  {
+   "day": "2026-10-19",
+   "sym": "IRON",
+   "ty": "ORB15",
+   "et": 10.08,
+   "fa": 1792418700000,
+   "e": 76.57,
+   "R": 3.343,
+   "sp": 0.04,
+   "a5": 4.4562,
+   "atrPct": 5.82,
+   "dS": 11.82,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": 1.222,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "timestop",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 9.7,
+   "cmp": {
+    "step": 17.46,
+    "labProgram": 9.7,
+    "user": -18.45,
+    "full15": 12.48,
+    "stop15t3": -18.45
+   }
   }
  ]
 }
