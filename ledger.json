@@ -1440,6 +1440,39 @@
     "full15": 12.66,
     "stop15t3": -17.34
    }
+  },
+  {
+   "day": "2026-09-16",
+   "sym": "WGS",
+   "ty": "ORB15",
+   "et": 9.75,
+   "fa": 1789566300000,
+   "e": 99.23,
+   "R": 2.46,
+   "sp": 0.05,
+   "a5": 3.7049,
+   "atrPct": 3.73,
+   "dS": 14.43,
+   "fails": [],
+   "b": true,
+   "why": [],
+   "x": {
+    "pct": -1.636,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "timestop",
+    "r1": false,
+    "stop1": false
+   },
+   "usd": -18.86,
+   "cmp": {
+    "step": -9.76,
+    "labProgram": -18.86,
+    "user": -17.5,
+    "full15": -9.76,
+    "stop15t3": -17.5
+   }
   }
  ]
 }
