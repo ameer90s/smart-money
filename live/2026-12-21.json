@@ -3,7 +3,7 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-21T11:45:47.592Z",
- "loops": 115,
+ "loops": 121,
  "seen": {
   "MUX|ORB15": 1797864300000,
   "ERII|ORB15": 1797864360000,
@@ -306,6 +306,6 @@
   }
  ],
  "settled": false,
- "lastLoopAt": "2026-12-21T16:30:05.187Z",
+ "lastLoopAt": "2026-12-21T16:36:04.836Z",
  "lastLoopSec": 2
 }
