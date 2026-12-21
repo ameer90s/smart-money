@@ -3,7 +3,7 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-21T11:45:47.592Z",
- "loops": 170,
+ "loops": 171,
  "seen": {
   "MUX|ORB15": 1797864300000,
   "ERII|ORB15": 1797864360000,
@@ -393,6 +393,16 @@
   }
  ],
  "settled": false,
- "lastLoopAt": "2026-12-21T17:25:05.937Z",
- "lastLoopSec": 2
+ "lastLoopAt": "2026-12-21T17:26:57.038Z",
+ "lastLoopSec": 3,
+ "bounce": [
+  {
+   "sym": "VKTX",
+   "st": "trendDown",
+   "et": 11.8,
+   "e": 28.6616,
+   "c": 0.035,
+   "seenAt": 1797874014468
+  }
+ ]
 }
