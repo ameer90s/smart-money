@@ -3,7 +3,7 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-21T11:45:47.592Z",
- "loops": 151,
+ "loops": 157,
  "seen": {
   "MUX|ORB15": 1797864300000,
   "ERII|ORB15": 1797864360000,
@@ -12,7 +12,9 @@
   "TEM|EMAX": 1797866220000,
   "ERII|EMAX": 1797866940000,
   "SPXC|EMAX": 1797867000000,
-  "CHWY|EMAX": 1797870960000
+  "CHWY|EMAX": 1797870960000,
+  "HAWK|EMAX": 1797872760000,
+  "MUX|EMAX": 1797873060000
  },
  "trades": [
   {
@@ -324,9 +326,54 @@
     "support",
     "atr"
    ]
+  },
+  {
+   "sym": "HAWK",
+   "ty": "EMAX",
+   "et": 12.1,
+   "fa": 1797872760000,
+   "seenAt": 1797872823524,
+   "lagMin": 1.1,
+   "e": 21.88,
+   "R": 0.102,
+   "sp": 0.03,
+   "a5": 0.204,
+   "atrPct": 0.93,
+   "dS": 11.52,
+   "fails": [
+    "spread"
+   ],
+   "why": [
+    "fails",
+    "price",
+    "atr"
+   ]
+  },
+  {
+   "sym": "MUX",
+   "ty": "EMAX",
+   "et": 12.18,
+   "fa": 1797873060000,
+   "seenAt": 1797873123537,
+   "lagMin": 1.1,
+   "e": 10.67,
+   "R": 0.084,
+   "sp": 0.02,
+   "a5": 0.121,
+   "atrPct": 1.13,
+   "dS": 7.36,
+   "fails": [
+    "spread"
+   ],
+   "why": [
+    "fails",
+    "price",
+    "support",
+    "atr"
+   ]
   }
  ],
  "settled": false,
- "lastLoopAt": "2026-12-21T17:06:05.539Z",
+ "lastLoopAt": "2026-12-21T17:12:05.527Z",
  "lastLoopSec": 2
 }
