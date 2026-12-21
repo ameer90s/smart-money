@@ -27,6 +27,11 @@ import * as store from './store.js';
 import { RULES, supportDistPct, passB, pctExit, exitPlan, stepExit, mgmtX, peakBeforeStop, usdPct, summarize, verdict, realisticEntry, planFrom, iexShares, scaleDaily } from './rules.js';
 
 const MODE = process.env.MODE || 'catchup';
+// Monitoring only (user, 21 Dec 2026): after a 12% drop from the day's high, buy the first touch (limit at the level),
+// stop 2% under the entry, target the whole drop back, rest at the flat time. Followed in down and sideways markets.
+// Lab retest (90 days, down market): +5.94$/trade (+10.82 / +3.67 by half), 63 events. Not a recommendation.
+const BOUNCE = { drop: '12', key: 'f_2', states: ['trendDown', 'range'] };
+const bounceUsd = (v) => +(((v.g[BOUNCE.key] - v.c) * 10) - 2).toFixed(2);
 const START = now();
 const MAX_MS = START + Number(process.env.MAX_MIN || 340) * 60000;
 const log = (...a) => console.log('[shadow]', ...a);
@@ -159,7 +164,16 @@ async function live() {
       let found = false;
       try {
         const rows = [];
-        await labDay(sess, { syms, daily, hourlyBars: {}, cfg, record: () => {}, advOf, rows, ipRows: [], regRows: [], swRows: [], feed, endIso: iso(t0), keepPlan: true });
+        const regRows = [];
+        await labDay(sess, { syms, daily, hourlyBars: {}, cfg, record: () => {}, advOf, rows, ipRows: [], regRows, swRows: [], feed, endIso: iso(t0), keepPlan: true });
+        // Monitoring only (user, 21 Dec): the bounce after a 12% drop from the day's high, recorded the moment it appears.
+        L.bounce = L.bounce || [];
+        for (const v of regRows) {
+          if (v.k !== 'down' || v.p !== BOUNCE.drop || L.bounce.some((x) => x.sym === v.s)) continue;
+          L.bounce.push({ sym: v.s, st: v.st, et: v.et, e: v.e, c: v.c, seenAt: t0 });
+          found = true;
+          log('bounce', v.s, v.st, v.e);
+        }
         const fresh = rows.filter((r) => RULES.types.includes(r.ty) && !L.seen[`${r.s}|${r.ty}`]);
         if (fresh.length) {
           const hourly = await hourlyFor([...new Set(fresh.map((r) => r.s))], day);
@@ -225,7 +239,9 @@ async function replayDays(sessions, cfg) {
     try {
       const day = sess.date;
       const rows = [];
-      const res = await labDay(sess, { syms, daily, hourlyBars: {}, cfg, record: () => {}, advOf, rows, ipRows: [], regRows: [], swRows: [], keepPlan: true });
+      const regRows = [];
+      const res = await labDay(sess, { syms, daily, hourlyBars: {}, cfg, record: () => {}, advOf, rows, ipRows: [], regRows, swRows: [], keepPlan: true });
+      const bounce = regRows.filter((v) => v.k === 'down' && v.p === BOUNCE.drop).map((v) => ({ sym: v.s, st: v.st, et: v.et, e: v.e, c: v.c, g: { [BOUNCE.key]: v.g[BOUNCE.key], h_2: v.g.h_2, f_n: v.g.f_n }, usd: bounceUsd(v) }));
       const cands = rows.filter((r) => RULES.types.includes(r.ty));
       const hourly = await hourlyFor([...new Set(cands.map((r) => r.s))], day);
       const flatMs = flatOf(cfg, day, sess);
@@ -236,7 +252,7 @@ async function replayDays(sessions, cfg) {
         return { day, sym: r.s, ty: r.ty, et: r.et, fa: r.fa, e: r.e, R: r.R, sp: r.sp, a5: r.a5, atrPct: b.atrPct, dS, fails: r.fails, b: b.ok, why: b.why, ...exits(mins[r.s] || [], r.fa, r.pl, r.e, r.sp, flatMs, cfg) };
       });
       const trades = signals.filter((s) => s.b);
-      store.writeJSON(`days/${day}.json`, { day, rules: RULES.version, scanned: syms.length, inPlay: res.inPlay, at: iso(now()), signals, trades: trades.map((t) => t.sym) });
+      store.writeJSON(`days/${day}.json`, { day, rules: RULES.version, scanned: syms.length, inPlay: res.inPlay, at: iso(now()), signals, trades: trades.map((t) => t.sym), bounce });
       writeSummary(day);
       store.sync(`shadow replay ${day}`);
       log(`replay ${day}: ${trades.length} B trades of ${signals.length} ORB15/EMAX signals`);
@@ -267,16 +283,22 @@ function writeSummary(lastDay) {
   const cmpOf = (l, g) => ({ liveProgram: avg$(l, (t) => g(t).usd), step: avg$(l, (t) => g(t).cmp.step), labProgram: avg$(l, (t) => g(t).cmp.labProgram), user: avg$(l, (t) => g(t).cmp.user), full15: avg$(l, (t) => g(t).cmp.full15), stop15t3: avg$(l, (t) => g(t).cmp.stop15t3) });
   const compare = { liveAsIfReal: cmpOf(liveReal, (t) => t.real), replay: cmpOf(replayB.filter((t) => t.cmp), (t) => t) };
   const cmpLine = (n, c) => (c && c.liveProgram ? `${n} للصفقة: إدارة البرنامج الحي ${c.liveProgram.perTrade}$ · الخروج المتدرج ${c.step.perTrade}$ · نسخة المختبر ${c.labProgram.perTrade}$ · أهداف 0.5/1/1.5% ${c.user.perTrade}$ · وقف 1.5% وهدف 3% ${c.stop15t3.perTrade}$` : null);
+  const bAll = listDays('days').flatMap((d) => (((store.readJSON(`days/${d}.json`) || {}).bounce) || []).map((x) => ({ ...x, day: d })));
+  const bState = {};
+  for (const x of bAll) { const k = BOUNCE.states.includes(x.st) ? 'target' : 'other'; (bState[k] = bState[k] || []).push(x); }
+  const bSum = (l) => (l && l.length ? { n: l.length, net: +l.reduce((a, x) => a + x.usd, 0).toFixed(2), perTrade: +(l.reduce((a, x) => a + x.usd, 0) / l.length).toFixed(2), win: +(l.filter((x) => x.usd > 0).length / l.length).toFixed(2) } : { n: 0 });
+  const bounce = { inDownOrRange: bSum(bState.target), otherStates: bSum(bState.other) };
   const v = verdict(sReal);
   const lines = [`الشادو (التوليفة B بإدارة البرنامج الحي) حتى ${lastDay}`];
   lines.push(line('الحي كأنه حقيقي', sReal) + (skipped ? ` · فاتت ${skipped}` : ''));
   if (atPlan.length) lines.push(line('الحي بسعر الخطة', sPlan));
   lines.push(line('إعادة بعد الإغلاق', sReplay));
   for (const l of [cmpLine('مقارنة الحي', compare.liveAsIfReal), cmpLine('مقارنة الإعادة', compare.replay)]) if (l) lines.push(l);
+  if (bounce.inDownOrRange.n || bounce.otherStates.n) lines.push(`مراقبة الارتداد بعد هبوط 12% (السوق الهابط والجانبي): ${bounce.inDownOrRange.n} حالة · الصافي ${bounce.inDownOrRange.net ?? 0}$ (${bounce.inDownOrRange.perTrade ?? 0}$ للحالة) · باقي الحالات ${bounce.otherStates.n} بصافي ${bounce.otherStates.net ?? 0}$`);
   lines.push(v.state === 'collecting' ? `الحالة: نجمع (باقي ${v.need} صفقة للحكم)` : v.state === 'pass' ? 'الحالة: نجحت شروط الحكم' : 'الحالة: لم تنجح شروط الحكم');
   const text = lines.join('\n');
   store.writeJSON('summary.json', {
-    at: iso(now()), rules: RULES, lastDay, verdict: v, text, compare,
+    at: iso(now()), rules: RULES, lastDay, verdict: v, text, compare, bounce,
     live: { asIfReal: sReal, atPlanEntry: sPlan, skipped, otherSignals: summarize(liveOthers) },
     replay: { b: sReplay, otherSignals: summarize(replayOthers) },
   });
@@ -312,7 +334,7 @@ function writeSummary(lastDay) {
       const L = store.readJSON(`live/${sess.date}.json`);
       if (L && (!L.settled || MODE === 'settle')) await settleLive(sess.date, sess, cfg);
     }
-    const replay = MODE === 'settle' ? days : days.filter((s) => !store.exists(`days/${s.date}.json`));
+    const replay = MODE === 'settle' ? days : days.filter((s) => !store.exists(`days/${s.date}.json`) || !('bounce' in (store.readJSON(`days/${s.date}.json`) || {})));
     await replayDays(replay, cfg);
     if (replay.length || MODE === 'settle') { const s = store.readJSON('summary.json'); if (s && s.text) await notify(`الشادو · ${s.lastDay}`, s.text); }
   }
