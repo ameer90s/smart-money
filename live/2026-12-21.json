@@ -3,11 +3,13 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-21T11:45:47.592Z",
- "loops": 38,
+ "loops": 43,
  "seen": {
   "MUX|ORB15": 1797864300000,
   "ERII|ORB15": 1797864360000,
-  "TEM|ORB15": 1797865200000
+  "TEM|ORB15": 1797865200000,
+  "AGLT|EMAX": 1797866100000,
+  "TEM|EMAX": 1797866220000
  },
  "trades": [
   {
@@ -103,6 +105,100 @@
     76.11,
     77.79
    ]
+  },
+  {
+   "sym": "TEM",
+   "ty": "EMAX",
+   "et": 10.28,
+   "fa": 1797866220000,
+   "seenAt": 1797866281317,
+   "lagMin": 1,
+   "e": 72.49,
+   "R": 0.87,
+   "sp": 0.03,
+   "a5": 1.7395,
+   "atrPct": 2.4,
+   "dS": 15.02,
+   "fails": [],
+   "pl": {
+    "setup": "EMAX",
+    "label": "تقاطع EMA9 فوق EMA20",
+    "entry": 72.49,
+    "maxBuy": 72.66,
+    "stop": 71.62,
+    "R": 0.87,
+    "rPct": 1.2,
+    "atr5": 1.739,
+    "stopAtr": 0.5,
+    "targets": [
+     {
+      "k": 1,
+      "price": 75,
+      "r": 2.88,
+      "pct": 3.46,
+      "why": "رقم صحيح",
+      "prob": 0.109,
+      "n": 180,
+      "netR": 2.68,
+      "netUsd": 32.6,
+      "ev": -0.78
+     },
+     {
+      "k": 2,
+      "price": 75.87,
+      "r": 3.88,
+      "pct": 4.66,
+      "why": "مضاعف المخاطرة",
+      "prob": 0.064,
+      "n": 180,
+      "netR": 3.68,
+      "netUsd": 44.59,
+      "ev": -0.89
+     },
+     {
+      "k": 3,
+      "price": 77.17,
+      "r": 5.38,
+      "pct": 6.46,
+      "why": "امتداد ATR",
+      "prob": 0.03,
+      "n": 180,
+      "netR": 5.18,
+      "netUsd": 62.58,
+      "ev": -1.01
+     }
+    ],
+    "expected": 1,
+    "ev": -0.78,
+    "exit": "scale",
+    "stopProb": 0.891,
+    "sizing": {
+     "shares": 13.79,
+     "cost": 999.65,
+     "riskUsd": 13.99,
+     "fees": 2
+    },
+    "costR": 0.201,
+    "spread": 0.03,
+    "ext": 0.3,
+    "ok": false,
+    "fails": [
+     "prob",
+     "ev"
+    ]
+   },
+   "livePrice": 72.63,
+   "real": {
+    "entered": true,
+    "entry": 72.63,
+    "maxBuy": 72.664
+   },
+   "stopPrice": 71.62,
+   "targets": [
+    75,
+    75.87,
+    77.17
+   ]
   }
  ],
  "signals": [
@@ -146,9 +242,27 @@
     "price",
     "support"
    ]
+  },
+  {
+   "sym": "AGLT",
+   "ty": "EMAX",
+   "et": 10.25,
+   "fa": 1797866100000,
+   "seenAt": 1797866161264,
+   "lagMin": 1,
+   "e": 14.89,
+   "R": 0.546,
+   "sp": 0.01,
+   "a5": 0.6323,
+   "atrPct": 4.25,
+   "dS": 30.02,
+   "fails": [],
+   "why": [
+    "price"
+   ]
   }
  ],
  "settled": false,
- "lastLoopAt": "2026-12-21T15:13:02.008Z",
+ "lastLoopAt": "2026-12-21T15:18:02.096Z",
  "lastLoopSec": 1
 }
