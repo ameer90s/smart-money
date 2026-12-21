@@ -3,12 +3,108 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-21T11:45:47.592Z",
- "loops": 25,
+ "loops": 26,
  "seen": {
   "MUX|ORB15": 1797864300000,
-  "ERII|ORB15": 1797864360000
+  "ERII|ORB15": 1797864360000,
+  "TEM|ORB15": 1797865200000
  },
- "trades": [],
+ "trades": [
+  {
+   "sym": "TEM",
+   "ty": "ORB15",
+   "et": 10,
+   "fa": 1797865200000,
+   "seenAt": 1797865260942,
+   "lagMin": 1,
+   "e": 72.84,
+   "R": 1.114,
+   "sp": 0.03,
+   "a5": 2.0888,
+   "atrPct": 2.87,
+   "dS": 15.43,
+   "fails": [],
+   "pl": {
+    "setup": "ORB15",
+    "label": "اختراق نطاق الافتتاح 15 د",
+    "entry": 72.84,
+    "maxBuy": 73.06,
+    "stop": 71.73,
+    "R": 1.114,
+    "rPct": 1.53,
+    "atr5": 2.089,
+    "stopAtr": 0.53,
+    "targets": [
+     {
+      "k": 1,
+      "price": 75,
+      "r": 1.94,
+      "pct": 2.97,
+      "why": "رقم صحيح",
+      "prob": 0.187,
+      "n": 513,
+      "netR": 1.78,
+      "netUsd": 27.64,
+      "ev": -0.61
+     },
+     {
+      "k": 2,
+      "price": 76.11,
+      "r": 2.94,
+      "pct": 4.5,
+      "why": "مضاعف المخاطرة",
+      "prob": 0.083,
+      "n": 513,
+      "netR": 2.78,
+      "netUsd": 42.92,
+      "ev": -0.83
+     },
+     {
+      "k": 3,
+      "price": 77.79,
+      "r": 4.44,
+      "pct": 6.79,
+      "why": "امتداد ATR",
+      "prob": 0.02,
+      "n": 513,
+      "netR": 4.28,
+      "netUsd": 65.86,
+      "ev": -1.05
+     }
+    ],
+    "expected": 1,
+    "ev": -0.61,
+    "exit": "scale",
+    "stopProb": 0.813,
+    "sizing": {
+     "shares": 13.72,
+     "cost": 999.36,
+     "riskUsd": 17.29,
+     "fees": 2
+    },
+    "costR": 0.158,
+    "spread": 0.03,
+    "ext": 0.44,
+    "ok": false,
+    "fails": [
+     "prob",
+     "ev"
+    ]
+   },
+   "livePrice": 72.88,
+   "real": {
+    "entered": true,
+    "entry": 72.88,
+    "maxBuy": 73.06280000000001
+   },
+   "stopPrice": 71.73,
+   "targets": [
+    75,
+    76.11,
+    77.79
+   ]
+  }
+ ],
  "signals": [
   {
    "sym": "MUX",
@@ -53,6 +149,6 @@
   }
  ],
  "settled": false,
- "lastLoopAt": "2026-12-21T15:00:01.633Z",
+ "lastLoopAt": "2026-12-21T15:01:01.953Z",
  "lastLoopSec": 1
 }
