@@ -1,6 +1,6 @@
 {
- "frozenAt": "2026-12-19T03:49:24.660Z",
- "rules": "B-2026-12-19",
+ "frozenAt": "2026-12-21T11:45:47.591Z",
+ "rules": "B-2026-12-19-live",
  "cfg": {
   "capital": 1000,
   "feePerSide": 1,
@@ -39,6 +39,7 @@
   "confirmSec": 20,
   "timeStopMin": 60,
   "learnPhase": true,
+  "trackExtra": false,
   "learnProbFloor": 0.06,
   "learnEvFloor": -1.2,
   "stateMinN": 30,
