@@ -19,8 +19,8 @@ function groupClose(closes, k) {
 const flags = (closes, price, a, b) => link(price, emaLast(closes, a)) + link(emaLast(closes, a), emaLast(closes, b));
 
 // rth: today's regular-session 1-minute bars up to now (last one = signal bar); hourly: earlier sessions' hourly bars [{t,c}] (oldest first).
-// prev5 / prev15: earlier sessions' 5- and 15-minute closes (oldest first). Without them the 5m and 15m EMAs need 100 and 300
-// minutes of today, so every opening signal showed '--' (fixed 22 Dec 2026). The lab passes none and keeps its old reading.
+// prev5 / prev15: today's pre-market 5- and 15-minute closes (oldest first). Without them the 5m and 15m EMAs need 100 and 300
+// minutes of the session, so every opening signal showed '--' (22 Dec 2026). The lab passes none and keeps its old reading.
 export function frameAlign({ rth, hourly = [], day, prev5 = [], prev15 = [] }) {
   const price = rth.length ? rth[rth.length - 1].c : null;
   if (price == null) return null;
@@ -44,19 +44,21 @@ export async function hourlyBefore(sym, day) {
   cache.set(k, out);
   return out;
 }
-// Earlier sessions' regular-hours 5- and 15-minute closes (last few sessions), cached per stock and day.
+// Today's pre-market 5- and 15-minute closes (04:00-09:30 New York), cached per stock and day. They carry the overnight move
+// into the opening 5m/15m EMAs; yesterday's session is not used, so a gap does not leave the EMAs on yesterday's level.
+// A stock with a thin pre-market simply stays '--' until today's own bars are enough.
 const cacheM = new Map();
 export async function minutesBefore(sym, day) {
   const k = `${sym}|${day}`;
   if (cacheM.has(k)) return cacheM.get(k);
   const out = { m5: [], m15: [] };
-  const rthOnly = (b) => { const m = ny(Date.parse(b.t)).min; return String(ny(Date.parse(b.t)).ymd) < day && m >= 570 && m < 960; };
+  const pre = (b) => { const t = ny(Date.parse(b.t)); return t.ymd === day && t.min >= 240 && t.min < 570; };
   try {
-    const start = isoNy(addDays(day, -7), '00:00'), end = isoNy(day, '00:00');
+    const start = isoNy(day, '04:00'), end = isoNy(day, '09:30');
     const [a, b] = await Promise.all([alpaca.bars([sym], { timeframe: '5Min', start, end }), alpaca.bars([sym], { timeframe: '15Min', start, end })]);
-    out.m5 = (a[sym] || []).filter(rthOnly).map((x) => x.c).slice(-60);
-    out.m15 = (b[sym] || []).filter(rthOnly).map((x) => x.c).slice(-60);
-  } catch (e) { warn(`frames minutes ${sym}`, e); }
+    out.m5 = (a[sym] || []).filter(pre).map((x) => x.c);
+    out.m15 = (b[sym] || []).filter(pre).map((x) => x.c);
+  } catch (e) { warn(`frames pre-market ${sym}`, e); }
   cacheM.set(k, out);
   return out;
 }
