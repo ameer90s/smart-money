@@ -57,6 +57,9 @@ f = frameAlign({ rth: m1, hourly: fall, day: '2026-12-04' });
 assert.equal(f.f1h[1], '0'); console.log('PASS falling hourly history gives EMA20 below EMA50');
 f = frameAlign({ rth: m1, hourly: [...hours, { t: '2026-12-04T09:00:00Z', c: 999 }], day: '2026-12-04' });
 assert.deepEqual(f.f4h, '11'); console.log('PASS hourly bars of the signal day are ignored');
+// 22 Dec: with earlier sessions' 5m/15m closes the opening frames are known
+f = frameAlign({ rth: m1.slice(0, 12), hourly: [], day: '2026-12-04', prev5: Array.from({ length: 30 }, (_, i) => 1 + i * 0.01), prev15: Array.from({ length: 30 }, (_, i) => 1 + i * 0.02) });
+assert.notEqual(f.f5, '--'); assert.notEqual(f.f15, '--'); console.log('PASS opening 5m/15m frames use earlier sessions');
 
 // Factor audit
 const mk2 = (day, sym, r, fl) => ({ day, sym, firedAt: 1, accepted: false, why: ['prob'], sim: { r, mfe: 1 }, frames: { f5: fl, f15: '11', f1h: '11', f4h: '11' }, quality: { mkt: true, daily: true, news: 0 } });

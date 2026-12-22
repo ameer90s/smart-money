@@ -3,7 +3,7 @@
 //   5m / 15m: price > EMA9, EMA9 > EMA20 (today's regular-session bars, grouped from 1-minute bars)
 //   1H / 4H : price > EMA20, EMA20 > EMA50 (prior sessions' hourly bars plus today's, 4H = four consecutive hourly bars, an approximation)
 import { alpaca } from './alpaca.js';
-import { isoNy, addDays } from './clock.js';
+import { isoNy, addDays, ny } from './clock.js';
 import { warn } from './log.js';
 
 const ms = (t) => (typeof t === 'number' ? t : Date.parse(t));
@@ -19,7 +19,9 @@ function groupClose(closes, k) {
 const flags = (closes, price, a, b) => link(price, emaLast(closes, a)) + link(emaLast(closes, a), emaLast(closes, b));
 
 // rth: today's regular-session 1-minute bars up to now (last one = signal bar); hourly: earlier sessions' hourly bars [{t,c}] (oldest first).
-export function frameAlign({ rth, hourly = [], day }) {
+// prev5 / prev15: earlier sessions' 5- and 15-minute closes (oldest first). Without them the 5m and 15m EMAs need 100 and 300
+// minutes of today, so every opening signal showed '--' (fixed 22 Dec 2026). The lab passes none and keeps its old reading.
+export function frameAlign({ rth, hourly = [], day, prev5 = [], prev15 = [] }) {
   const price = rth.length ? rth[rth.length - 1].c : null;
   if (price == null) return null;
   const m1 = rth.map((b) => b.c);
@@ -27,7 +29,7 @@ export function frameAlign({ rth, hourly = [], day }) {
   // today's partial hours are built from the 1-minute bars (60 per hour from the open) and appended to the earlier hourly closes
   const todayHr = groupClose(m1, 60);
   const h = [...hr, ...todayHr];
-  return { f5: flags(groupClose(m1, 5), price, 9, 20), f15: flags(groupClose(m1, 15), price, 9, 20), f1h: flags(h, price, 20, 50), f4h: flags(groupClose(h, 4), price, 20, 50) };
+  return { f5: flags([...prev5, ...groupClose(m1, 5)], price, 9, 20), f15: flags([...prev15, ...groupClose(m1, 15)], price, 9, 20), f1h: flags(h, price, 20, 50), f4h: flags(groupClose(h, 4), price, 20, 50) };
 }
 
 const cache = new Map();
@@ -42,6 +44,23 @@ export async function hourlyBefore(sym, day) {
   cache.set(k, out);
   return out;
 }
+// Earlier sessions' regular-hours 5- and 15-minute closes (last few sessions), cached per stock and day.
+const cacheM = new Map();
+export async function minutesBefore(sym, day) {
+  const k = `${sym}|${day}`;
+  if (cacheM.has(k)) return cacheM.get(k);
+  const out = { m5: [], m15: [] };
+  const rthOnly = (b) => { const m = ny(Date.parse(b.t)).min; return String(ny(Date.parse(b.t)).ymd) < day && m >= 570 && m < 960; };
+  try {
+    const start = isoNy(addDays(day, -7), '00:00'), end = isoNy(day, '00:00');
+    const [a, b] = await Promise.all([alpaca.bars([sym], { timeframe: '5Min', start, end }), alpaca.bars([sym], { timeframe: '15Min', start, end })]);
+    out.m5 = (a[sym] || []).filter(rthOnly).map((x) => x.c).slice(-60);
+    out.m15 = (b[sym] || []).filter(rthOnly).map((x) => x.c).slice(-60);
+  } catch (e) { warn(`frames minutes ${sym}`, e); }
+  cacheM.set(k, out);
+  return out;
+}
 export async function framesFor({ sym, day, rth }) {
-  return frameAlign({ rth, hourly: await hourlyBefore(sym, day), day });
+  const [hourly, mins] = await Promise.all([hourlyBefore(sym, day), minutesBefore(sym, day)]);
+  return frameAlign({ rth, hourly, day, prev5: mins.m5, prev15: mins.m15 });
 }
