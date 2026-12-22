@@ -3,7 +3,7 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-22T11:45:46.800Z",
- "loops": 333,
+ "loops": 339,
  "seen": {
   "MP|ORB15": 1797951480000,
   "AMRZ|EMAX": 1797952440000,
@@ -166,6 +166,6 @@
    "seenAt": 1797960386673
   }
  ],
- "lastLoopAt": "2026-12-22T20:08:31.010Z",
+ "lastLoopAt": "2026-12-22T20:14:31.435Z",
  "lastLoopSec": 4
 }
