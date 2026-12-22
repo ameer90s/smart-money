@@ -3,11 +3,12 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-22T11:45:46.800Z",
- "loops": 133,
+ "loops": 139,
  "seen": {
   "MP|ORB15": 1797951480000,
   "AMRZ|EMAX": 1797952440000,
-  "MP|EMAX": 1797956700000
+  "MP|EMAX": 1797956700000,
+  "TRMD|EMAX": 1797958080000
  },
  "trades": [],
  "signals": [
@@ -67,10 +68,33 @@
     "support",
     "atr"
    ]
+  },
+  {
+   "sym": "TRMD",
+   "ty": "EMAX",
+   "et": 11.8,
+   "fa": 1797958080000,
+   "seenAt": 1797958143942,
+   "lagMin": 1.1,
+   "e": 37.99,
+   "R": 0.095,
+   "sp": 0.04,
+   "a5": 0.1283,
+   "atrPct": 0.34,
+   "dS": 2.26,
+   "fails": [
+    "spread"
+   ],
+   "why": [
+    "fails",
+    "price",
+    "support",
+    "atr"
+   ]
   }
  ],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-22T16:48:05.856Z",
+ "lastLoopAt": "2026-12-22T16:54:06.230Z",
  "lastLoopSec": 2
 }
