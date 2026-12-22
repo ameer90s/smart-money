@@ -33,7 +33,8 @@
    "why": [
     "price",
     "support"
-   ]
+   ],
+   "usd": 5.5
   },
   {
    "sym": "AMRZ",
@@ -52,7 +53,8 @@
    "why": [
     "support",
     "atr"
-   ]
+   ],
+   "usd": -6.18
   },
   {
    "sym": "MP",
@@ -71,7 +73,8 @@
    "why": [
     "support",
     "atr"
-   ]
+   ],
+   "usd": -11.83
   },
   {
    "sym": "TRMD",
@@ -113,7 +116,8 @@
    "why": [
     "support",
     "atr"
-   ]
+   ],
+   "usd": -17.36
   },
   {
    "sym": "SMWB",
@@ -131,7 +135,8 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "usd": 3.81
   },
   {
    "sym": "VIST",
@@ -179,7 +184,7 @@
    ]
   }
  ],
- "settled": false,
+ "settled": true,
  "bounce": [
   {
    "sym": "CSBR",
@@ -191,5 +196,6 @@
   }
  ],
  "lastLoopAt": "2026-12-22T20:34:31.376Z",
- "lastLoopSec": 4
+ "lastLoopSec": 4,
+ "settledAt": "2026-12-22T21:10:00.313Z"
 }
