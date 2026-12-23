@@ -35,6 +35,7 @@ import * as live from './live.js';
 import { sync as gitSync } from './gitsync.js';
 import { notify } from './notify.js';
 import { compactRec } from './compactrec.js';
+import { sigUsd } from './usd.js';
 
 const STARTED = now();
 const STATE_REL = 'state.json';
@@ -122,7 +123,7 @@ function buildLive() {
     watch: wl ? wl.view(regime, new Set(todayRecs.filter((r) => r.status === 'active').map((r) => r.sym))) : [],
     exited: wl ? wl.exited.slice(-10).map((x) => ({ ...x, atNy: ny(x.at).hm })) : [],
     recs: todayRecs.map(compactRec),
-    signals: readJSON(dayRel(day, 'signals.json'), []).slice(-40).map((x) => ({ id: x.id, sym: x.sym, setup: x.setup, label: x.label, firedNy: x.firedNy, accepted: x.accepted, why: x.why, score: x.score, p1: x.plan.targets[0].prob, ev: x.plan.ev, entry: x.plan.entry, sim: x.sim ? { r: x.sim.r, best: x.sim.best, reason: x.sim.reason } : null })),
+    signals: readJSON(dayRel(day, 'signals.json'), []).slice(-40).map((x) => ({ id: x.id, sym: x.sym, setup: x.setup, label: x.label, firedNy: x.firedNy, accepted: x.accepted, why: x.why, score: x.score, p1: x.plan.targets[0].prob, ev: x.plan.ev, entry: x.plan.entry, sim: x.sim ? { r: x.sim.r, best: x.sim.best, reason: x.sim.reason } : null, ...(x.sim && sigUsd(x) != null ? { usd: +sigUsd(x).toFixed(2) } : {}) })),
     history,
     stats: { today: rt.recs ? rt.recs.stats() : null, week: weekStats(day), targetUsd: +(cfg.capital * 0.01).toFixed(2), capital: cfg.capital },
     analyst: latestAnalystDay ? readJSON(dayRel(latestAnalystDay, 'analyst.json'), null) : null,

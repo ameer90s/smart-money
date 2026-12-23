@@ -8,12 +8,23 @@ import * as model from './model.js';
 import { STATES } from './regime.js';
 import { warn } from './log.js';
 import { ny } from './clock.js';
+import { CAP, usdNet, sigUsd } from './usd.js';
+export { usdNet, sigUsd };
 
 const CAUSE_AR = { noise: 'وقف داخل ضجيج السهم', ext: 'دخول ممتد بعد دفعة', market: 'السوق انعكس', late: 'اكتشاف متأخر', spread: 'سيولة أو سبريد', time: 'لم يتحرك (خروج بالوقت)', other: 'أخرى' };
 const FAIL_AR = { support4h: 'قرب دعم 4 ساعات', frame1h: 'اتجاه الساعة', prob: 'الاحتمال', ev: 'القيمة المتوقعة', rr: 'العائد للمخاطرة', cost: 'التكلفة', stop: 'وقف بعيد', spread: 'السبريد', ext: 'الامتداد', window: 'خارج الوقت', max: 'الحد اليومي', dailyLoss: 'حد الخسارة', cooldown: 'التهدئة', dup: 'تكرار', earnings: 'يوم أرباح', market: 'السوق هابط', shadow: 'نمط للمراقبة فقط', paused: 'نمط موقوف بقرارك', chase: 'مطاردة (السعر ارتفع بعد دخول المراقبة)', busy: 'صفقة مفتوحة', quality: 'جودة الإشارة (السوق واليومي)', probFloor: 'احتمال شبه معدوم', evFloor: 'قيمة متوقعة سيئة جداً' };
 
 // Arabic counted nouns: 3–10 take the plural, 11 and up the singular.
 const cn = (k, plural, singular) => `${k} ${k >= 3 && k <= 10 ? plural : singular}`;
+
+// 23 Dec 2026 (user): every figure the analyst reports AND judges on is net dollars at the fixed 1000$ size, not R
+// (see usd.js). R is kept only as a reference in brackets.
+// A lab row's net result in R (costs already taken off) → net dollars at 1000$.
+const labUsd = (netR, R, e) => (typeof netR === 'number' && R > 0 && e > 0 ? netR * (CAP() / e) * R : 0);
+const fu = (v, d = 2) => (v == null ? '—' : `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(d)}$`);
+const fr2 = (v) => (v == null ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(2)}R`);
+const meanOf = (v) => { const a = v.filter((x) => x != null); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; };
+const rnd = (v, d = 2) => (v == null ? null : +v.toFixed(d));
 
 export function classifyLoss(x) {
   const sim = x.sim || x.sip || {};
@@ -55,16 +66,17 @@ export function firstPerStockDay(sig) {
 // Costs are not in sim.r (no spread, no commission), so these filters are never judged as "rejecting winners" from it.
 const COST_FILTERS = new Set(['spread', 'cost', 'quality0']);
 
-// Per filter, on the deduped sample: what the signals it stopped would have earned (R, before costs), in both halves of the window.
+// Per filter, on the deduped sample: what the signals it stopped would have earned (net dollars at 1000$), in both halves of the window.
 // Verdict: "protects" if they lose, "rejects winners" only if they win in BOTH halves with n >= 10 and beat the accepted baseline.
 // Rules whose monitoring was stopped on 11 Dec 2026 (kept in the raw signal record only).
 export const RETIRED_RULES = new Set(['prob', 'ev']);
 export function filterAudit(sig, minN = 10) {
-  const rows = firstPerStockDay(sig.filter((s) => s.sim && typeof s.sim.r === 'number'));
+  const rows = firstPerStockDay(sig.filter((s) => s.sim && typeof s.sim.r === 'number' && sigUsd(s) != null));
   if (!rows.length) return [];
   const days = [...new Set(rows.map((s) => s.day))].sort();
   const cut = days[Math.floor(days.length / 2)];
-  const avg = (xs) => (xs.length ? xs.reduce((a, s) => a + s.sim.r, 0) / xs.length : null);
+  const avg = (xs) => meanOf(xs.map((s) => sigUsd(s)));
+  const avgR = (xs) => meanOf(xs.map((s) => s.sim.r));
   const accepted = rows.filter((s) => s.accepted !== false);
   const base = avg(accepted);
   const by = {};
@@ -74,7 +86,7 @@ export function filterAudit(sig, minN = 10) {
     const r = avg(a), r1 = avg(h1), r2 = avg(h2);
     let verdict = 'few';
     if (a.length >= minN) verdict = r < 0 ? 'protects' : (r1 > 0 && r2 > 0 && (base == null || r > base) && !COST_FILTERS.has(rule)) ? 'rejects' : 'unclear';
-    return { rule, n: a.length, avgR: +r.toFixed(2), reached1R: a.filter((s) => s.sim.mfe >= 1).length, h1: r1 == null ? null : +r1.toFixed(2), h2: r2 == null ? null : +r2.toFixed(2), n1: h1.length, n2: h2.length, verdict };
+    return { rule, n: a.length, avgUsd: rnd(r), avgR: rnd(avgR(a)), reached1R: a.filter((s) => s.sim.mfe >= 1).length, h1: rnd(r1), h2: rnd(r2), n1: h1.length, n2: h2.length, verdict };
   }).sort((x, y) => y.n - x.n);
 }
 
@@ -90,14 +102,15 @@ export const FACTORS = [
 ];
 function fr(s, k, i) { const v = s.frames && s.frames[k] ? s.frames[k][i] : null; return v === '1' ? true : v === '0' ? false : null; }
 
-// Per factor, on the deduped sample: average R with the factor vs without, in both halves of the window.
+// Per factor, on the deduped sample: average net dollars with the factor vs without, in both halves of the window.
 // "helps" only when it is better in BOTH halves with at least 10 signals on each side; never applied by itself.
 export function factorAudit(sig, minN = 10) {
-  const rows = firstPerStockDay(sig.filter((s) => s.sim && typeof s.sim.r === 'number'));
+  const rows = firstPerStockDay(sig.filter((s) => s.sim && typeof s.sim.r === 'number' && sigUsd(s) != null));
   if (!rows.length) return [];
   const days = [...new Set(rows.map((s) => s.day))].sort();
   const cut = days[Math.floor(days.length / 2)];
-  const avg = (xs) => (xs.length ? xs.reduce((a, s) => a + s.sim.r, 0) / xs.length : null);
+  const avg = (xs) => meanOf(xs.map((s) => sigUsd(s)));
+  const avgR = (xs) => meanOf(xs.map((s) => s.sim.r));
   const out = [];
   for (const [name, f] of FACTORS) {
     const yes = rows.filter((s) => f(s) === true), no = rows.filter((s) => f(s) === false);
@@ -105,7 +118,7 @@ export function factorAudit(sig, minN = 10) {
     const d = (a, b) => (a.length >= minN / 2 && b.length >= minN / 2 ? avg(a) - avg(b) : null);
     const d1 = d(yes.filter((s) => s.day < cut), no.filter((s) => s.day < cut)), d2 = d(yes.filter((s) => s.day >= cut), no.filter((s) => s.day >= cut));
     const verdict = yes.length < minN || no.length < minN ? 'few' : d1 != null && d2 != null && d1 > 0 && d2 > 0 ? 'helps' : d1 != null && d2 != null && d1 < 0 && d2 < 0 ? 'hurts' : 'unclear';
-    out.push({ name, nYes: yes.length, nNo: no.length, rYes: +avg(yes).toFixed(2), rNo: +avg(no).toFixed(2), d1: d1 == null ? null : +d1.toFixed(2), d2: d2 == null ? null : +d2.toFixed(2), verdict });
+    out.push({ name, nYes: yes.length, nNo: no.length, uYes: rnd(avg(yes)), uNo: rnd(avg(no)), rYes: rnd(avgR(yes)), rNo: rnd(avgR(no)), d1: rnd(d1), d2: rnd(d2), verdict });
   }
   return out;
 }
@@ -125,6 +138,7 @@ export function entryAudit(sig) {
   const days = [...new Set(rows.map((s) => s.day))].sort(), cut = days[Math.floor(days.length / 2)];
   const rate = (xs) => (xs.length ? xs.filter((s) => s.entryOut === 'instant').length / xs.length : null);
   const avg = (xs) => (xs.length ? xs.reduce((a, s) => a + s.sim.r, 0) / xs.length : null);
+  const avgU = (xs) => meanOf(xs.map((s) => sigUsd(s)));
   const kinds = { instant: 0, reversal: 0, ran: 0, flat: 0 };
   for (const s of rows) kinds[s.entryOut] = (kinds[s.entryOut] || 0) + 1;
   const feats = [];
@@ -137,57 +151,62 @@ export function entryAudit(sig) {
     const d = (xs) => (hi(xs).length >= 8 && lo(xs).length >= 8 ? rate(hi(xs)) - rate(lo(xs)) : null);
     const d1 = d(have.filter((s) => s.day < cut)), d2 = d(have.filter((s) => s.day >= cut));
     const verdict = d1 != null && d2 != null && d1 <= -0.05 && d2 <= -0.05 ? 'protects' : d1 != null && d2 != null && d1 >= 0.05 && d2 >= 0.05 ? 'worsens' : 'unclear';
-    feats.push({ k, name, median: +med.toFixed(2), n: have.length, instantHi: +rate(hi(have)).toFixed(2), instantLo: +rate(lo(have)).toFixed(2), rHi: +avg(hi(have)).toFixed(2), rLo: +avg(lo(have)).toFixed(2), d1: d1 == null ? null : +d1.toFixed(2), d2: d2 == null ? null : +d2.toFixed(2), verdict });
+    feats.push({ k, name, median: +med.toFixed(2), n: have.length, instantHi: +rate(hi(have)).toFixed(2), instantLo: +rate(lo(have)).toFixed(2), rHi: +avg(hi(have)).toFixed(2), rLo: +avg(lo(have)).toFixed(2), uHi: rnd(avgU(hi(have))), uLo: rnd(avgU(lo(have))), d1: d1 == null ? null : +d1.toFixed(2), d2: d2 == null ? null : +d2.toFixed(2), verdict });
   }
   return { n: rows.length, kinds, instantRate: +rate(rows).toFixed(2), feats };
 }
 
-// Every way of exiting on the same entries, net of spread, against the live exit (sim.r). "better" = beats the live exit in both halves, 10+ entries each.
+// Every way of exiting on the same entries, in net dollars at 1000$ (spread and fees paid), against the live exit (sim.r).
+// "better" = more dollars than the live exit in both halves, 10+ entries each. Sorted by dollars.
 export const ARM_AR = { f1: 'خروج كامل عند 1R', f15: 'خروج كامل عند 1.5R', f2: 'خروج كامل عند 2R', f3: 'خروج كامل عند 3R', hold: 'إمساك حتى الإغلاق', trail: 'وقف متحرك (الحالي)', trailWide: 'وقف متحرك أوسع', trailTight: 'وقف متحرك أضيق', live: 'الإدارة الحالية (نصف عند الهدف 1)' };
 export function exitArmsAudit(sig) {
   const rows = firstPerStockDay(sig.filter((s) => s.sim && s.sim.arms && s.plan && s.plan.R > 0));
   if (rows.length < 5) return null;
   const days = [...new Set(rows.map((s) => s.day))].sort(), cut = days[Math.floor(days.length / 2)];
   const cost = (s) => (s.plan.spread || 0) / s.plan.R;
-  const val = (s, k) => (k === 'live' ? s.sim.r - cost(s) : typeof s.sim.arms[k] === 'number' ? s.sim.arms[k] - cost(s) : null);
-  const avg = (xs, k) => { const v = xs.map((s) => val(s, k)).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const rOf = (s, k) => (k === 'live' ? s.sim.r : typeof s.sim.arms[k] === 'number' ? s.sim.arms[k] : null);
+  const valR = (s, k) => { const r = rOf(s, k); return r == null ? null : r - cost(s); };
+  const val = (s, k) => sigUsd(s, rOf(s, k));
+  const avg = (xs, k) => meanOf(xs.map((s) => val(s, k)));
+  const avgR = (xs, k) => meanOf(xs.map((s) => valR(s, k)));
   const out = [];
   for (const k of ['live', 'f1', 'f15', 'f2', 'f3', 'hold', 'trail', 'trailWide', 'trailTight']) {
     const h1 = rows.filter((s) => s.day < cut), h2 = rows.filter((s) => s.day >= cut);
     const diff = (xs) => (xs.length >= 10 ? avg(xs, k) - avg(xs, 'live') : null);
     const d1 = diff(h1), d2 = diff(h2);
-    out.push({ arm: k, name: ARM_AR[k], n: rows.length, avgR: +avg(rows, k).toFixed(2), h1: avg(h1, k) == null ? null : +avg(h1, k).toFixed(2), h2: avg(h2, k) == null ? null : +avg(h2, k).toFixed(2), better: k !== 'live' && d1 != null && d2 != null && d1 > 0 && d2 > 0 });
+    out.push({ arm: k, name: ARM_AR[k], n: rows.length, avgUsd: rnd(avg(rows, k)), avgR: rnd(avgR(rows, k)), h1: rnd(avg(h1, k)), h2: rnd(avg(h2, k)), better: k !== 'live' && d1 != null && d2 != null && d1 > 0 && d2 > 0 });
   }
-  return out.sort((a, b) => b.avgR - a.avgR);
+  return out.sort((a, b) => b.avgUsd - a.avgUsd);
 }
 
 // Pullback entry vs the breakout entry, same signals (first per stock per day), net of spread charged on each entry's own risk.
-// "Per signal" counts an unfilled limit as 0R, so missed winners cost the pullback arms what they would have earned.
+// "Per signal" counts an unfilled limit as 0$, so missed winners cost the pullback arms what they would have earned.
+// Dollars at 1000$: a filled pullback buys more shares (lower price) on its own smaller stop.
 export const PB_AR = { 0.25: 'حد شراء أدنى بـ0.25R', 0.5: 'حد شراء أدنى بـ0.5R (منتصف المسافة)', 0.75: 'حد شراء أدنى بـ0.75R (قرب الوقف)' };
 export function entryTimingAudit(sig, minN = 10) {
   const rows = firstPerStockDay(sig.filter((s) => s.sim && s.sim.pb && s.sim.arms && s.plan && s.plan.R > 0));
   if (rows.length < minN) return null;
   const days = [...new Set(rows.map((s) => s.day))].sort(), cut = days[Math.floor(days.length / 2)];
-  const live = (s) => (typeof s.sim.arms.trail === 'number' ? s.sim.arms.trail : s.sim.r) - (s.plan.spread || 0) / s.plan.R;
-  const mean = (v) => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : null);
+  const liveR = (s) => (typeof s.sim.arms.trail === 'number' ? s.sim.arms.trail : s.sim.r);
+  const live = (s) => sigUsd(s, liveR(s));
+  const mean = (v) => meanOf(v);
   const out = [];
   for (const d of ['0.25', '0.5', '0.75']) {
     const pb = (s) => (s.sim.pb ? s.sim.pb[d] : null);
-    const val = (s) => { const x = pb(s); return x && x.filled && typeof x.r === 'number' ? x.r - (s.plan.spread || 0) / x.R : 0; };
+    const val = (s) => { const x = pb(s); return x && x.filled && typeof x.r === 'number' && x.R > 0 ? usdNet(x.r, x.R, s.plan.stop != null ? s.plan.stop + x.R : s.plan.entry, s.plan.spread || 0) : 0; };
     const filled = rows.filter((s) => pb(s) && pb(s).filled);
-    const winners = rows.filter((s) => live(s) >= 1), missed = winners.filter((s) => !(pb(s) && pb(s).filled));
+    const winners = rows.filter((s) => liveR(s) >= 1), missed = winners.filter((s) => !(pb(s) && pb(s).filled));
     const h1 = rows.filter((s) => s.day < cut), h2 = rows.filter((s) => s.day >= cut);
     const diff = (xs) => (xs.length >= minN ? mean(xs.map(val)) - mean(xs.map(live)) : null);
     const d1 = diff(h1), d2 = diff(h2);
-    out.push({ depth: +d, name: PB_AR[d], n: rows.length, filledPct: +(filled.length / rows.length).toFixed(2), avgFilled: filled.length ? +mean(filled.map(val)).toFixed(2) : null, perSignal: +mean(rows.map(val)).toFixed(2), live: +mean(rows.map(live)).toFixed(2), winners: winners.length, missedWinners: missed.length, d1: d1 == null ? null : +d1.toFixed(2), d2: d2 == null ? null : +d2.toFixed(2), better: d1 != null && d2 != null && d1 > 0 && d2 > 0 });
+    out.push({ depth: +d, name: PB_AR[d], n: rows.length, filledPct: +(filled.length / rows.length).toFixed(2), avgFilled: filled.length ? rnd(mean(filled.map(val))) : null, perSignal: rnd(mean(rows.map(val))), live: rnd(mean(rows.map(live))), winners: winners.length, missedWinners: missed.length, d1: d1 == null ? null : +d1.toFixed(2), d2: d2 == null ? null : +d2.toFixed(2), better: d1 != null && d2 != null && d1 > 0 && d2 > 0 });
   }
   return out;
 }
 
-// Simulated net dollars of a group of signals: result in R times the dollar risk at the stop (1000$ account sizing), minus the fixed fee.
-// The simulation has no spread cost, so rejected-for-spread groups look better here than they would trade.
+// Simulated net dollars of a group of signals at 1000$ a trade: the spread is paid once and the round-trip fee (usd.js).
 export function usdOf(list) {
-  const v = list.filter((s) => s.sim && typeof s.sim.r === 'number' && s.plan && s.plan.sizing).map((s) => { const z = s.plan.sizing, f = z.fees == null ? 2 : z.fees; return s.sim.r * (z.riskUsd - f) - f; });
+  const v = list.filter((s) => s.sim && typeof s.sim.r === 'number').map((s) => sigUsd(s)).filter((x) => x != null);
   return v.length ? { usd: +v.reduce((a, b) => a + b, 0).toFixed(1), avgUsd: +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(2) } : {};
 }
 export function filterCompare(sig) {
@@ -257,20 +276,20 @@ export function rulesReport(day) {
     if (u1 && closed.length > 1) bullets.push(u1);
     if (u2) bullets.push(u2);
     if (u10 && u10.bands.length > 1) bullets.push(`حسب مخاطرة الصفقة بالدولار (آخر 10 أيام): ${u10.bands.map((b) => `${b.hi >= 1e9 ? `فوق ${b.lo}$` : `${b.lo}–${b.hi}$`}: ${b.n} صفقات ${b.net >= 0 ? '+' : '−'}${Math.abs(b.net).toFixed(1)}$`).join(' · ')}.`); }
-  if (tracked.length) bullets.push(`توصيات للمراقبة فقط (ما دخلت الهدف): ${tracked.map((r) => `${r.sym} ${r.setup} ${r.result.r >= 0 ? '+' : ''}${r.result.r.toFixed(2)}R`).join(' · ')}.`);
+  if (tracked.length) bullets.push(`توصيات للمراقبة فقط (ما دخلت الحساب): ${tracked.map((r) => `${r.sym} ${r.setup} ${typeof r.result.net === 'number' ? fu(r.result.net) : fr2(r.result.r)}`).join(' · ')}.`);
   for (const r of closed.filter((x) => x.result.net < 0)) bullets.push(`سبب خسارة ${r.sym}: ${CAUSE_AR[classifyLoss(r)]}.`);
   const tMissed = today.sig.filter((s) => !s.accepted && s.sim && s.sim.t1);
-  if (tMissed.length) bullets.push(`فرص فاتت اليوم ووصلت الهدف 1: ${tMissed.slice(0, 4).map((s) => `${s.sym} (${(s.why || []).map((f) => FAIL_AR[f] || f).join('، ')})`).join(' · ')}.`);
+  if (tMissed.length) bullets.push(`فرص فاتت اليوم ووصلت الهدف 1: ${tMissed.slice(0, 4).map((s) => `${s.sym} ${fu(sigUsd(s))} (${(s.why || []).map((f) => FAIL_AR[f] || f).join('، ')})`).join(' · ')}.`);
   const tProf = today.sig.filter((s) => s.profile && s.profileSim);
-  if (tProf.length) bullets.push(`إشارات طابقت أفضل إعداد لنمطها (للمراقبة): ${tProf.slice(0, 5).map((s) => `${s.sym} ${s.setup} ${s.profileSim.r >= 0 ? '+' : ''}${s.profileSim.r.toFixed(2)}R`).join(' · ')}.`);
-  const tAll = today.sig.filter((s) => s.sim);
-  if (tAll.length) bullets.push(`إشارات اليوم ${tAll.length}: متوسط ${(tAll.reduce((a, s) => a + s.sim.r, 0) / tAll.length).toFixed(2)}R بالمحاكاة.`);
+  if (tProf.length) bullets.push(`إشارات طابقت أفضل إعداد لنمطها (للمراقبة): ${tProf.slice(0, 5).map((s) => `${s.sym} ${s.setup} ${fu(sigUsd(s, s.profileSim.r))}`).join(' · ')}.`);
+  const tAll = today.sig.filter((s) => s.sim && sigUsd(s) != null);
+  if (tAll.length) { const u = tAll.map((s) => sigUsd(s)); bullets.push(`إشارات اليوم ${tAll.length} (كل وحدة بـ1000$، بالمحاكاة بعد السبريد والعمولة): المتوسط ${fu(meanOf(u))} والمجموع ${fu(u.reduce((a, b) => a + b, 0), 1)}.`); }
 
   // Daily filter audit: which filters protect and which reject winners (deduped, two halves, never auto-applied).
   const rej = fa.filter((x) => x.verdict === 'rejects'), prot = fa.filter((x) => x.verdict === 'protects');
   if (fa.length) {
-    const fmt = (x) => `${FAIL_AR[x.rule] || x.rule} (${x.n}، ${x.avgR >= 0 ? '+' : ''}${x.avgR.toFixed(2)}R)`;
-    bullets.push(`تدقيق الفلاتر (أول إشارة لكل سهم باليوم، آخر ${recent(10).days.length} أيام): ${prot.length ? `تحمي: ${prot.slice(0, 5).map(fmt).join('، ')}` : 'ما في فلتر ثبت إنه يحمي'}${rej.length ? `. ترفض رابحة بالنصفين: ${rej.slice(0, 4).map(fmt).join('، ')}` : '. ما في فلتر ثبت إنه يرفض رابحة بالنصفين'}.`);
+    const fmt = (x) => `${FAIL_AR[x.rule] || x.rule} (${x.n}، ${fu(x.avgUsd)} للصفقة)`;
+    bullets.push(`تدقيق الفلاتر (أول إشارة لكل سهم باليوم، آخر ${recent(10).days.length} أيام، لو دخلناها بـ1000$): ${prot.length ? `تحمي: ${prot.slice(0, 5).map(fmt).join('، ')}` : 'ما في فلتر ثبت إنه يحمي'}${rej.length ? `. ترفض رابحة بالنصفين: ${rej.slice(0, 4).map(fmt).join('، ')}` : '. ما في فلتر ثبت إنه يرفض رابحة بالنصفين'}.`);
   }
   const ea = entryAudit(sig), xa = exitArmsAudit(sig), pa = entryTimingAudit(sig);
   if (ea) {
@@ -281,15 +300,15 @@ export function rulesReport(day) {
   }
   if (xa) {
     const best = xa[0], live = xa.find((x) => x.arm === 'live');
-    bullets.push(`الخروج على نفس الدخولات (${best.n}، بعد السبريد): الأفضل ${best.name} ${best.avgR >= 0 ? '+' : ''}${best.avgR.toFixed(2)}R مقابل الحالي ${live.avgR >= 0 ? '+' : ''}${live.avgR.toFixed(2)}R${xa.some((x) => x.better) ? `. تتفوق على الحالي بالنصفين: ${xa.filter((x) => x.better).map((x) => x.name).join('، ')}` : '. ما في طريقة تتفوق على الحالي بالنصفين'}.`);
+    bullets.push(`الخروج على نفس الدخولات (${best.n}، كل صفقة 1000$ بعد السبريد والعمولة): الأفضل ${best.name} ${fu(best.avgUsd)} للصفقة مقابل الحالي ${fu(live.avgUsd)}${xa.some((x) => x.better) ? `. تتفوق على الحالي بالنصفين: ${xa.filter((x) => x.better).map((x) => x.name).join('، ')}` : '. ما في طريقة تتفوق على الحالي بالنصفين'}.`);
   }
   if (pa) {
     const b = pa.reduce((x, y) => (y.perSignal > x.perSignal ? y : x));
-    bullets.push(`الدخول عند تراجع قريب من الوقف (${pa[0].n} إشارة، بعد السبريد): ${pa.map((x) => `${x.depth}R: ملأ ${Math.round(x.filledPct * 100)}%، ${x.perSignal >= 0 ? '+' : ''}${x.perSignal.toFixed(2)}R لكل إشارة`).join(' · ')} مقابل الدخول الحالي ${b.live >= 0 ? '+' : ''}${b.live.toFixed(2)}R. فات علينا ${b.missedWinners} من ${b.winners} رابحة (1R فأكثر) عند أفضلها${pa.some((x) => x.better) ? `. تتفوق بالنصفين: ${pa.filter((x) => x.better).map((x) => x.name).join('، ')}` : '. ما في عمق يتفوق بالنصفين'}.`);
+    bullets.push(`الدخول عند تراجع قريب من الوقف (${pa[0].n} إشارة، 1000$ بعد السبريد والعمولة): ${pa.map((x) => `${x.depth}R: ملأ ${Math.round(x.filledPct * 100)}%، ${fu(x.perSignal)} لكل إشارة`).join(' · ')} مقابل الدخول الحالي ${fu(b.live)}. فات علينا ${b.missedWinners} من ${b.winners} رابحة (1R فأكثر) عند أفضلها${pa.some((x) => x.better) ? `. تتفوق بالنصفين: ${pa.filter((x) => x.better).map((x) => x.name).join('، ')}` : '. ما في عمق يتفوق بالنصفين'}.`);
   }
   const fct = factorAudit(sig);
   if (fct.length) {
-    const fmt = (x) => `${x.name} (مع ${x.rYes >= 0 ? '+' : ''}${x.rYes.toFixed(2)}R، بدون ${x.rNo == null ? '—' : (x.rNo >= 0 ? '+' : '') + x.rNo.toFixed(2) + 'R'})`;
+    const fmt = (x) => `${x.name} (مع ${fu(x.uYes)}، بدون ${fu(x.uNo)} للصفقة)`;
     const h = fct.filter((x) => x.verdict === 'helps'), w = fct.filter((x) => x.verdict === 'hurts');
     bullets.push(`العوامل المسجلة: ${h.length ? `تفيد بالنصفين: ${h.slice(0, 4).map(fmt).join('، ')}` : 'ما في عامل ثبت إنه يفيد بالنصفين'}${w.length ? `. تضر بالنصفين: ${w.slice(0, 3).map(fmt).join('، ')}` : ''}.`);
   }
@@ -297,25 +316,25 @@ export function rulesReport(day) {
   if (qs.length >= 10) {
     const g = (k) => qs.filter((s) => (s.quality.score || 0) + (s.quality.unknown || 0) >= k);
     const a3 = g(3), b = qs.filter((s) => (s.quality.score || 0) + (s.quality.unknown || 0) < 3);
-    const m = (xs) => (xs.length ? (xs.reduce((a, s) => a + s.sim.r, 0) / xs.length).toFixed(2) : '—');
-    bullets.push(`جودة الإشارة: الكاملة (3 من 3) ${a3.length} إشارة متوسطها ${m(a3)}R، والأقل ${b.length} إشارة متوسطها ${m(b)}R.`);
+    const m = (xs) => fu(meanOf(xs.map((s) => sigUsd(s))));
+    bullets.push(`جودة الإشارة (1000$ للصفقة): الكاملة (3 من 3) ${a3.length} إشارة متوسطها ${m(a3)}، والأقل ${b.length} إشارة متوسطها ${m(b)}.`);
   }
 
   // Proposals with a what-if computed on recorded signals.
   const props = [];
   for (const x of fct.filter((y) => y.verdict === 'helps')) {
-    props.push({ id: `factor-${x.name}`, aspect: 'العوامل', text: `فكّر بإضافة شرط «${x.name}»`, why: `الإشارات معه أفضل منها بدونه في نصفي الفترة (${x.d1 >= 0 ? '+' : ''}${x.d1.toFixed(2)} و${x.d2 >= 0 ? '+' : ''}${x.d2.toFixed(2)}R) على ${x.nYes} مقابل ${x.nNo} إشارة`, effect: 'يقلل التوصيات ويرفع جودتها. لا يُطبّق تلقائياً: يحتاج تعديلاً مني بعد موافقتك' });
+    props.push({ id: `factor-${x.name}`, aspect: 'العوامل', text: `فكّر بإضافة شرط «${x.name}»`, why: `الإشارات معه أفضل منها بدونه في نصفي الفترة (${fu(x.d1)} و${fu(x.d2)} للصفقة بـ1000$) على ${x.nYes} مقابل ${x.nNo} إشارة`, effect: 'يقلل التوصيات ويرفع جودتها. لا يُطبّق تلقائياً: يحتاج تعديلاً مني بعد موافقتك' });
   }
   // Entry and exit proposals from the live audits (never applied by themselves; the change is made by hand after approval).
   if (ea) for (const f of ea.feats.filter((x) => x.verdict === 'protects')) props.push({ id: `entry-${f.k}`, aspect: 'الدخول', text: `اشترط «${f.name}» فوق ${f.median} قبل الدخول`, why: `الدخولات فوق ${f.median} انعكست فوراً ${Math.round(f.instantHi * 100)}% مقابل ${Math.round(f.instantLo * 100)}% تحته، وبنفس الاتجاه في نصفي الفترة (${f.d1} و${f.d2})`, effect: 'يقلل الانعكاس الفوري ويقلل عدد التوصيات' });
-  if (xa) for (const x of xa.filter((y) => y.better)) props.push({ id: `exit-${x.arm}`, aspect: 'الخروج', text: `جرّب «${x.name}» بدل الإدارة الحالية`, why: `على ${x.n} دخول، متوسطها ${x.avgR >= 0 ? '+' : ''}${x.avgR.toFixed(2)}R بعد السبريد، وتتفوق على الحالية في نصفي الفترة (${x.h1} و${x.h2})`, effect: 'يغيّر طريقة الخروج فقط. الدخول والفلاتر ما تتغير' });
-  const avgR = (xs) => (xs.length ? xs.reduce((a, s) => a + s.sim.r, 0) / xs.length : 0);
+  if (xa) for (const x of xa.filter((y) => y.better)) props.push({ id: `exit-${x.arm}`, aspect: 'الخروج', text: `جرّب «${x.name}» بدل الإدارة الحالية`, why: `على ${x.n} دخول، متوسطها ${fu(x.avgUsd)} للصفقة بـ1000$ بعد السبريد والعمولة، وتتفوق على الحالية في نصفي الفترة (${fu(x.h1)} و${fu(x.h2)})`, effect: 'يغيّر طريقة الخروج فقط. الدخول والفلاتر ما تتغير' });
+  const avgU = (xs) => meanOf(xs.map((s) => sigUsd(s))) || 0;
   if ((causes.noise || 0) / nL >= 0.35 && losers.length >= 8) props.push({ id: 'stop-floor', aspect: 'الوقف', text: 'ارفع أقل مسافة للوقف من 0.5 إلى 0.7 ATR 5د مع تقليل الكمية', why: `${Math.round((causes.noise / nL) * 100)}% من آخر ${cn(losers.length, 'خسائر', 'خسارة')} كانت «${CAUSE_AR.noise}»: السهم ضرب الوقف ورجع وصل الهدف 1`, effect: 'وقف أبعد شوي يتحمل ضجيج السهم، والكمية تقل عشان تبقى المخاطرة نفسها بالدولار' });
   if ((causes.ext || 0) / nL >= 0.25 && losers.length >= 8) props.push({ id: 'ext-max', aspect: 'الدخول', text: 'خفّض أقصى امتداد عن VWAP من 2.0 إلى 1.5 ATR', why: `${Math.round((causes.ext / nL) * 100)}% من آخر ${cn(losers.length, 'خسائر', 'خسارة')} كانت «${CAUSE_AR.ext}»: الدخول جا بعد ما السهم ارتفع كثير عن متوسطه`, effect: 'يرفض الدخول لما يكون السهم ممتد، ويقل عدد التوصيات المتأخرة' });
   // A relax proposal only when the filter's rejected signals (one per stock per day) won in both halves of the window and beat the accepted ones.
   // 11 Dec 2026: prob and ev are no longer tracked as hypotheses (the predEv record replaces them): no relax proposals for them.
   for (const f of fa.filter((x) => x.verdict === 'rejects' && !RETIRED_RULES.has(x.rule))) {
-    props.push({ id: `relax-${f.rule}`, aspect: f.rule === 'window' ? 'التوقيت' : f.rule === 'prob' || f.rule === 'ev' ? 'الاحتمال' : 'الاكتشاف', text: `راجع شرط «${FAIL_AR[f.rule] || f.rule}»: يرفض إشارات رابحة`, why: `${cn(f.n, 'إشارات', 'إشارة')} مرفوضة (أول إشارة لكل سهم باليوم) متوسطها ${f.avgR >= 0 ? '+' : ''}${f.avgR.toFixed(2)}R، ورابحة في نصفي الفترة (${f.h1 >= 0 ? '+' : ''}${f.h1.toFixed(2)} و${f.h2 >= 0 ? '+' : ''}${f.h2.toFixed(2)})`, effect: 'تخفيف هالشرط يزيد التوصيات. يُطبّق فقط بموافقتك، ونقيسه بعدها' });
+    props.push({ id: `relax-${f.rule}`, aspect: f.rule === 'window' ? 'التوقيت' : f.rule === 'prob' || f.rule === 'ev' ? 'الاحتمال' : 'الاكتشاف', text: `راجع شرط «${FAIL_AR[f.rule] || f.rule}»: يرفض إشارات رابحة`, why: `${cn(f.n, 'إشارات', 'إشارة')} مرفوضة (أول إشارة لكل سهم باليوم) متوسطها ${fu(f.avgUsd)} للصفقة بـ1000$، ورابحة في نصفي الفترة (${fu(f.h1)} و${fu(f.h2)})`, effect: 'تخفيف هالشرط يزيد التوصيات. يُطبّق فقط بموافقتك، ونقيسه بعدها' });
   }
   // Pause proposals only for setups that can recommend. A one-target setup is judged on its
   // average result (time exits included), not on how often it reaches the target.
@@ -323,7 +342,7 @@ export function rulesReport(day) {
   for (const s of DEFAULTS.recSetups || []) {
     if ((DEFAULTS.fixedR || {})[s]) {
       const ex = model.expectancy(s);
-      if (ex.n >= 30 && ex.ev < 0) props.push({ id: `pause-${s}`, aspect: 'النمط', text: `أوقف نمط ${s} مؤقتاً`, why: `متوسط النتيجة ${ex.ev.toFixed(2)}R قبل العمولة على ${cn(ex.n, 'حالات', 'حالة')} (يشمل الخروج بالوقت)، يعني خاسر`, effect: 'ما يطلع توصيات من هالنمط لين يرجع متوسطه موجب' });
+      if (ex.n >= 30 && ex.ev < 0) props.push({ id: `pause-${s}`, aspect: 'النمط', text: `أوقف نمط ${s} مؤقتاً`, why: `متوسط النتيجة ${fr2(ex.ev)} قبل العمولة على ${cn(ex.n, 'حالات', 'حالة')} (يشمل الخروج بالوقت)، يعني خاسر`, effect: 'ما يطلع توصيات من هالنمط لين يرجع متوسطه موجب' });
     } else {
       const o = per[s];
       if (o && o.n >= 15 && o.t15 < 0.3) props.push({ id: `pause-${s}`, aspect: 'النمط', text: `أوقف نمط ${s} مؤقتاً`, why: `وصل 1.5R في ${Math.round(o.t15 * 100)}% بس من ${cn(o.n, 'حالات', 'حالة')}، والنمط اللي ما عنده أي ميزة يوصل تقريباً 40%`, effect: 'ما يطلع توصيات من هالنمط لين تتحسن أرقامه' });
@@ -332,7 +351,8 @@ export function rulesReport(day) {
   const byTod = {};
   for (const s of audited) (byTod[model.todBucket(s.minAfterOpen || 60)] = byTod[model.todBucket(s.minAfterOpen || 60)] || []).push(s);
   const TOD_AR = { open: 'أول 30 دقيقة', morning: 'الصباح', midday: 'منتصف اليوم', late: 'آخر الجلسة' };
-  for (const [k, xs] of Object.entries(byTod)) if (xs.length >= 10 && avgR(xs) < -0.2) props.push({ id: `tod-${k}`, aspect: 'التوقيت', text: `شدّد الشروط في ${TOD_AR[k]}`, why: `إشارات ${TOD_AR[k]} متوسطها ${avgR(xs).toFixed(2)}R على ${cn(xs.length, 'إشارات', 'إشارة')}، يعني خاسرة بالمتوسط`, effect: `توصيات أقل في ${TOD_AR[k]}، وتبقى بس الإشارات الأقوى` });
+  // -2$ a trade at 1000$ stands in for the old -0.2R (1R is about 10$ on the median stop).
+  for (const [k, xs] of Object.entries(byTod)) if (xs.length >= 10 && avgU(xs) < -2) props.push({ id: `tod-${k}`, aspect: 'التوقيت', text: `شدّد الشروط في ${TOD_AR[k]}`, why: `إشارات ${TOD_AR[k]} متوسطها ${fu(avgU(xs))} للصفقة بـ1000$ على ${cn(xs.length, 'إشارات', 'إشارة')}، يعني خاسرة بالمتوسط`, effect: `توصيات أقل في ${TOD_AR[k]}، وتبقى بس الإشارات الأقوى` });
 
   props.push(...tuneProposals());
   props.push(...dynProposals());
@@ -352,11 +372,11 @@ async function claudeReport(day, base) {
   const { recs, sig } = recent(5);
   const compact = {
     day, rules: base,
-    recs: recs.filter((r) => r.day === day).map((r) => ({ sym: r.sym, setup: r.setup, at: r.firedNy || (r.firedAt && ny(r.firedAt).hm), sector: r.snapshot && r.snapshot.feats && r.snapshot.feats.sector, quality: r.quality, frames: r.frames, brk: r.entry, entryOut: r.entryOut, arms: r.sip && r.sip.arms, entry: r.plan.entry, stop: r.plan.stop, t: r.plan.targets.map((x) => [x.price, x.prob]), result: r.result, sip: r.sip && { r: r.sip.r, mfe: r.sip.mfe, reason: r.sip.reason }, feats: r.snapshot && r.snapshot.feats })),
-    signals: sig.filter((s) => s.day === day && s.sim).slice(0, 40).map((s) => ({ sym: s.sym, setup: s.setup, at: s.firedNy, minAfterOpen: Math.round(s.minAfterOpen || 0), sector: s.feats && s.feats.sector, accepted: s.accepted, why: s.why, r: s.sim.r, mfe: s.sim.mfe, mae: s.sim.mae, ext: s.plan.ext, spreadR: s.plan.R ? +((s.plan.spread || 0) / s.plan.R).toFixed(2) : null, riskPct: s.plan.entry ? +((s.plan.R / s.plan.entry) * 100).toFixed(2) : null, regime: s.regime, quality: s.quality, frames: s.frames, brk: s.entry, entryOut: s.entryOut, arms: s.sim.arms })),
+    recs: recs.filter((r) => r.day === day).map((r) => ({ sym: r.sym, setup: r.setup, at: r.firedNy || (r.firedAt && ny(r.firedAt).hm), sector: r.snapshot && r.snapshot.feats && r.snapshot.feats.sector, quality: r.quality, frames: r.frames, brk: r.entry, entryOut: r.entryOut, arms: r.sip && r.sip.arms, armsUsd: r.sip && r.sip.arms ? Object.fromEntries(Object.entries(r.sip.arms).filter(([, v]) => typeof v === 'number').map(([k, v]) => [k, +sigUsd(r, v).toFixed(2)])) : null, entry: r.plan.entry, stop: r.plan.stop, t: r.plan.targets.map((x) => [x.price, x.prob]), result: r.result, sip: r.sip && { r: r.sip.r, mfe: r.sip.mfe, reason: r.sip.reason }, feats: r.snapshot && r.snapshot.feats })),
+    signals: sig.filter((s) => s.day === day && s.sim).slice(0, 40).map((s) => ({ sym: s.sym, setup: s.setup, at: s.firedNy, minAfterOpen: Math.round(s.minAfterOpen || 0), sector: s.feats && s.feats.sector, accepted: s.accepted, why: s.why, r: s.sim.r, mfe: s.sim.mfe, mae: s.sim.mae, ext: s.plan.ext, usd: sigUsd(s) == null ? null : +sigUsd(s).toFixed(2), usdPerR: s.plan.R && s.plan.entry ? +((CAP() / s.plan.entry) * s.plan.R).toFixed(2) : null, armsUsd: s.sim.arms ? Object.fromEntries(Object.entries(s.sim.arms).filter(([, v]) => typeof v === 'number').map(([k, v]) => [k, +sigUsd(s, v).toFixed(2)])) : null, spreadR: s.plan.R ? +((s.plan.spread || 0) / s.plan.R).toFixed(2) : null, riskPct: s.plan.entry ? +((s.plan.R / s.plan.entry) * 100).toFixed(2) : null, regime: s.regime, quality: s.quality, frames: s.frames, brk: s.entry, entryOut: s.entryOut, arms: s.sim.arms })),
     model: model.summary(),
   };
-  const prompt = `أنت محلل تداول يومي لأسهم أمريكية شرعية (شراء فقط). هذه بيانات اليوم من برنامج Smart Money بصيغة JSON.\nحلّل أسباب الخسارة والفرص الضائعة واقترح تحسينات في أي جانب (الاكتشاف، التوقيت، نمط الدخول، الوقف، الأهداف، الإدارة، القطاعات)، وليس فقط تشديد أو تخفيف الشروط. المقياس الأساسي هو الدولار الصافي بعد العمولة ونسبة متوسط الربح لمتوسط الخسارة بالدولار، وليس R وحده (الدولار لكل R يختلف بحسب بعد الوقف). اعتمد على الأرقام فقط ولا تخترع.\nمعنى الحقول: at = وقت الإشارة بتوقيت نيويورك، minAfterOpen = دقائق بعد الافتتاح، sector = القطاع، quality = عوامل الجودة (mkt السوق ليس هابطاً، daily فوق EMA50 اليومي، news عدد الأخبار في 24 ساعة وهو عدد وليس اتجاه الخبر)، frames = اتجاه الفريمات (كل فريم حرفان: الأول السعر فوق المتوسط السريع، الثاني السريع فوق البطيء، والشرطة = بيانات ناقصة)، brk = وصف شمعة الاختراق عند الإشارة، entryOut = كيف انتهى الدخول (instant انعكاس فوري، reversal انعكاس بعد ربح بسيط، ran وصل 1R، flat)، arms = ناتج كل طريقة خروج بالـR قبل السبريد (f1 وf15 وf2 وf3 خروج كامل عند ذلك الهدف، hold حتى الإغلاق، trail* وقف متحرك)، audits = تدقيقات جاهزة بنصفي الفترة.\nتركيز هذا الأسبوع: (1) وقت الدخول والاكتشاف المبكر لتجنب الانعكاس الفوري قبل الهدف الأول، (2) حساب الأهداف وطرق الخروج. لا تقترح تأخير الدخول أو انتظار تثبيت السعر (جُرّب ونتيجته معروفة وسيئة). لكل مشكلة تذكرها اقترح حلاً محدداً قابلاً للقياس بالأرقام، وقل أي حقل أو نمط يتأثر.\nأرجع JSON فقط بالشكل: {"bullets":["..."],"proposals":[{"aspect":"...","text":"...","why":"السبب بالأرقام","effect":"شو بيتغير لو انطبق"}]} باللهجة الخليجية المختصرة.\n\n${JSON.stringify(compact)}`;
+  const prompt = `أنت محلل تداول يومي لأسهم أمريكية شرعية (شراء فقط). هذه بيانات اليوم من برنامج Smart Money بصيغة JSON.\nحلّل أسباب الخسارة والفرص الضائعة واقترح تحسينات في أي جانب (الاكتشاف، التوقيت، نمط الدخول، الوقف، الأهداف، الإدارة، القطاعات)، وليس فقط تشديد أو تخفيف الشروط. كل صفقة بمبلغ ثابت 1000$. اكتب كل نتيجة ومتوسط ومقارنة بالدولار الصافي لكل صفقة 1000$ (بعد السبريد والعمولة)، واحكم على الأفضل والأسوأ بالدولار فقط. لا تكتب R إلا بين قوسين بعد الدولار عند الحاجة، لأن قيمة 1R بالدولار تختلف كثيراً بحسب بعد الوقف (usdPerR) فمتوسط R قد يعطي ترتيباً معاكساً للدولار. اعتمد على الأرقام فقط ولا تخترع ولا تحسب الدولار بنفسك: استخدم الحقول الجاهزة.\nمعنى الحقول: at = وقت الإشارة بتوقيت نيويورك، minAfterOpen = دقائق بعد الافتتاح، sector = القطاع، quality = عوامل الجودة (mkt السوق ليس هابطاً، daily فوق EMA50 اليومي، news عدد الأخبار في 24 ساعة وهو عدد وليس اتجاه الخبر)، frames = اتجاه الفريمات (كل فريم حرفان: الأول السعر فوق المتوسط السريع، الثاني السريع فوق البطيء، والشرطة = بيانات ناقصة)، brk = وصف شمعة الاختراق عند الإشارة، entryOut = كيف انتهى الدخول (instant انعكاس فوري، reversal انعكاس بعد ربح بسيط، ran وصل 1R، flat)، usd = صافي الإشارة بالدولار عند الخروج الحالي، usdPerR = قيمة 1R بالدولار لهذه الإشارة، armsUsd = صافي كل طريقة خروج بالدولار (f1 وf15 وf2 وf3 خروج كامل عند ذلك الهدف، hold حتى الإغلاق، trail* وقف متحرك)، arms = نفسها بالـR للمرجع فقط، result.net في التوصيات = الصافي الفعلي بالدولار، audits = تدقيقات جاهزة بنصفي الفترة وأرقامها بالدولار (avgUsd وh1 وh2 وd1 وd2 وperSignal وlive).\nتركيز هذا الأسبوع: (1) وقت الدخول والاكتشاف المبكر لتجنب الانعكاس الفوري قبل الهدف الأول، (2) حساب الأهداف وطرق الخروج. لا تقترح تأخير الدخول أو انتظار تثبيت السعر (جُرّب ونتيجته معروفة وسيئة). لكل مشكلة تذكرها اقترح حلاً محدداً قابلاً للقياس بالأرقام، وقل أي حقل أو نمط يتأثر.\nأرجع JSON فقط بالشكل: {"bullets":["..."],"proposals":[{"aspect":"...","text":"...","why":"السبب بالأرقام","effect":"شو بيتغير لو انطبق"}]} باللهجة الخليجية المختصرة.\n\n${JSON.stringify(compact)}`;
   try {
     // Sonnet 5.5: adaptive thinking at the configured effort (default high). 'disabled' and budget_tokens are rejected (400)
     // on this model. max_tokens covers thinking plus the answer, so it is generous.
@@ -413,15 +433,18 @@ export function strategyTable() {
   const cells = {};
   for (const s of sig) {
     const k = `${s.setup}|${s.regime}`;
-    const c = (cells[k] = cells[k] || { setup: s.setup, regime: s.regime, n: 0, reached1R: 0, wins: 0, sumR: 0 });
+    const c = (cells[k] = cells[k] || { setup: s.setup, regime: s.regime, n: 0, reached1R: 0, wins: 0, sumR: 0, sumU: 0, nU: 0 });
     c.n++; c.sumR += s.sim.r; if (s.sim.mfe >= 1) c.reached1R++; if (s.sim.r > 0) c.wins++;
+    { const u = sigUsd(s); if (u != null) { c.sumU += u; c.nU++; } }
   }
   const MIN_N = 20;
-  const rows = Object.values(cells).map((c) => ({ setup: c.setup, regime: c.regime, n: c.n, reached1R: Math.round((c.reached1R / c.n) * 100), win: Math.round((c.wins / c.n) * 100), avgR: +(c.sumR / c.n).toFixed(2) })).sort((a, b) => b.avgR - a.avgR);
+  // Ranked by net dollars a trade at 1000$ (23 Dec 2026); avgR stays as a reference.
+  const uOf = (c) => (c.nU ? +(c.sumU / c.nU).toFixed(2) : null);
+  const rows = Object.values(cells).map((c) => ({ setup: c.setup, regime: c.regime, n: c.n, reached1R: Math.round((c.reached1R / c.n) * 100), win: Math.round((c.wins / c.n) * 100), avgUsd: uOf(c), avgR: +(c.sumR / c.n).toFixed(2) })).sort((a, b) => (b.avgUsd ?? -1e9) - (a.avgUsd ?? -1e9));
   const best = {};
   for (const g of ['up', 'flat', 'down']) {
     const cand = rows.filter((r) => r.regime === g && r.n >= MIN_N);
-    best[g] = cand.length && cand[0].avgR > 0 ? { setup: cand[0].setup, n: cand[0].n, avgR: cand[0].avgR } : null;
+    best[g] = cand.length && cand[0].avgUsd > 0 ? { setup: cand[0].setup, n: cand[0].n, avgUsd: cand[0].avgUsd, avgR: cand[0].avgR } : null;
   }
   // The same table by the finer market state (trend up/down, sideways, choppy). Signals logged before the
   // state existed have none; they are only in the table above.
@@ -429,14 +452,15 @@ export function strategyTable() {
   for (const s of sig) {
     if (!s.state) continue;
     const k = `${s.setup}|${s.state}`;
-    const c = (stCells[k] = stCells[k] || { setup: s.setup, state: s.state, n: 0, reached1R: 0, wins: 0, sumR: 0 });
+    const c = (stCells[k] = stCells[k] || { setup: s.setup, state: s.state, n: 0, reached1R: 0, wins: 0, sumR: 0, sumU: 0, nU: 0 });
     c.n++; c.sumR += s.sim.r; if (s.sim.mfe >= 1) c.reached1R++; if (s.sim.r > 0) c.wins++;
+    { const u = sigUsd(s); if (u != null) { c.sumU += u; c.nU++; } }
   }
-  const stRows = Object.values(stCells).map((c) => ({ setup: c.setup, state: c.state, n: c.n, reached1R: Math.round((c.reached1R / c.n) * 100), win: Math.round((c.wins / c.n) * 100), avgR: +(c.sumR / c.n).toFixed(2) })).sort((a, b) => b.avgR - a.avgR);
+  const stRows = Object.values(stCells).map((c) => ({ setup: c.setup, state: c.state, n: c.n, reached1R: Math.round((c.reached1R / c.n) * 100), win: Math.round((c.wins / c.n) * 100), avgUsd: uOf(c), avgR: +(c.sumR / c.n).toFixed(2) })).sort((a, b) => (b.avgUsd ?? -1e9) - (a.avgUsd ?? -1e9));
   const bestState = {};
   for (const g of ['trendUp', 'trendDown', 'range', 'choppy']) {
     const cand = stRows.filter((r) => r.state === g && r.n >= MIN_N);
-    bestState[g] = cand.length && cand[0].avgR > 0 ? { setup: cand[0].setup, n: cand[0].n, avgR: cand[0].avgR } : null;
+    bestState[g] = cand.length && cand[0].avgUsd > 0 ? { setup: cand[0].setup, n: cand[0].n, avgUsd: cand[0].avgUsd, avgR: cand[0].avgR } : null;
   }
   return { at: Date.now(), minN: MIN_N, rows, best, stateRows: stRows, bestState };
 }
@@ -445,7 +469,7 @@ export function strategyTable() {
 // current exit on the newer ones (out of sample), net of costs. Needs lab rows that carry the market state
 // ('st'), which exist from the first lab run after the state was added. Proposals only; the user approves.
 export function tuneProposals(opts = {}) {
-  const { minTrain = 40, minTest = 20, margin = 0.05 } = opts;
+  const { minTrain = 40, minTest = 20, margin = 0.5 } = opts; // margin in dollars a trade at 1000$
   const lab = readJSON('lab/trades-latest.json', null);
   if (!lab || !Array.isArray(lab.rows) || !lab.testFrom) return [];
   const cells = {};
@@ -455,7 +479,7 @@ export function tuneProposals(opts = {}) {
   }
   // lab exit results are gross R; take off fees and spread (in R of this row's own stop) so every figure is net
   const costR = (r) => (r.R > 0 && r.e ? (2 * DEFAULTS.feePerSide / Math.max(1, DEFAULTS.capital / r.e) + (r.sp || 0.01)) / r.R : 0);
-  const mean = (xs, f) => xs.reduce((a, r) => a + r.x[f] - costR(r), 0) / xs.length;
+  const mean = (xs, f) => xs.reduce((a, r) => a + labUsd(r.x[f] - costR(r), r.R, r.e), 0) / xs.length; // net $ a trade at 1000$
   const out = [];
   for (const [key, xs] of Object.entries(cells)) {
     const [ty, st] = key.split('|');
@@ -471,9 +495,9 @@ export function tuneProposals(opts = {}) {
     out.push({
       id: `tune-${ty}-${st}-${best}`, aspect: 'النمط وشكل السوق',
       text: `في سوق «${STATE_NAMES_AR[st] || st}» غيّر خروج ${ty} من «${EXIT_FAMILY_AR[cur]}» إلى «${EXIT_FAMILY_AR[best]}»`,
-      why: `الأفضل على الجلسات القديمة (${tr.length} صفقة): ${mean(tr, best).toFixed(2)}R مقابل ${mean(tr, cur).toFixed(2)}R. وعلى الجلسات الأحدث (${te.length} صفقة، خارج العينة): ${mean(te, best).toFixed(2)}R مقابل ${mean(te, cur).toFixed(2)}R بعد العمولة`,
+      why: `الأفضل على الجلسات القديمة (${tr.length} صفقة): ${fu(mean(tr, best))} للصفقة بـ1000$ مقابل ${fu(mean(tr, cur))}. وعلى الجلسات الأحدث (${te.length} صفقة، خارج العينة): ${fu(mean(te, best))} مقابل ${fu(mean(te, cur))} بعد السبريد والعمولة`,
       effect: `إذا انطبق، ${ty} في هذا الشكل من السوق يخرج بـ«${EXIT_FAMILY_AR[best]}». غيره ما يتغير، وتقدر ترجعه برفض الاقتراح`,
-      by: 'rules', gain: +gain.toFixed(3), expect: +mean(te, best).toFixed(3),
+      by: 'rules', unit: 'usd', gain: +gain.toFixed(3), expect: +mean(te, best).toFixed(3),
     });
   }
   return out.sort((a, b) => b.gain - a.gain).slice(0, 6);
@@ -484,7 +508,7 @@ export function tuneProposals(opts = {}) {
 // Shrinkage: a cell's mean is pulled toward the pooled mean of its setup (weight n/(n+k)) so small cells cannot
 // win on noise. Bounds are the grid itself. Proposals only; the user approves each.
 export function dynProposals(opts = {}) {
-  const { minTrain = 40, minTest = 20, margin = 0.05, shrinkK = 30 } = opts;
+  const { minTrain = 40, minTest = 20, margin = 0.5, shrinkK = 30 } = opts; // margin in dollars a trade at 1000$
   const lab = readJSON('lab/trades-latest.json', null);
   if (!lab || !Array.isArray(lab.rows) || !lab.testFrom) return [];
   const cap = DEFAULTS.capital, fee = 2 * DEFAULTS.feePerSide;
@@ -492,7 +516,7 @@ export function dynProposals(opts = {}) {
     const sa = DYN_STOPS[si], Rg = sa * r.a5;
     if (!(Rg > 0) || !r.e) return null;
     const cps = fee / Math.max(1, cap / r.e) + (r.sp || 0.01);
-    return r.g[si][ki] - cps / Rg;
+    return labUsd(r.g[si][ki] - cps / Rg, Rg, r.e); // net $ a trade at 1000$ on this grid stop
   };
   const ok = (r) => Array.isArray(r.g) && r.g.length === DYN_STOPS.length && r.a5 > 0;
   const rowsBy = {};
@@ -522,9 +546,9 @@ export function dynProposals(opts = {}) {
       out.push({
         id: `dyn-${ty}-${st}-s${String(S).replace('.', '_')}-k${String(K).replace('.', '_')}`, aspect: 'وقف وهدف ديناميكي',
         text: `في سوق «${STATE_NAMES_AR[st] || st}» خلّ وقف ${ty} ${S} ATR وهدفه ${K}R`,
-        why: `الأفضل على الجلسات القديمة (${tr.length} صفقة): ${pooled(best.si, best.ki, tr).toFixed(2)}R. وعلى الأحدث (${te.length} صفقة، خارج العينة): ${pooled(best.si, best.ki, te).toFixed(2)}R مقابل ${pooled(curS, curK, te).toFixed(2)}R للإعداد الحالي، بعد العمولة`,
+        why: `الأفضل على الجلسات القديمة (${tr.length} صفقة): ${fu(pooled(best.si, best.ki, tr))} للصفقة بـ1000$. وعلى الأحدث (${te.length} صفقة، خارج العينة): ${fu(pooled(best.si, best.ki, te))} مقابل ${fu(pooled(curS, curK, te))} للإعداد الحالي، بعد السبريد والعمولة`,
         effect: `${ty} في هذا الشكل من السوق يستخدم وقف ${S} ATR وهدف ${K}R بدل الإعداد الحالي. غيره ما يتغير`,
-        by: 'rules', gain: +gain.toFixed(3), expect: +pooled(best.si, best.ki, te).toFixed(3),
+        by: 'rules', unit: 'usd', gain: +gain.toFixed(3), expect: +pooled(best.si, best.ki, te).toFixed(3),
       });
     }
   }
@@ -546,11 +570,11 @@ export function dynFor(setupType, state) {
 // have, chosen from the lab rows. A tighter cap is proposed only when dropping the more extended trades raises the
 // net mean on the older sessions AND on the newer ones (out of sample), and keeps at least a third of the trades.
 export function extProposals(opts = {}) {
-  const { minTrain = 40, minTest = 20, margin = 0.05, caps = [0.5, 1, 1.5, 2, 3] } = opts;
+  const { minTrain = 40, minTest = 20, margin = 0.5, caps = [0.5, 1, 1.5, 2, 3] } = opts; // margin in dollars a trade at 1000$
   const lab = readJSON('lab/trades-latest.json', null);
   if (!lab || !Array.isArray(lab.rows) || !lab.testFrom) return [];
   const cap0 = DEFAULTS.extMaxAtr5, cap = DEFAULTS.capital, fee = 2 * DEFAULTS.feePerSide;
-  const net = (r) => { const R = r.R || 0; if (!(R > 0) || !r.e || typeof r.x?.mgmt !== 'number') return null; return r.x.mgmt - (fee / Math.max(1, cap / r.e) + (r.sp || 0.01)) / R; };
+  const net = (r) => { const R = r.R || 0; if (!(R > 0) || !r.e || typeof r.x?.mgmt !== 'number') return null; return labUsd(r.x.mgmt - (fee / Math.max(1, cap / r.e) + (r.sp || 0.01)) / R, R, r.e); };
   const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + net(b), 0) / xs.length : 0);
   const cells = {};
   for (const r of lab.rows) if (r.ty && r.st && typeof r.ext === 'number' && net(r) != null && r.ext <= cap0) (cells[`${r.ty}|${r.st}`] = cells[`${r.ty}|${r.st}`] || []).push(r);
@@ -571,9 +595,9 @@ export function extProposals(opts = {}) {
     out.push({
       id: `ext-${ty}-${st}-c${String(best.c).replace('.', '_')}`, aspect: 'حد الامتداد الديناميكي',
       text: `في سوق «${STATE_NAMES_AR[st] || st}» لا تدخل ${ty} إذا ابتعد السعر أكثر من ${best.c} ATR عن VWAP`,
-      why: `استبعاد الأبعد يرفع المتوسط ${best.gtr.toFixed(2)}R على الجلسات القديمة (${best.ntr} من ${tr.length}) و${best.gte.toFixed(2)}R على الأحدث خارج العينة (${best.nte} من ${te.length})، بعد العمولة`,
+      why: `استبعاد الأبعد يرفع المتوسط ${fu(best.gtr)} للصفقة بـ1000$ على الجلسات القديمة (${best.ntr} من ${tr.length}) و${fu(best.gte)} على الأحدث خارج العينة (${best.nte} من ${te.length})، بعد السبريد والعمولة`,
       effect: `${ty} في هذا الشكل من السوق يرفض الإشارات الأبعد من ${best.c} ATR (الحد الحالي ${cap0}). غيره ما يتغير`,
-      by: 'rules', gain: +best.gte.toFixed(3), expect: +(mean(te.filter((r) => r.ext <= best.c))).toFixed(3),
+      by: 'rules', unit: 'usd', gain: +best.gte.toFixed(3), expect: +(mean(te.filter((r) => r.ext <= best.c))).toFixed(3),
     });
   }
   return out.sort((a, b) => b.gain - a.gain).slice(0, 6);
@@ -591,10 +615,10 @@ export function extFor(setupType, state) {
 }
 
 // Dynamic confirmation per (setup, market state): how many minutes the price must keep closing above the trigger before
-// entering. Compared on every signal (a signal that fails the hold is skipped and counts as 0R), so a longer wait only
+// entering. Compared on every signal (a signal that fails the hold is skipped and counts as 0$), so a longer wait only
 // wins when the trades it filters out were worse than the entry price it costs. Older sessions pick, newer ones verify.
 export function confirmProposals(opts = {}) {
-  const { minTrain = 40, minTest = 20, margin = 0.05 } = opts;
+  const { minTrain = 40, minTest = 20, margin = 0.5 } = opts; // margin in dollars a trade at 1000$
   const lab = readJSON('lab/trades-latest.json', null);
   if (!lab || !Array.isArray(lab.rows) || !lab.testFrom) return [];
   const cap = DEFAULTS.capital, fee = 2 * DEFAULTS.feePerSide;
@@ -602,7 +626,7 @@ export function confirmProposals(opts = {}) {
     const c = r.cf[di];
     if (!c) return 0;
     const [g, R, e] = c;
-    return R > 0 ? g - (fee / Math.max(1, cap / e) + (r.sp || 0.01)) / R : 0;
+    return R > 0 ? labUsd(g - (fee / Math.max(1, cap / e) + (r.sp || 0.01)) / R, R, e) : 0;
   };
   const mean = (xs, di) => (xs.length ? xs.reduce((a, r) => a + net(r, di), 0) / xs.length : 0);
   const cells = {};
@@ -627,9 +651,9 @@ export function confirmProposals(opts = {}) {
     out.push({
       id: `confirm-${ty}-${st}-m${m}`, aspect: 'تأكيد الدخول الديناميكي',
       text: `في سوق «${STATE_NAMES_AR[st] || st}» انتظر ${m} دقيقة فوق نقطة الدخول قبل توصية ${ty}`,
-      why: `الانتظار يرفع المتوسط ${best.gtr.toFixed(2)}R على الجلسات القديمة (يثبت ${kept} من ${tr.length}) و${best.gte.toFixed(2)}R على الأحدث خارج العينة (${te.length} صفقة)، بعد العمولة، مع احتساب الإشارات اللي سقطت كصفر`,
+      why: `الانتظار يرفع المتوسط ${fu(best.gtr)} للصفقة بـ1000$ على الجلسات القديمة (يثبت ${kept} من ${tr.length}) و${fu(best.gte)} على الأحدث خارج العينة (${te.length} صفقة)، بعد السبريد والعمولة، مع احتساب الإشارات اللي سقطت كصفر`,
       effect: `${ty} في هذا الشكل من السوق ما يطلع توصية إلا بعد ما يثبت السعر ${m} دقيقة فوق الدخول. غيره ما يتغير`,
-      by: 'rules', gain: +best.gte.toFixed(3), expect: +mean(te, best.di).toFixed(3),
+      by: 'rules', unit: 'usd', gain: +best.gte.toFixed(3), expect: +mean(te, best.di).toFixed(3),
     });
   }
   return out.sort((a, b) => b.gain - a.gain).slice(0, 6);
@@ -713,7 +737,8 @@ export function monitorApproved(opts = {}) {
       if (d < from) continue;
       for (const s of readJSON(dayRel(d, 'signals.json'), [])) {
         if (!s.accepted || !s.sim || typeof s.sim.r !== 'number' || !tagOf(s).includes(p.id)) continue;
-        rs.push(s.sim.r - ((s.plan && s.plan.costR) || 0));
+        // proposals made from 23 Dec 2026 carry unit 'usd' (their promise is in dollars); older ones stay in R
+        if (p.unit === 'usd') { const u = sigUsd(s); if (u != null) rs.push(u); } else rs.push(s.sim.r - ((s.plan && s.plan.costR) || 0));
       }
     }
     const n = rs.length;
@@ -723,7 +748,7 @@ export function monitorApproved(opts = {}) {
     const promise = typeof p.expect === 'number' ? p.expect : 0;
     let verdict = 'collecting';
     if (n >= minN) verdict = avg < 0 && avg + se < promise ? 'weak' : 'ok';
-    out.push({ id: p.id, n, avg: +avg.toFixed(3), se: +se.toFixed(3), promise: +promise.toFixed(3), verdict });
+    out.push({ id: p.id, n, avg: +avg.toFixed(3), se: +se.toFixed(3), promise: +promise.toFixed(3), unit: p.unit === 'usd' ? 'usd' : 'R', verdict });
   }
   return out;
 }
@@ -734,13 +759,13 @@ export function applyMonitor(props = readJSON('proposals.json', [])) {
   const byId = Object.fromEntries(props.map((p) => [p.id, p]));
   for (const m of mon) {
     const p = byId[m.id];
-    p.live = { n: m.n, avg: m.avg, promise: m.promise, verdict: m.verdict, at: Date.now() };
+    p.live = { n: m.n, avg: m.avg, promise: m.promise, unit: m.unit, verdict: m.verdict, at: Date.now() };
     const rid = `revert-${m.id}`;
     if (m.verdict === 'weak' && !byId[rid]) {
       byId[rid] = {
         id: rid, aspect: 'مراجعة تعديل معتمد', status: 'new', by: 'rules', createdAt: Date.now(), target: m.id,
         text: `تراجع عن التعديل: ${p.text}`,
-        why: `بعد الاعتماد طلعت ${m.n} إشارة حية بمتوسط ${m.avg.toFixed(2)}R بعد العمولة (±${m.se.toFixed(2)})، والمختبر كان وعد بـ${m.promise.toFixed(2)}R`,
+        why: m.unit === 'usd' ? `بعد الاعتماد طلعت ${m.n} إشارة حية بمتوسط ${fu(m.avg)} للصفقة بـ1000$ بعد السبريد والعمولة (±${m.se.toFixed(2)}$)، والمختبر كان وعد بـ${fu(m.promise)}` : `بعد الاعتماد طلعت ${m.n} إشارة حية بمتوسط ${m.avg.toFixed(2)}R بعد العمولة (±${m.se.toFixed(2)})، والمختبر كان وعد بـ${m.promise.toFixed(2)}R`,
         effect: 'يرجع هذا النمط في هذا الشكل من السوق لإعداده السابق. غيره ما يتغير',
       };
     } else if (m.verdict === 'ok' && byId[rid] && byId[rid].status === 'new') {

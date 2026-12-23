@@ -15,7 +15,8 @@ const t = (name, fn) => { fn(); n++; console.log(`PASS  ${name}`); };
 
 // ---- lab rows: ORB15 in choppy (r2 best, beats mgmt out of sample), ORB15 in range (no real gain), ORB5 in trendUp (too few)
 const rows = [];
-const mk = (ty, st, d, x) => rows.push({ ty, st, d, x });
+// e and R give each row its dollar size (23 Dec 2026: proposals are judged in net dollars at 1000$): 20 shares, 1R = 20$.
+const mk = (ty, st, d, x) => rows.push({ ty, st, d, x, e: 50, R: 1 });
 for (let i = 0; i < 60; i++) mk('ORB15', 'choppy', `2026-08-${String(1 + (i % 20)).padStart(2, '0')}`, { mgmt: -0.1, r1: 0, r15: 0.05, r2: 0.2 });
 for (let i = 0; i < 30; i++) mk('ORB15', 'choppy', `2026-10-${String(1 + (i % 20)).padStart(2, '0')}`, { mgmt: -0.05, r1: 0, r15: 0.05, r2: 0.15 });
 for (let i = 0; i < 60; i++) mk('ORB15', 'range', `2026-08-${String(1 + (i % 20)).padStart(2, '0')}`, { mgmt: 0, r1: 0.01, r15: 0.02, r2: 0.1 });
@@ -30,7 +31,7 @@ t('tuning: proposes the exit that wins on older sessions and still beats the cur
   const ids = p.map((x) => x.id);
   assert.ok(ids.includes('tune-ORB15-choppy-r2'), ids.join());
   const one = p.find((x) => x.id === 'tune-ORB15-choppy-r2');
-  assert.match(one.why, /60|90/); assert.ok(one.gain >= 0.05);
+  assert.match(one.why, /60|90/); assert.match(one.why, /\$/); assert.ok(one.gain >= 0.5); assert.equal(one.unit, 'usd');
 });
 t('tuning: no proposal when the gain out of sample is too small, the cell is too small, or the current exit is the best', () => {
   const ids = tuneProposals().map((x) => x.id);

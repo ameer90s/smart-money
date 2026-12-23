@@ -45,7 +45,7 @@ t('entry card describes the signal bar', () => {
 });
 
 const days = Array.from({ length: 12 }, (_, i) => `2026-11-${String(10 + i).padStart(2, '0')}`);
-const mk = (day, i, hi, out, r, arms) => ({ day, sym: `S${day}${i}`, firedAt: i, accepted: true, plan: { R: 1, spread: 0.01 }, entry: { body: hi ? 0.9 : 0.3, closePos: 0.5 }, entryOut: out, sim: { r, mfe: 1, arms } });
+const mk = (day, i, hi, out, r, arms) => ({ day, sym: `S${day}${i}`, firedAt: i, accepted: true, plan: { R: 1, entry: 100, spread: 0.01 }, entry: { body: hi ? 0.9 : 0.3, closePos: 0.5 }, entryOut: out, sim: { r, mfe: 1, arms } });
 t('entry audit: a feature that cuts instant reversals in both halves protects', () => {
   const s = []; days.forEach((d) => { for (let i = 0; i < 4; i++) { s.push(mk(d, i, true, i === 0 ? 'instant' : 'ran', 0.5)); s.push(mk(d, i + 10, false, i < 3 ? 'instant' : 'ran', -0.5)); } });
   const a = entryAudit(s); const f = a.feats.find((x) => x.k === 'body');
@@ -61,6 +61,8 @@ t('exit audit: an arm that beats the live exit in both halves is flagged, net of
   const x = exitArmsAudit(s); const by = Object.fromEntries(x.map((r) => [r.arm, r]));
   assert.equal(by.hold.better, true); assert.equal(by.f1.better, false); assert.equal(x[0].arm, 'hold');
   assert.ok(Math.abs(by.hold.avgR - 0.89) < 0.011, `${by.hold.avgR}`); assert.ok(Math.abs(by.live.avgR - 0.19) < 0.011);
+  // dollars at 1000$: 10 shares, 1R = 10$, spread 0.1$ and fee 2$ → hold 0.9R = 6.90$, live 0.2R = −0.10$
+  assert.ok(Math.abs(by.hold.avgUsd - 6.9) < 0.011, `${by.hold.avgUsd}`); assert.ok(Math.abs(by.live.avgUsd + 0.1) < 0.011, `${by.live.avgUsd}`);
 });
 console.log(`${pass} entry/exit checks passed`);
 
@@ -91,9 +93,10 @@ t('pullback: the order expires after the window', () => {
   assert.equal(a[0.5].filled, false);
 });
 t('timing audit: unfilled counts as 0R; better only when both halves beat the live entry', () => {
-  const mk3 = (day, i, live, pb) => ({ day, sym: `Q${day}${i}`, firedAt: i, accepted: true, plan: { R: 1, spread: 0.01 }, sim: { r: live, mfe: 1, arms: { trail: live }, pb } });
+  const mk3 = (day, i, live, pb) => ({ day, sym: `Q${day}${i}`, firedAt: i, accepted: true, plan: { R: 1, entry: 100, stop: 99, spread: 0.01 }, sim: { r: live, mfe: 1, arms: { trail: live }, pb } });
   const s = [];
-  days.forEach((d) => { for (let i = 0; i < 4; i++) s.push(mk3(d, i, i === 0 ? 2 : -0.5, { 0.25: { filled: i !== 0, R: 0.75, r: i === 0 ? 0 : 0.3 }, 0.5: { filled: false }, 0.75: { filled: false } })); });
+  // live winner 3R so the live entry still makes money in dollars after the 2$ fee (an unfilled order is 0$, a fee-paying loser is not)
+  days.forEach((d) => { for (let i = 0; i < 4; i++) s.push(mk3(d, i, i === 0 ? 3 : -0.5, { 0.25: { filled: i !== 0, R: 0.75, r: i === 0 ? 0 : 0.3 }, 0.5: { filled: false }, 0.75: { filled: false } })); });
   const x = entryTimingAudit(s); const by = Object.fromEntries(x.map((r) => [r.depth, r]));
   assert.equal(by[0.5].perSignal, 0); assert.equal(by[0.5].better, false);
   assert.equal(by[0.25].missedWinners, days.length); assert.ok(by[0.25].filledPct === 0.75);

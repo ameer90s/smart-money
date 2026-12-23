@@ -27,13 +27,14 @@ assert.equal(q.parts.daily, null); assert.ok(q.ok(2)); console.log('PASS short h
 assert.equal(DEFAULTS.onePerStockDay, true); assert.equal(DEFAULTS.minQuality, 2); console.log('PASS config');
 
 // Filter audit: dedup per stock/day, verdicts need n and both halves.
-const mk = (day, sym, r, why, at = 1) => ({ day, sym, firedAt: at, accepted: !why, why: why ? [why] : undefined, sim: { r, mfe: r > 0 ? 1.2 : 0.3 } });
+const mk = (day, sym, r, why, at = 1) => ({ day, sym, firedAt: at, accepted: !why, why: why ? [why] : undefined, plan: { entry: 100, R: 1, spread: 0 }, sim: { r, mfe: r > 0 ? 1.2 : 0.3 } }); // 1000$: 10 shares, 1R = 10$, fee 2$
 const days = Array.from({ length: 12 }, (_, i) => `2026-11-${String(10 + i).padStart(2, '0')}`);
 const sig = [];
 days.forEach((d, i) => { sig.push(mk(d, 'AAA', -0.4)); sig.push(mk(d, 'BBB', 0.5, 'prob')); sig.push(mk(d, 'CCC', -0.6, 'ev')); sig.push(mk(d, 'BBB', -5, 'prob', 2)); });
 assert.equal(firstPerStockDay(sig).length, days.length * 3); console.log('PASS dedup keeps the first signal per stock/day');
 const fa = Object.fromEntries(filterAudit(sig).map((x) => [x.rule, x]));
 assert.equal(fa.prob.verdict, 'rejects'); assert.equal(fa.prob.n, 12); assert.equal(fa.ev.verdict, 'protects'); console.log('PASS verdicts');
+assert.equal(fa.prob.avgUsd, 3); assert.equal(fa.ev.avgUsd, -8); console.log('PASS filter audit is in net dollars at 1000$ (0.5R → +3$, −0.6R → −8$)');
 const one = filterAudit([mk(days[0], 'ZZZ', 0.9, 'prob')]);
 assert.equal(one[0].verdict, 'few'); console.log('PASS small sample is not judged');
 const flip = []; days.forEach((d, i) => flip.push(mk(d, 'QQQ' + i, i < 6 ? 1 : -0.5, 'prob')));
@@ -62,7 +63,7 @@ f = frameAlign({ rth: m1.slice(0, 12), hourly: [], day: '2026-12-04', prev5: Arr
 assert.notEqual(f.f5, '--'); assert.notEqual(f.f15, '--'); console.log('PASS opening 5m/15m frames use the pre-market');
 
 // Factor audit
-const mk2 = (day, sym, r, fl) => ({ day, sym, firedAt: 1, accepted: false, why: ['prob'], sim: { r, mfe: 1 }, frames: { f5: fl, f15: '11', f1h: '11', f4h: '11' }, quality: { mkt: true, daily: true, news: 0 } });
+const mk2 = (day, sym, r, fl) => ({ day, sym, firedAt: 1, accepted: false, why: ['prob'], plan: { entry: 100, R: 1, spread: 0 }, sim: { r, mfe: 1 }, frames: { f5: fl, f15: '11', f1h: '11', f4h: '11' }, quality: { mkt: true, daily: true, news: 0 } });
 const sg = []; days.forEach((d, i) => { sg.push(mk2(d, 'Y' + i, 0.4, '11')); sg.push(mk2(d, 'N' + i, -0.3, '01')); });
 const fa2 = Object.fromEntries(factorAudit(sg).map((x) => [x.name, x]));
 assert.equal(fa2['5د: السعر فوق EMA9'].verdict, 'helps'); assert.equal(fa2['5د: EMA9 فوق EMA20'], undefined); console.log('PASS factor audit: helps in both halves; constant factors skipped');

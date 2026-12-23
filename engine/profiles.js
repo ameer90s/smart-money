@@ -3,6 +3,7 @@
 // bars and the result is kept in profiles.json. Profiles never issue recommendations.
 import { simulate } from './simulate.js';
 import { readJSON, writeJSON } from './store.js';
+import { sigUsd } from './usd.js';
 
 const STRUCTURAL = new Set(['stop', 'spread', 'ext']);
 
@@ -42,7 +43,8 @@ export function recordProfiles(cfg, signals) {
     if (!s.profile || !s.profileSim || !log[s.profile]) continue;
     const L = log[s.profile].trades;
     if (L.some((x) => x.id === s.id)) continue;
-    L.push({ id: s.id, day: s.day, sym: s.sym, t: s.firedNy, r: s.profileSim.r, reason: s.profileSim.reason, best: s.profileSim.best, accepted: !!s.accepted });
+    const usd = sigUsd(s, s.profileSim.r);
+    L.push({ id: s.id, day: s.day, sym: s.sym, t: s.firedNy, r: s.profileSim.r, ...(usd != null ? { usd: +usd.toFixed(2) } : {}), reason: s.profileSim.reason, best: s.profileSim.best, accepted: !!s.accepted });
     added++;
   }
   writeJSON('profiles.json', log);
@@ -54,7 +56,7 @@ export function profilesSummary(cfg) {
   return (cfg.profiles || []).map((p) => {
     const T = (log[p.id] && log[p.id].trades) || [];
     const n = T.length;
-    return { id: p.id, setup: p.setup, desc: p.desc, lab: p.lab, exit: p.exit, n, avgR: n ? +(T.reduce((a, x) => a + x.r, 0) / n).toFixed(3) : null, win: n ? +(T.filter((x) => x.r > 0).length / n).toFixed(3) : null, last: T.slice(-5) };
+    return { id: p.id, setup: p.setup, desc: p.desc, lab: p.lab, exit: p.exit, n, avgR: n ? +(T.reduce((a, x) => a + x.r, 0) / n).toFixed(3) : null, ...(() => { const u = T.filter((x) => typeof x.usd === 'number'); return u.length ? { avgUsd: +(u.reduce((a, x) => a + x.usd, 0) / u.length).toFixed(2), nUsd: u.length } : {}; })(), win: n ? +(T.filter((x) => x.r > 0).length / n).toFixed(3) : null, last: T.slice(-5) };
   });
 }
 

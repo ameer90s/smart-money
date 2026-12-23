@@ -11,10 +11,14 @@ t(u.bands.length === 2 && u.bands[0].n === 2, 'bands by dollar risk');
 t(usdStats([]) === null && usdStats([{ status: 'active' }]) === null, 'empty');
 t(usdStats([{ ...mk(5, 5), counted: false }]) === null, 'tracked-only ignored');
 import { usdOf, filterCompare } from '../engine/analyst.js';
-const sg = (r, risk, acc = true, why = []) => ({ day: '2026-12-01', sym: 'A' + r + risk, accepted: acc, why, sim: { r, mfe: Math.max(r, 0) }, plan: { sizing: { riskUsd: risk + 2, fees: 2 } } });
+const sg = (r, risk, acc = true, why = []) => ({ day: '2026-12-01', sym: 'A' + r + risk, accepted: acc, why, sim: { r, mfe: Math.max(r, 0) }, plan: { entry: 100, R: risk / 10, spread: 0, sizing: { riskUsd: risk + 2, fees: 2 } } }); // 10 shares at 1000$, 1R = risk $
 const u2 = usdOf([sg(1.5, 6.5), sg(-1, 24)]);
 t(Math.abs(u2.usd - ((1.5 * 6.5 - 2) + (-24 - 2))) < 0.11, 'simulated net dollars of a group');
 const fc = filterCompare([sg(1, 10, false, ['chase']), sg(-1, 10, true)]);
+import { sigUsd, usdNet } from '../engine/analyst.js';
+t(Math.abs(usdNet(2, 0.5, 50, 0.02) - (20 * 0.5 * 2 - 20 * 0.02 - 2)) < 1e-9, 'one result in dollars at 1000$: shares × R × r − spread − fee');
+t(Math.abs(sigUsd({ plan: { entry: 10, R: 0.059, spread: 0.01 }, sim: { r: 5.25 } }) - 27.975) < 1e-6, 'a tight stop makes a big R small in dollars (ASST 22 Dec: 5.25R ≈ 28$)');
+t(sigUsd({ plan: { entry: 0, R: 1 }, sim: { r: 1 } }) === null && sigUsd({ plan: { entry: 10, R: 1 }, sim: {} }) === null, 'no price or no result: no dollars');
 t(fc.find((x) => x.rule === 'chase').usd === 8 && fc.find((x) => x.rule === 'accepted').usd === -12, 'filter comparison carries dollars');
 import { usdStats as us } from '../engine/analyst.js';
 const trk = (net, risk) => ({ status: 'closed', counted: false, result: { net }, plan: { sizing: { riskUsd: risk + 2, fees: 2 } } });
