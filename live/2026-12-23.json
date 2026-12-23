@@ -100,14 +100,48 @@
    "real": {
     "entered": true,
     "entry": 44.3609,
-    "maxBuy": 44.745
+    "maxBuy": 44.745,
+    "x": {
+     "pct": -3.947,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1,
+     "reason": "stop",
+     "r1": false,
+     "stop1": true
+    },
+    "usd": -41.92,
+    "cmp": {
+     "step": -41.92,
+     "labProgram": -41.92,
+     "user": -17.45,
+     "full15": -41.92,
+     "stop15t3": -17.45
+    }
    },
    "stopPrice": 42.61,
    "targets": [
     48,
     50,
     52
-   ]
+   ],
+   "x": {
+    "pct": -3.999,
+    "hit": 0,
+    "stopped": true,
+    "closes": 1,
+    "reason": "stop",
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -42.44,
+   "cmp": {
+    "step": -42.55,
+    "labProgram": -42.44,
+    "user": -22.27,
+    "full15": -42.55,
+    "stop15t3": -22.27
+   }
   }
  ],
  "signals": [
@@ -128,7 +162,8 @@
    "why": [
     "price",
     "support"
-   ]
+   ],
+   "usd": 4.72
   },
   {
    "sym": "AGLT",
@@ -146,7 +181,8 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "usd": 5.42
   },
   {
    "sym": "PPTA",
@@ -165,7 +201,8 @@
    "why": [
     "price",
     "support"
-   ]
+   ],
+   "usd": -12.5
   },
   {
    "sym": "SPCX",
@@ -184,7 +221,8 @@
    "why": [
     "support",
     "atr"
-   ]
+   ],
+   "usd": -4.25
   },
   {
    "sym": "SA",
@@ -204,7 +242,8 @@
     "price",
     "support",
     "atr"
-   ]
+   ],
+   "usd": 4.75
   },
   {
    "sym": "FTAI",
@@ -223,7 +262,8 @@
    "why": [
     "support",
     "atr"
-   ]
+   ],
+   "usd": 1.81
   },
   {
    "sym": "PPTA",
@@ -249,7 +289,7 @@
    ]
   }
  ],
- "settled": false,
+ "settled": true,
  "bounce": [
   {
    "sym": "AGLT",
@@ -261,5 +301,6 @@
   }
  ],
  "lastLoopAt": "2026-12-23T20:34:39.746Z",
- "lastLoopSec": 5
+ "lastLoopSec": 5,
+ "settledAt": "2026-12-23T21:10:00.363Z"
 }

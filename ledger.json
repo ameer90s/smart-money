@@ -144,6 +144,68 @@
     "stop15t3": -17.41
    },
    "day": "2026-12-21"
+  },
+  {
+   "sym": "MP",
+   "ty": "ORB15",
+   "et": 9.87,
+   "fa": 1798037520000,
+   "seenAt": 1798037580621,
+   "lagMin": 1,
+   "e": 44.39,
+   "R": 1.775,
+   "sp": 0.02,
+   "a5": 1.7067,
+   "atrPct": 3.84,
+   "dS": 18.52,
+   "fails": [],
+   "livePrice": 44.3609,
+   "real": {
+    "entered": true,
+    "entry": 44.3609,
+    "maxBuy": 44.745,
+    "x": {
+     "pct": -3.947,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1,
+     "reason": "stop",
+     "r1": false,
+     "stop1": true
+    },
+    "usd": -41.92,
+    "cmp": {
+     "step": -41.92,
+     "labProgram": -41.92,
+     "user": -17.45,
+     "full15": -41.92,
+     "stop15t3": -17.45
+    }
+   },
+   "stopPrice": 42.61,
+   "targets": [
+    48,
+    50,
+    52
+   ],
+   "x": {
+    "pct": -3.999,
+    "hit": 0,
+    "stopped": true,
+    "closes": 1,
+    "reason": "stop",
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -42.44,
+   "cmp": {
+    "step": -42.55,
+    "labProgram": -42.44,
+    "user": -22.27,
+    "full15": -42.55,
+    "stop15t3": -22.27
+   },
+   "day": "2026-12-23"
   }
  ],
  "replay": [
