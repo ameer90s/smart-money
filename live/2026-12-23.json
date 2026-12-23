@@ -3,12 +3,53 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-23T11:45:54.119Z",
- "loops": 7,
- "seen": {},
+ "loops": 13,
+ "seen": {
+  "SA|ORB15": 1798037100000,
+  "AGLT|ORB15": 1798037100000
+ },
  "trades": [],
- "signals": [],
+ "signals": [
+  {
+   "sym": "SA",
+   "ty": "ORB15",
+   "et": 9.75,
+   "fa": 1798037100000,
+   "seenAt": 1798037160383,
+   "lagMin": 1,
+   "e": 23.5,
+   "R": 0.503,
+   "sp": 0.03,
+   "a5": 0.6977,
+   "atrPct": 2.97,
+   "dS": 3.41,
+   "fails": [],
+   "why": [
+    "price",
+    "support"
+   ]
+  },
+  {
+   "sym": "AGLT",
+   "ty": "ORB15",
+   "et": 9.75,
+   "fa": 1798037100000,
+   "seenAt": 1798037160383,
+   "lagMin": 1,
+   "e": 17.24,
+   "R": 0.754,
+   "sp": 0.01,
+   "a5": 0.6881,
+   "atrPct": 3.99,
+   "dS": 15.48,
+   "fails": [],
+   "why": [
+    "price"
+   ]
+  }
+ ],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-23T14:42:01.524Z",
+ "lastLoopAt": "2026-12-23T14:48:01.780Z",
  "lastLoopSec": 1
 }
