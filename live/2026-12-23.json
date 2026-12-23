@@ -3,12 +3,109 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-23T11:45:54.119Z",
- "loops": 13,
+ "loops": 18,
  "seen": {
   "SA|ORB15": 1798037100000,
-  "AGLT|ORB15": 1798037100000
+  "AGLT|ORB15": 1798037100000,
+  "PPTA|ORB15": 1798037400000,
+  "MP|ORB15": 1798037520000
  },
- "trades": [],
+ "trades": [
+  {
+   "sym": "MP",
+   "ty": "ORB15",
+   "et": 9.87,
+   "fa": 1798037520000,
+   "seenAt": 1798037580621,
+   "lagMin": 1,
+   "e": 44.39,
+   "R": 1.775,
+   "sp": 0.02,
+   "a5": 1.7067,
+   "atrPct": 3.84,
+   "dS": 18.52,
+   "fails": [],
+   "pl": {
+    "setup": "ORB15",
+    "label": "اختراق نطاق الافتتاح 15 د",
+    "entry": 44.39,
+    "maxBuy": 44.75,
+    "stop": 42.61,
+    "R": 1.775,
+    "rPct": 4,
+    "atr5": 1.707,
+    "stopAtr": 1.04,
+    "targets": [
+     {
+      "k": 1,
+      "price": 48,
+      "r": 2.03,
+      "pct": 8.13,
+      "why": "رقم صحيح",
+      "prob": 0.123,
+      "n": 521,
+      "netR": 1.97,
+      "netUsd": 79.3,
+      "ev": -0.69
+     },
+     {
+      "k": 2,
+      "price": 50,
+      "r": 3.16,
+      "pct": 12.64,
+      "why": "رقم صحيح",
+      "prob": 0.044,
+      "n": 521,
+      "netR": 3.1,
+      "netUsd": 124.34,
+      "ev": -0.88
+     },
+     {
+      "k": 3,
+      "price": 52,
+      "r": 4.29,
+      "pct": 17.14,
+      "why": "رقم صحيح",
+      "prob": 0.02,
+      "n": 521,
+      "netR": 4.23,
+      "netUsd": 169.38,
+      "ev": -0.96
+     }
+    ],
+    "expected": 1,
+    "ev": -0.69,
+    "exit": "scale",
+    "stopProb": 0.877,
+    "sizing": {
+     "shares": 22.52,
+     "cost": 999.66,
+     "riskUsd": 41.98,
+     "fees": 2
+    },
+    "costR": 0.061,
+    "spread": 0.02,
+    "ext": 0.74,
+    "ok": false,
+    "fails": [
+     "prob",
+     "ev"
+    ]
+   },
+   "livePrice": 44.3609,
+   "real": {
+    "entered": true,
+    "entry": 44.3609,
+    "maxBuy": 44.745
+   },
+   "stopPrice": 42.61,
+   "targets": [
+    48,
+    50,
+    52
+   ]
+  }
+ ],
  "signals": [
   {
    "sym": "SA",
@@ -46,10 +143,29 @@
    "why": [
     "price"
    ]
+  },
+  {
+   "sym": "PPTA",
+   "ty": "ORB15",
+   "et": 9.83,
+   "fa": 1798037400000,
+   "seenAt": 1798037460544,
+   "lagMin": 1,
+   "e": 17.11,
+   "R": 0.25,
+   "sp": 0.02,
+   "a5": 0.4679,
+   "atrPct": 2.73,
+   "dS": 1.11,
+   "fails": [],
+   "why": [
+    "price",
+    "support"
+   ]
   }
  ],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-23T14:48:01.780Z",
- "lastLoopSec": 1
+ "lastLoopAt": "2026-12-23T14:53:02.359Z",
+ "lastLoopSec": 2
 }
