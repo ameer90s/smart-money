@@ -1,1 +1,1 @@
-[{"sym":"AGLT","type":"DIP","trigger":15.39,"stop":14.9665,"inplay":true,"t":1798039740092,"until":1798039920092,"outcome":null}]
+[{"sym":"AGLT","type":"DIP","trigger":15.39,"stop":14.9665,"inplay":true,"t":1798039740092,"until":1798039920092,"outcome":"expired","endAt":1798039920387,"price":15.16},{"sym":"AGLT","type":"DIP","trigger":15.385,"stop":15.0189,"inplay":true,"t":1798040040062,"until":1798040220062,"outcome":"fired","endAt":1798040040730,"price":15.39}]
