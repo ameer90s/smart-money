@@ -3,9 +3,10 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-24T11:45:56.758Z",
- "loops": 49,
+ "loops": 55,
  "seen": {
-  "AGLT|ORB15": 1798123800000
+  "AGLT|ORB15": 1798123800000,
+  "MSTR|EMAX": 1798125960000
  },
  "trades": [],
  "signals": [
@@ -26,10 +27,29 @@
    "why": [
     "price"
    ]
+  },
+  {
+   "sym": "MSTR",
+   "ty": "EMAX",
+   "et": 10.43,
+   "fa": 1798125960000,
+   "seenAt": 1798126022043,
+   "lagMin": 1,
+   "e": 65.3,
+   "R": 0.622,
+   "sp": 0.02,
+   "a5": 1.0445,
+   "atrPct": 1.6,
+   "dS": 7.92,
+   "fails": [],
+   "why": [
+    "support",
+    "atr"
+   ]
   }
  ],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-24T15:24:02.864Z",
+ "lastLoopAt": "2026-12-24T15:30:03.435Z",
  "lastLoopSec": 1
 }
