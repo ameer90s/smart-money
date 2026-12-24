@@ -28,7 +28,8 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "usd": 5.41
   },
   {
    "sym": "MSTR",
@@ -47,7 +48,8 @@
    "why": [
     "support",
     "atr"
-   ]
+   ],
+   "usd": 5.69
   },
   {
    "sym": "AGLT",
@@ -65,7 +67,8 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "usd": 5.43
   },
   {
    "sym": "CYPH",
@@ -83,11 +86,13 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "usd": 4.48
   }
  ],
- "settled": false,
+ "settled": true,
  "bounce": [],
  "lastLoopAt": "2026-12-24T17:34:32.554Z",
- "lastLoopSec": 3
+ "lastLoopSec": 3,
+ "settledAt": "2026-12-24T18:10:00.311Z"
 }
