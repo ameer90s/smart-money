@@ -1,0 +1,152 @@
+{
+ "day": "2026-12-24",
+ "rules": "B-2026-12-19-live",
+ "scanned": 867,
+ "inPlay": 32,
+ "at": "2026-12-24T18:10:09.307Z",
+ "signals": [
+  {
+   "day": "2026-12-24",
+   "sym": "AGLT",
+   "ty": "ORB15",
+   "et": 9.83,
+   "fa": 1798123800000,
+   "e": 17.06,
+   "R": 0.709,
+   "sp": 0.01,
+   "a5": 0.8461,
+   "atrPct": 4.96,
+   "dS": 14.59,
+   "fails": [],
+   "b": false,
+   "why": [
+    "price"
+   ],
+   "x": {
+    "pct": 3.158,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 28.99,
+   "cmp": {
+    "step": 38.73,
+    "labProgram": 38.55,
+    "user": 5.41,
+    "full15": 12.41,
+    "stop15t3": 27.41
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "sym": "AGLT",
+   "ty": "EMAX",
+   "et": 10.83,
+   "fa": 1798127400000,
+   "e": 17.65,
+   "R": 0.46,
+   "sp": 0.01,
+   "a5": 0.5961,
+   "atrPct": 3.38,
+   "dS": 17.45,
+   "fails": [],
+   "b": false,
+   "why": [
+    "price"
+   ],
+   "x": {
+    "pct": 0.652,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "timestop",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 3.95,
+   "cmp": {
+    "step": 3.95,
+    "labProgram": 3.95,
+    "user": 5.43,
+    "full15": 12.43,
+    "stop15t3": 3.95
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "sym": "MSTR",
+   "ty": "EMAX",
+   "et": 10.43,
+   "fa": 1798125960000,
+   "e": 65.3,
+   "R": 0.622,
+   "sp": 0.02,
+   "a5": 1.0445,
+   "atrPct": 1.6,
+   "dS": 7.92,
+   "fails": [],
+   "b": false,
+   "why": [
+    "support",
+    "atr"
+   ],
+   "x": {
+    "pct": -0.953,
+    "hit": 0,
+    "stopped": true,
+    "closes": 1,
+    "reason": "stop",
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -11.84,
+   "cmp": {
+    "step": -11.8,
+    "labProgram": -11.84,
+    "user": 5.69,
+    "full15": -11.8,
+    "stop15t3": 6.42
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "sym": "CYPH",
+   "ty": "EMAX",
+   "et": 10.87,
+   "fa": 1798127520000,
+   "e": 13.17,
+   "R": 0.378,
+   "sp": 0.02,
+   "a5": 0.3872,
+   "atrPct": 2.94,
+   "dS": 25.12,
+   "fails": [],
+   "b": false,
+   "why": [
+    "price"
+   ],
+   "x": {
+    "pct": 5.453,
+    "hit": 1,
+    "stopped": false,
+    "closes": 1,
+    "reason": "trail",
+    "r1": true,
+    "stop1": false
+   },
+   "usd": 51.01,
+   "cmp": {
+    "step": 48.88,
+    "labProgram": 52.16,
+    "user": 4.48,
+    "full15": 11.48,
+    "stop15t3": 26.48
+   }
+  }
+ ],
+ "trades": [],
+ "bounce": []
+}

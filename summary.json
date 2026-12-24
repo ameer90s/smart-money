@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T18:10:00.314Z",
+ "at": "2026-12-24T18:10:09.309Z",
  "rules": {
   "version": "B-2026-12-19-live",
   "types": [
@@ -188,22 +188,22 @@
    }
   },
   "otherSignals": {
-   "n": 17,
-   "days": 3,
-   "t1First": 0.06,
+   "n": 21,
+   "days": 4,
+   "t1First": 0.1,
    "t2": 0,
    "t3": 0,
-   "stopBeforeT1": 0.53,
-   "reach1R": 0.41,
-   "stopFirst1R": 0.59,
-   "net": -89.75,
-   "perTrade": -5.28,
-   "win": 0.35,
-   "avgWin": 7.91,
-   "avgLoss": -12.47,
+   "stopBeforeT1": 0.48,
+   "reach1R": 0.48,
+   "stopFirst1R": 0.52,
+   "net": -17.64,
+   "perTrade": -0.84,
+   "win": 0.43,
+   "avgWin": 14.6,
+   "avgLoss": -12.42,
    "firstOfDay": {
-    "n": 3,
-    "net": 15.89
+    "n": 4,
+    "net": 44.88
    }
   }
  }
