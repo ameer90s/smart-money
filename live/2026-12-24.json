@@ -3,10 +3,12 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-24T11:45:56.758Z",
- "loops": 73,
+ "loops": 79,
  "seen": {
   "AGLT|ORB15": 1798123800000,
-  "MSTR|EMAX": 1798125960000
+  "MSTR|EMAX": 1798125960000,
+  "AGLT|EMAX": 1798127400000,
+  "CYPH|EMAX": 1798127520000
  },
  "trades": [],
  "signals": [
@@ -46,10 +48,46 @@
     "support",
     "atr"
    ]
+  },
+  {
+   "sym": "AGLT",
+   "ty": "EMAX",
+   "et": 10.83,
+   "fa": 1798127400000,
+   "seenAt": 1798127462947,
+   "lagMin": 1,
+   "e": 17.65,
+   "R": 0.46,
+   "sp": 0.01,
+   "a5": 0.5961,
+   "atrPct": 3.38,
+   "dS": 17.45,
+   "fails": [],
+   "why": [
+    "price"
+   ]
+  },
+  {
+   "sym": "CYPH",
+   "ty": "EMAX",
+   "et": 10.87,
+   "fa": 1798127520000,
+   "seenAt": 1798127582996,
+   "lagMin": 1,
+   "e": 13.17,
+   "R": 0.378,
+   "sp": 0.02,
+   "a5": 0.3872,
+   "atrPct": 2.94,
+   "dS": 25.12,
+   "fails": [],
+   "why": [
+    "price"
+   ]
   }
  ],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-24T15:48:04.110Z",
+ "lastLoopAt": "2026-12-24T15:54:04.240Z",
  "lastLoopSec": 1
 }
