@@ -3,7 +3,7 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-24T11:45:56.758Z",
- "loops": 67,
+ "loops": 73,
  "seen": {
   "AGLT|ORB15": 1798123800000,
   "MSTR|EMAX": 1798125960000
@@ -50,6 +50,6 @@
  ],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-24T15:42:03.892Z",
+ "lastLoopAt": "2026-12-24T15:48:04.110Z",
  "lastLoopSec": 1
 }
