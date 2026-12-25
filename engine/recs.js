@@ -1,5 +1,6 @@
 // Recommendations: guards, issuing, and managing each one until it closes (targets,
 // stop moved to break-even after target 1, time stop, forced close before the bell).
+import { STATE_AR } from './regime.js';
 import { DayCollection, readJSON, listDays, dayRel } from './store.js';
 import { now, ny, hmToMin, addDays, dowOf } from './clock.js';
 import { notify } from './notify.js';
@@ -183,6 +184,9 @@ function reasonsOf(it, plan, f, market) {
   else out.push({ k: 'البعد عن VWAP', v: `${plan.ext.toFixed(1)} ATR`, good: plan.ext <= 1.2 });
   out.push({ k: 'الوقف', v: `${plan.stopAtr.toFixed(1)} × ATR 5د`, good: true });
   if (market) out.push({ k: 'السوق SPY', v: `${market.spy.chg >= 0 ? '+' : ''}${market.spy.chg}% · ${market.spy.above ? 'فوق' : 'تحت'} VWAP`, good: market.regime !== 'down' });
+  // 25 Dec 2026 (user): the market state on the card. Marked good where the 90-day lab says this setup makes money in it
+  // (ORB15 only in an up trend; EMAX anywhere but a down trend; other setups: not a down trend).
+  if (market && market.state) out.push({ k: 'حالة السوق', v: STATE_AR[market.state] || market.state, good: plan.setup === 'ORB15' ? market.state === 'trendUp' : market.state !== 'trendDown' });
   if (market && market.sectors && it.sector && market.sectors[it.sector] != null) out.push({ k: `القطاع ${it.sector}`, v: `${market.sectors[it.sector] >= 0 ? '+' : ''}${market.sectors[it.sector]}% مقابل SPY`, good: market.sectors[it.sector] >= 0 });
   out.push({ k: 'السبريد مقابل R', v: `${(plan.spread * 100).toFixed(0)}¢ = ${Math.round((plan.spread / plan.R) * 100)}% من R`, good: plan.spread / plan.R < 0.1 });
   out.push({ k: 'الهدف 1 مقابل التكلفة', v: `${((plan.targets[0].price - plan.entry) * plan.sizing.shares / plan.sizing.fees).toFixed(1)} أضعاف العمولة`, good: true });
