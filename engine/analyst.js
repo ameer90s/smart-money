@@ -12,7 +12,7 @@ import { CAP, usdNet, sigUsd } from './usd.js';
 export { usdNet, sigUsd };
 
 const CAUSE_AR = { noise: 'وقف داخل ضجيج السهم', ext: 'دخول ممتد بعد دفعة', market: 'السوق انعكس', late: 'اكتشاف متأخر', spread: 'سيولة أو سبريد', time: 'لم يتحرك (خروج بالوقت)', other: 'أخرى' };
-const FAIL_AR = { support4h: 'قرب دعم 4 ساعات', frame1h: 'اتجاه الساعة', prob: 'الاحتمال', ev: 'القيمة المتوقعة', rr: 'العائد للمخاطرة', cost: 'التكلفة', stop: 'وقف بعيد', spread: 'السبريد', ext: 'الامتداد', window: 'خارج الوقت', max: 'الحد اليومي', dailyLoss: 'حد الخسارة', cooldown: 'التهدئة', dup: 'تكرار', earnings: 'يوم أرباح', market: 'السوق هابط', shadow: 'نمط للمراقبة فقط', paused: 'نمط موقوف بقرارك', chase: 'مطاردة (السعر ارتفع بعد دخول المراقبة)', busy: 'صفقة مفتوحة', quality: 'جودة الإشارة (السوق واليومي)', probFloor: 'احتمال شبه معدوم', evFloor: 'قيمة متوقعة سيئة جداً' };
+const FAIL_AR = { lowAtr: 'تذبذب ضعيف (ATR أقل من 1.5%)', support4h: 'قرب دعم 4 ساعات', frame1h: 'اتجاه الساعة', prob: 'الاحتمال', ev: 'القيمة المتوقعة', rr: 'العائد للمخاطرة', cost: 'التكلفة', stop: 'وقف بعيد', spread: 'السبريد', ext: 'الامتداد', window: 'خارج الوقت', max: 'الحد اليومي', dailyLoss: 'حد الخسارة', cooldown: 'التهدئة', dup: 'تكرار', earnings: 'يوم أرباح', market: 'السوق هابط', shadow: 'نمط للمراقبة فقط', paused: 'نمط موقوف بقرارك', chase: 'مطاردة (السعر ارتفع بعد دخول المراقبة)', busy: 'صفقة مفتوحة', quality: 'جودة الإشارة (السوق واليومي)', probFloor: 'احتمال شبه معدوم', evFloor: 'قيمة متوقعة سيئة جداً' };
 
 // Arabic counted nouns: 3–10 take the plural, 11 and up the singular.
 const cn = (k, plural, singular) => `${k} ${k >= 3 && k <= 10 ? plural : singular}`;

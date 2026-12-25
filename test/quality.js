@@ -67,3 +67,10 @@ const mk2 = (day, sym, r, fl) => ({ day, sym, firedAt: 1, accepted: false, why: 
 const sg = []; days.forEach((d, i) => { sg.push(mk2(d, 'Y' + i, 0.4, '11')); sg.push(mk2(d, 'N' + i, -0.3, '01')); });
 const fa2 = Object.fromEntries(factorAudit(sg).map((x) => [x.name, x]));
 assert.equal(fa2['5د: السعر فوق EMA9'].verdict, 'helps'); assert.equal(fa2['5د: EMA9 فوق EMA20'], undefined); console.log('PASS factor audit: helps in both halves; constant factors skipped');
+
+// 25 Dec 2026: the ATR condition defaults to 1.5% and can be switched off
+{
+  const { DEFAULTS } = await import('../engine/config.js');
+  assert.equal(DEFAULTS.minAtrPct, process.env.MIN_ATR_PCT ? Number(process.env.MIN_ATR_PCT) : 1.5);
+  console.log('PASS ATR condition: 5-minute ATR under 1.5% of the price is not recommended (MIN_ATR_PCT=0 turns it off)');
+}

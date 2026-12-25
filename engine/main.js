@@ -295,6 +295,10 @@ async function runDay(day, sess) {
       let sup4h = null;
       try { sup4h = supportDistPct(await hourlyBefore(it.sym, day), day, p.entry); } catch (e) { warn('support4h', e); }
       if (cfg.minSupportDistPct && sup4h != null && sup4h < cfg.minSupportDistPct) why.push('support4h');
+      // 25 Dec 2026: a quiet stock (5-minute ATR under 1.5% of the price) reverses at once far more often (lab 90 days: 33% of the
+      // quietest fifth vs 8% of the liveliest), so it is not recommended.
+      const atrPct = p.atr5 && p.entry ? (p.atr5 / p.entry) * 100 : null;
+      if (cfg.minAtrPct && atrPct != null && atrPct < cfg.minAtrPct) why.push('lowAtr');
       let entry = null;
       try { entry = entryCard(it.ctx, setup, { price: it.last, armedAt, now: t, watchedAt: it.addedAt || null }); } catch (e) { warn('entryCard', e); }
       const accepted = why.every((w) => SOFT.has(w));
