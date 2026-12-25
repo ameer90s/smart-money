@@ -71,6 +71,6 @@ export function proScalper(cfg, { plan, it, now }) {
   if (plan.spread / plan.entry * 100 > 0.2) fails.push('spread');
   if (t1.netUsd != null && t1.netUsd < cfg.proMinNetUsd) fails.push('netUsd');
   if (t1.netUsd != null && risk > 0 && t1.netUsd / risk < cfg.proMinNetRR) fails.push('netRR');
-  if (chase && (chase.pct > cfg.proChasePct || (chase.atr != null && chase.atr > cfg.proChaseAtr))) fails.push('chase');
+  if (chase && ((cfg.proChasePct != null && chase.pct > cfg.proChasePct) || (chase.atr != null && cfg.proChaseAtr != null && chase.atr > cfg.proChaseAtr))) fails.push('chase');
   return { pass: fails.length === 0, fails, chase };
 }

@@ -53,8 +53,12 @@ export const DEFAULTS = {
   chaseGate: true,
   proMinNetUsd: 2,        // net profit of target 1 after fees, USD
   proMinNetRR: 0.75,      // net target-1 profit / net loss at the stop
-  proChasePct: 0.8,       // entry price more than this % above the price when the name entered the watchlist
-  proChaseAtr: 0.5,       // ...or more than this many 5-minute ATRs above it
+  // 25 Dec 2026 (user: soften, don't cancel, and keep measuring): the % limit is off and the ATR limit goes from 0.5 to 2.
+  // Dec live, ORB15/EMAX under «11» + support 6%: the 0.8% / 0.5 ATR rule cut the flow to 0.8 trades a session (zero from
+  // 21 Dec) and its rejected signals were not losers on balance; the moves beyond ~2 ATR are the only ones it still stops.
+  // Env: CHASE_PCT (a number turns the % limit back on), CHASE_ATR.
+  proChasePct: process.env.CHASE_PCT ? Number(process.env.CHASE_PCT) : null, // entry price more than this % above the price when the name entered the watchlist (null = off)
+  proChaseAtr: Number(process.env.CHASE_ATR ?? 2),       // ...or more than this many 5-minute ATRs above it
   confirmSec: 20,         // price must hold above the trigger this long
   timeStopMin: 60,
   // S1.3 — from the walk-forward lab (31 Oct): only the dip setup showed an edge before costs.

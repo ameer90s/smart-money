@@ -12,7 +12,9 @@ t('clean signal passes and reports no chase', () => { const r = proScalper(cfg, 
 t('spread above 0.2% fails', () => assert.ok(proScalper(cfg, { plan: plan({ spread: 0.03 }), it: it(), now: 0 }).fails.includes('spread')));
 t('net target under 2$ fails', () => assert.ok(proScalper(cfg, { plan: plan({ targets: [{ netUsd: 1.5 }] }), it: it(), now: 0 }).fails.includes('netUsd')));
 t('net reward/risk under 0.75 fails', () => assert.ok(proScalper(cfg, { plan: plan({ targets: [{ netUsd: 8 }] }), it: it(), now: 0 }).fails.includes('netRR')));
-t('chase over 0.8% fails', () => { const r = proScalper(cfg, { plan: plan({ entry: 10.1, atr5: 2 }), it: it(), now: 0 }); assert.ok(r.fails.includes('chase')); assert.equal(r.chase.pct, 1); });
-t('chase over half an ATR fails even under 0.8%', () => { const r = proScalper(cfg, { plan: plan({ entry: 10.07, atr5: 0.1 }), it: it(), now: 0 }); assert.ok(r.fails.includes('chase')); });
+t('config (25 Dec): chase is softened, not cancelled: no % limit, 2 ATR', () => { assert.equal(cfg.proChasePct, null); assert.equal(cfg.proChaseAtr, 2); });
+t('a 1% run of 1 ATR now passes (it failed the old 0.8% / 0.5 ATR rule)', () => { const r = proScalper(cfg, { plan: plan({ entry: 10.1, atr5: 0.1 }), it: it(), now: 0 }); assert.ok(!r.fails.includes('chase')); assert.equal(r.chase.pct, 1); assert.equal(r.chase.atr, 1); });
+t('a run of more than 2 ATR still fails', () => { const r = proScalper(cfg, { plan: plan({ entry: 10.25, atr5: 0.1 }), it: it(), now: 0 }); assert.ok(r.fails.includes('chase')); });
+t('the old % limit comes back when set', () => { const r = proScalper({ ...cfg, proChasePct: 0.8 }, { plan: plan({ entry: 10.1, atr5: 2 }), it: it(), now: 0 }); assert.ok(r.fails.includes('chase')); });
 t('no watchlist price (lab) gives no chase and no chase failure', () => { const r = proScalper(cfg, { plan: plan(), it: null, now: 0 }); assert.equal(r.chase, null); assert.ok(!r.fails.includes('chase')); });
 console.log(`${n} tests`);
