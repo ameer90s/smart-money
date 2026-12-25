@@ -235,6 +235,16 @@ function fixedStopArms(bars, fillAt, p, a5, flatMs, timeStopMin) {
       out[k + suf] = [+(r * 1.5).toFixed(3), r >= (tg - E) / (E - stop) - 1e-9 ? 1 : 0];
     }
   }
+  // 25 Dec (user): the same with a +10$ net floor; keys end in "@10"
+  const floor10 = E + (12 + sh * (p.spread || 0.01)) / sh;
+  for (const k of ['min', 'near', 't1', 'a0_8', 'a1', 'a1_3', 'p2', 'p3']) {
+    const tg = Math.max(k === 'min' ? floor10 : T[k], floor10);
+    for (const [suf, tsm] of [['', timeStopMin], ['|d', 1e6]]) {
+      const r = simFixed(bars, fillAt, E, stop, tg, tsm, flatMs);
+      out[k + '@10' + suf] = [+(r * 1.5).toFixed(3), r >= (tg - E) / (E - stop) - 1e-9 ? 1 : 0];
+    }
+  }
+  out.fp10 = +((floor10 / E - 1) * 100).toFixed(2);
   out.tp = +((Math.max(T.t1, floor) / E - 1) * 100).toFixed(2); out.np = +((Math.max(T.near, floor) / E - 1) * 100).toFixed(2); out.fp = +((floor / E - 1) * 100).toFixed(2);
   return out;
 }
