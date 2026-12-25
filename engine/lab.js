@@ -220,6 +220,25 @@ function confTargets(bars, fillAt, p, a5, flatMs, timeStopMin, trail) {
   return out;
 }
 
+// 25 Dec experiment 2 (user): stop fixed 1.5% under the entry, everything sold at the first target, and that target never nets
+// less than +5$ on a 1000$ trade after the 2$ fee and the spread. fx[key] = [result in % of entry, 1 if the target was hit];
+// key = which first target (min = the +5$ floor itself, near = plan near target, t1 = plan target 1, aX = X five-minute ATRs,
+// pX = +X%), "|d" = held to the flat time instead of the 60-minute time stop.
+function fixedStopArms(bars, fillAt, p, a5, flatMs, timeStopMin) {
+  const E = p.entry, stop = E * (1 - 0.015), sh = 1000 / E, floor = E + (7 + sh * (p.spread || 0.01)) / sh;
+  const T = { min: floor, near: p.near ? p.near.price : E + 1.25 * p.R, t1: p.targets[0].price, a0_5: E + 0.5 * a5, a0_8: E + 0.8 * a5, a1: E + a5, a1_3: E + 1.3 * a5, p1: E * 1.01, p1_5: E * 1.015, p2: E * 1.02, p3: E * 1.03 };
+  const out = {};
+  for (const [k, t0] of Object.entries(T)) {
+    const tg = Math.max(t0, floor);
+    for (const [suf, tsm] of [['', timeStopMin], ['|d', 1e6]]) {
+      const r = simFixed(bars, fillAt, E, stop, tg, tsm, flatMs);
+      out[k + suf] = [+(r * 1.5).toFixed(3), r >= (tg - E) / (E - stop) - 1e-9 ? 1 : 0];
+    }
+  }
+  out.tp = +((Math.max(T.t1, floor) / E - 1) * 100).toFixed(2); out.np = +((Math.max(T.near, floor) / E - 1) * 100).toFixed(2); out.fp = +((floor / E - 1) * 100).toFixed(2);
+  return out;
+}
+
 // Realistic exit: plan stop until +A R is reached, then a stop that keeps fraction k of the best gain so far (updated after each bar, so no same-bar look-ahead).
 function trailGrid(bars, fillAt, p, flatMs) {
   const R = p.entry - p.stop; const out = {};
@@ -611,6 +630,7 @@ async function labDay(sess, env) {
             tg: trailGrid(bars, fillAt, p, flatMs),
             pk: peakSim(bars, fillAt, p, flatMs),
             pa: peakAtr(bars, fillAt, p, ctx.a5, flatMs), tc: confTargets(bars, fillAt, p, ctx.a5, flatMs, cfg.timeStopMin, cfg.trail),
+            fx: fixedStopArms(bars, fillAt, p, ctx.a5, flatMs, cfg.timeStopMin),
             hd: holdSim(bars, fillAt, p, flatMs), gap: +((bars[first].o / dc.pc - 1) * 100).toFixed(2), rs: +(((ctx.last.c / dc.pc - 1) * 100) - chgAt(spy, spyPc, fillAt)).toFixed(2),
             ag: s0.age != null ? s0.age : null, ea: emaAlign(bars.slice(first, i + 1).map((b) => b.c)), ed: dailyAlign(daily[s], day, ctx.last.c), fr: frameAlign({ rth: bars.slice(first, i + 1), hourly: hourlyBars[s] || [], day }), en: entryCard(ctx, s0, { price: p.entry }),
             ss: +sectorRelAt((recordOf(s) || {}).sector && recordOf(s).sector !== 'SPY' ? recordOf(s).sector : null)(fillAt).toFixed(2), // sector ETF change minus SPY change at entry
