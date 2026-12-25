@@ -50,7 +50,11 @@ export const DEFAULTS = {
   // 2 Dec 2026: the chase rule alone is a hard gate (the other Pro Scalper rules stay shadow). A signal whose planned entry is more
   // than proChasePct above the price when the name entered the watchlist, or more than proChaseAtr 5-minute ATRs, is rejected with
   // reason 'chase' (still audited with its simulated outcome, so the rule keeps being measured). 1 Dec live: 3 chasers -2.99R, 2 others +2.22R.
-  chaseGate: true,
+  // 25 Dec 2026 (calibration): off. Dec 3–24 live, ORB15/EMAX under «11» + support 6%: the chase rule stopped 21 signals that made
+  // +1.58$ a trade at 1000$ (33$ in all) against +1.25$ for the 13 it let through: it does not separate winners, and it cut the
+  // flow from 2.1 to 0.8 trades a session (zero from 21 Dec). Still recorded on every signal (sig.chase, pro.fails) and audited.
+  // CHASE_GATE=1 turns it back on.
+  chaseGate: process.env.CHASE_GATE === '1',
   proMinNetUsd: 2,        // net profit of target 1 after fees, USD
   proMinNetRR: 0.75,      // net target-1 profit / net loss at the stop
   proChasePct: 0.8,       // entry price more than this % above the price when the name entered the watchlist
