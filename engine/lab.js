@@ -192,6 +192,34 @@ function peakSim(bars, fillAt, p, flatMs) {
   return [+((hh - p.entry) / R).toFixed(3), stopped ? 1 : 0];
 }
 
+// 25 Dec experiment (user): targets set by the measured chance of reaching them before the stop, not by fixed R multiples.
+// pa = best high before the stop, in 5-minute ATRs: [within the first 60 minutes, until the flat time]. Offline, the share of
+// similar signals (setup x market state) whose pa reaches a level is that level's confidence.
+function peakAtr(bars, fillAt, p, a5, flatMs, mins = 60) {
+  let hh = p.entry, h60 = p.entry;
+  for (const b of bars) {
+    const t = ms(b.t);
+    if (t < fillAt) continue;
+    if (t >= flatMs) break;
+    if (b.l <= p.stop) { const top = Math.min(b.h, p.entry); hh = Math.max(hh, top); if ((t - fillAt) / 60000 < mins) h60 = Math.max(h60, top); break; }
+    hh = Math.max(hh, b.h); if ((t - fillAt) / 60000 < mins) h60 = Math.max(h60, b.h);
+  }
+  return [+((h60 - p.entry) / a5).toFixed(3), +((hh - p.entry) / a5).toFixed(3)];
+}
+// tc = the live management (near target: a third out and stop to entry; target 1: a third out; target 2; trailing stop; 60-minute time stop),
+// result in R of the plan stop, with the near target and target 1 placed at ATR levels instead of R multiples (targets 2 and 3 at
+// 1.6x and 2.4x target 1). Keys "near_t1" in ATRs; "0_t1" = no near target. The plan stop is unchanged.
+const TC_NEAR = [0, 0.3, 0.4, 0.5, 0.65, 0.8, 1], TC_T1 = [0.6, 0.8, 1, 1.3, 1.7, 2.2];
+function confTargets(bars, fillAt, p, a5, flatMs, timeStopMin, trail) {
+  const out = {}, E = p.entry;
+  for (const an of TC_NEAR) for (const a1 of TC_T1) {
+    if (an && a1 < an + 0.15) continue;
+    const q = { ...p, exit: undefined, near: an ? { price: E + an * a5 } : null, targets: [1, 1.6, 2.4].map((m) => ({ price: E + m * a1 * a5 })) };
+    out[`${an}_${a1}`] = +simulate(bars, fillAt, q, { flatMs, timeStopMin, trail: { ...trail, on: true } }).r.toFixed(3);
+  }
+  return out;
+}
+
 // Realistic exit: plan stop until +A R is reached, then a stop that keeps fraction k of the best gain so far (updated after each bar, so no same-bar look-ahead).
 function trailGrid(bars, fillAt, p, flatMs) {
   const R = p.entry - p.stop; const out = {};
@@ -582,6 +610,7 @@ async function labDay(sess, env) {
             bg: bracketGrid(bars, fillAt, p, flatMs),
             tg: trailGrid(bars, fillAt, p, flatMs),
             pk: peakSim(bars, fillAt, p, flatMs),
+            pa: peakAtr(bars, fillAt, p, ctx.a5, flatMs), tc: confTargets(bars, fillAt, p, ctx.a5, flatMs, cfg.timeStopMin, cfg.trail),
             hd: holdSim(bars, fillAt, p, flatMs), gap: +((bars[first].o / dc.pc - 1) * 100).toFixed(2), rs: +(((ctx.last.c / dc.pc - 1) * 100) - chgAt(spy, spyPc, fillAt)).toFixed(2),
             ag: s0.age != null ? s0.age : null, ea: emaAlign(bars.slice(first, i + 1).map((b) => b.c)), ed: dailyAlign(daily[s], day, ctx.last.c), fr: frameAlign({ rth: bars.slice(first, i + 1), hourly: hourlyBars[s] || [], day }), en: entryCard(ctx, s0, { price: p.entry }),
             ss: +sectorRelAt((recordOf(s) || {}).sector && recordOf(s).sector !== 'SPY' ? recordOf(s).sector : null)(fillAt).toFixed(2), // sector ETF change minus SPY change at entry
