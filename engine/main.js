@@ -466,6 +466,12 @@ async function main() {
     exitWith('done');
   }
   if (mode === 'lab') { // research only: writes lab/latest.json, never touches the live model
+    { // 27 Dec research: 5-minute bars (extended hours) of the charts the user sent, to rebuild the ProScalper indicator
+      const { alpaca } = await import('./alpaca.js'); const { writeJSON } = await import('./store.js');
+      const out = {};
+      for (const feed of ['sip', 'iex', 'boats']) { try { out[feed] = await alpaca.bars(['OKLO', 'TWST', 'BTBT'], { timeframe: '5Min', start: '2026-12-14T00:00:00Z', end: '2026-12-26T00:00:00Z', feed }); } catch (e) { out[feed] = String(e); } }
+      writeJSON('ps/bars.json', out); exitWith('done');
+    }
     const u = loadUniverse();
     try { await probeFinnhub(ny().ymd); } catch (e) { warn('probe', e); }
     if (u) { try { await runLab(u, cfg, { days: Number(process.env.LAB_DAYS || 90) }); } catch (e) { warn('lab', e); } }
