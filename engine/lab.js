@@ -599,7 +599,7 @@ async function labDay(sess, env) {
         // trailing stop, plus when the trade was filled and closed, so trades can be replayed in order, one at a time, on a real balance.
         const pLive = makePlan(s0, ctx, { spread: spread(s0.trigger) }, cfg, { score: sc, regime });
         const smLive = pLive.R > 0 ? simulate(bars, fillAt, pLive, { flatMs, timeStopMin: cfg.timeStopMin, trail: { ...cfg.trail, on: true } }) : null;
-        const lv = smLive ? [+smLive.r.toFixed(3), +pLive.R.toFixed(4), +pLive.entry.toFixed(4), fillAt, smLive.exitT || null, smLive.reason] : null;
+        const liveRun = smLive ? [+smLive.r.toFixed(3), +pLive.R.toFixed(4), +pLive.entry.toFixed(4), fillAt, smLive.exitT || null, smLive.reason] : null;
         if (firstOfType) {
           // One row per stock, day and setup (first fill), with everything needed to re-cost and
           // re-filter offline: plan stop and two wider stops, each with fixed 1R/1.5R/2R exits.
@@ -644,7 +644,7 @@ async function labDay(sess, env) {
             bg: bracketGrid(bars, fillAt, p, flatMs),
             tg: trailGrid(bars, fillAt, p, flatMs),
             pk: peakSim(bars, fillAt, p, flatMs),
-            lv,
+            liveRun,
             pa: peakAtr(bars, fillAt, p, ctx.a5, flatMs), tc: confTargets(bars, fillAt, p, ctx.a5, flatMs, cfg.timeStopMin, cfg.trail),
             fx: fixedStopArms(bars, fillAt, p, ctx.a5, flatMs, cfg.timeStopMin),
             hd: holdSim(bars, fillAt, p, flatMs), gap: +((bars[first].o / dc.pc - 1) * 100).toFixed(2), rs: +(((ctx.last.c / dc.pc - 1) * 100) - chgAt(spy, spyPc, fillAt)).toFixed(2),
