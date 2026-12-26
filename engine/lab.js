@@ -671,7 +671,7 @@ export async function runLab(universe, cfg, { days = 90, testDays = 30, budgetMs
   const list = tradable(universe, false);
   const syms = list.map((x) => x.s);
   const advOf = Object.fromEntries(list.map((x) => [x.s, x.adv]));
-  const today = ny().ymd;
+  const today = addDays('2026-08-18', 1); // 26 Dec: older sessions never used before, as an unseen test (ends 2026-08-18)
   const cal = await alpaca.calendar(addDays(today, -Math.ceil(days * 1.6) - 7), addDays(today, -1));
   const sessions = cal.filter((c) => c.date < today).slice(-days);
   const testSet = new Set(sessions.slice(-testDays).map((c) => c.date));
@@ -722,16 +722,16 @@ export async function runLab(universe, cfg, { days = 90, testDays = 30, budgetMs
     const nh = await fetchNewsHistory([...new Set(order)], addDays(last, -180), last);
     newsMap = nh.map;
     for (const r of rows) r.nw = newsCounts(newsMap[r.s], r.fa, nyToUtc(r.d, '09:30'));
-    writeJSON('lab/news-meta.json', { at: Date.now(), ...nh.stats, rowsCovered: rows.filter((r) => r.nw).length, rows: rows.length });
+    writeJSON('lab-old1/news-meta.json', { at: Date.now(), ...nh.stats, rowsCovered: rows.filter((r) => r.nw).length, rows: rows.length });
   } catch (e) { warn('news history', e); }
-  writeJSON('lab/latest.json', out);
-  writeJSON('lab/trades-latest.json', { at: out.at, testFrom: out.testFrom, costs: out.costs, rows });
-  try { writeJSON('lab/swing-latest.json', { at: out.at, ...swingStudy(Object.fromEntries(syms.map((x) => [x, daily[x] || []])), { feePerSide: cfg.feePerSide, capital: cfg.capital, spy: daily.SPY, newsAt: (sym, day) => (newsMap[sym] ? newsCounts(newsMap[sym], nyToUtc(day, '09:30'), nyToUtc(day, '09:30'))[0] : null) }) }); } catch (e) { warn('swing', e); }
-  writeJSON('lab/regimes-latest.json', { at: out.at, testFrom: out.testFrom, rows: regRows });
-  writeJSON('lab/sweepentry-latest.json', { at: out.at, testFrom: out.testFrom, rows: swRows });
-  try { writeJSON('lab/poststop-latest.json', { at: out.at, testFrom: out.testFrom, k: [0.25, 0.5, 1, 1.5], rows: rows.filter((r) => r.pd).map((r) => ({ d: r.d, s: r.s, ty: r.ty, et: r.et, fa: r.fa, a5: r.a5, e: r.e, R: r.R, sp: r.sp, st: r.st, rg: r.rg, sd: r.sd, pd: r.pd })) }); } catch (e) { warn('poststop', e); }
-  writeJSON('lab/orbip-latest.json', { at: out.at, testFrom: out.testFrom, costs: out.costs, stops: IP_STOPS, rows: ipRows });
-  writeJSON(`lab/${today}-${ny().hm.replace(':', '')}.json`, out);
+  writeJSON('lab-old1/latest.json', out);
+  writeJSON('lab-old1/trades-latest.json', { at: out.at, testFrom: out.testFrom, costs: out.costs, rows });
+  try { writeJSON('lab-old1/swing-latest.json', { at: out.at, ...swingStudy(Object.fromEntries(syms.map((x) => [x, daily[x] || []])), { feePerSide: cfg.feePerSide, capital: cfg.capital, spy: daily.SPY, newsAt: (sym, day) => (newsMap[sym] ? newsCounts(newsMap[sym], nyToUtc(day, '09:30'), nyToUtc(day, '09:30'))[0] : null) }) }); } catch (e) { warn('swing', e); }
+  writeJSON('lab-old1/regimes-latest.json', { at: out.at, testFrom: out.testFrom, rows: regRows });
+  writeJSON('lab-old1/sweepentry-latest.json', { at: out.at, testFrom: out.testFrom, rows: swRows });
+  try { writeJSON('lab-old1/poststop-latest.json', { at: out.at, testFrom: out.testFrom, k: [0.25, 0.5, 1, 1.5], rows: rows.filter((r) => r.pd).map((r) => ({ d: r.d, s: r.s, ty: r.ty, et: r.et, fa: r.fa, a5: r.a5, e: r.e, R: r.R, sp: r.sp, st: r.st, rg: r.rg, sd: r.sd, pd: r.pd })) }); } catch (e) { warn('poststop', e); }
+  writeJSON('lab-old1/orbip-latest.json', { at: out.at, testFrom: out.testFrom, costs: out.costs, stops: IP_STOPS, rows: ipRows });
+  writeJSON(`lab-old1/${today}-${ny().hm.replace(':', '')}.json`, out);
   log(`lab: ${perDay.length} sessions, ${variants.length} variants in ${out.minutes} min`);
   return out;
 }
