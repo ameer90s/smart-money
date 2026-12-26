@@ -466,11 +466,10 @@ async function main() {
     exitWith('done');
   }
   if (mode === 'lab') { // research only: writes lab/latest.json, never touches the live model
-    { // 27 Dec research: 5-minute bars (extended hours) of the charts the user sent, to rebuild the ProScalper indicator
-      const { alpaca } = await import('./alpaca.js'); const { writeJSON } = await import('./store.js');
-      const out = {};
-      for (const feed of ['sip', 'iex', 'boats']) { try { out[feed] = await alpaca.bars(['OKLO', 'TWST', 'BTBT'], { timeframe: '5Min', start: '2026-12-14T00:00:00Z', end: '2026-12-26T00:00:00Z', feed }); } catch (e) { out[feed] = String(e); } }
-      writeJSON('ps/bars.json', out); exitWith('done');
+    { // 27 Dec research: the rebuilt ProScalper over three years, separate output folder
+      const { runPsYears } = await import('./psyear.js');
+      try { await runPsYears(loadUniverse(), [['test', '2026-12-21', '2026-12-24'], ['y0', '2025-12-01', '2026-12-24'], ['y1', '2024-12-01', '2025-11-30'], ['y2', '2023-12-01', '2024-11-30']]); } catch (e) { warn('ps', e); }
+      exitWith('done');
     }
     const u = loadUniverse();
     try { await probeFinnhub(ny().ymd); } catch (e) { warn('probe', e); }
