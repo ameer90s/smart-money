@@ -497,11 +497,7 @@ async function labDay(sess, env) {
     for (const s of part) {
       const dc = dailyContext(daily[s], day);
       if (!dc || !bars[s] || !bars[s].length) continue;
-      const rec = recordOf(s);
-      const ser = scoreSeries(bars[s], dc, openMs, scanTimes, sectorRelAt(rec && rec.sector !== 'SPY' ? rec.sector : null));
-      series[s] = ser; dcs[s] = dc;
       ipCollect(s, bars[s], dc, openMs);
-      if (ser.some((f) => f && f.score >= IN_PLAY)) keep[s] = bars[s];
     }
   }
   ipPool.sort((a, b) => b.r5 - a.r5);
@@ -528,6 +524,7 @@ async function labDay(sess, env) {
       env.regRows.push({ d: day, s: c.s, k: v.k, p: v.p, st: stateAt(spy, spyPc, T, openMs), et: +(ny(T).min / 60).toFixed(2), e: +v.e.toFixed(4), c: +((estSpread(v.e, env.advOf[c.s]) / v.e) * 100).toFixed(3), g: v.g });
     }
   }
+  return { inPlay: ipPool.length, watched: 0, trades: 0 }; // 26 Dec: blind test of the 12% bounce only
   const windows = simulateWatch(series, scanTimes, cfg, flatMs);
   let trades = 0;
   for (const s of Object.keys(windows)) {
@@ -671,19 +668,13 @@ export async function runLab(universe, cfg, { days = 90, testDays = 30, budgetMs
   const list = tradable(universe, false);
   const syms = list.map((x) => x.s);
   const advOf = Object.fromEntries(list.map((x) => [x.s, x.adv]));
-  const today = ny().ymd;
+  const today = addDays('2024-11-29', 1); days = 250;
   const cal = await alpaca.calendar(addDays(today, -Math.ceil(days * 1.6) - 7), addDays(today, -1));
   const sessions = cal.filter((c) => c.date < today).slice(-days);
   const testSet = new Set(sessions.slice(-testDays).map((c) => c.date));
   const daily = await alpaca.bars([...syms, 'SPY', ...SECTOR_ETFS], { timeframe: '1Day', start: isoNy(addDays(sessions[0].date, -330), '00:00'), end: isoNy(sessions[sessions.length - 1].date, '20:00'), feed: 'sip' });
 
-  // Hourly bars for the 5m/15m/1H/4H card (the 4H frame is built from them), fetched once for the whole window.
-  let hourlyBars = {};
-  try {
-    const hb = await alpaca.bars(syms, { timeframe: '1Hour', start: isoNy(addDays(sessions[0].date, -45), '00:00'), end: isoNy(sessions[sessions.length - 1].date, '20:00'), feed: 'sip' });
-    for (const [k, v] of Object.entries(hb)) hourlyBars[k] = v.map((b) => ({ t: b.t, c: b.c, h: b.h, l: b.l }));
-  } catch (e) { warn('lab hourly', e); }
-
+  const hourlyBars = {};
   const stats = {};
   const get = (key) => (stats[key] = stats[key] || { train: blank(), test: blank(), all: blank(), regime: {}, state: {}, tod: {}, score: {}, type: {}, month: {} });
   const record = (key, m, gross, net) => {
@@ -714,24 +705,6 @@ export async function runLab(universe, cfg, { days = 90, testDays = 30, budgetMs
     testFrom: [...testSet].sort()[0], symbols: syms.length, costs: { feePerSide: cfg.feePerSide, capital: cfg.capital }, minutes: Math.round((Date.now() - t0) / 60000),
     perDay, variants,
   };
-  // News catalyst measurement: Finnhub story timestamps for the symbols seen, rows get nw = [24h, pre-open, 60min] story counts.
-  let newsMap = {};
-  try {
-    const last = sessions[sessions.length - 1].date;
-    const order = [...new Set(rows.map((r) => r.s)), ...syms];
-    const nh = await fetchNewsHistory([...new Set(order)], addDays(last, -180), last);
-    newsMap = nh.map;
-    for (const r of rows) r.nw = newsCounts(newsMap[r.s], r.fa, nyToUtc(r.d, '09:30'));
-    writeJSON('lab/news-meta.json', { at: Date.now(), ...nh.stats, rowsCovered: rows.filter((r) => r.nw).length, rows: rows.length });
-  } catch (e) { warn('news history', e); }
-  writeJSON('lab/latest.json', out);
-  writeJSON('lab/trades-latest.json', { at: out.at, testFrom: out.testFrom, costs: out.costs, rows });
-  try { writeJSON('lab/swing-latest.json', { at: out.at, ...swingStudy(Object.fromEntries(syms.map((x) => [x, daily[x] || []])), { feePerSide: cfg.feePerSide, capital: cfg.capital, spy: daily.SPY, newsAt: (sym, day) => (newsMap[sym] ? newsCounts(newsMap[sym], nyToUtc(day, '09:30'), nyToUtc(day, '09:30'))[0] : null) }) }); } catch (e) { warn('swing', e); }
-  writeJSON('lab/regimes-latest.json', { at: out.at, testFrom: out.testFrom, rows: regRows });
-  writeJSON('lab/sweepentry-latest.json', { at: out.at, testFrom: out.testFrom, rows: swRows });
-  try { writeJSON('lab/poststop-latest.json', { at: out.at, testFrom: out.testFrom, k: [0.25, 0.5, 1, 1.5], rows: rows.filter((r) => r.pd).map((r) => ({ d: r.d, s: r.s, ty: r.ty, et: r.et, fa: r.fa, a5: r.a5, e: r.e, R: r.R, sp: r.sp, st: r.st, rg: r.rg, sd: r.sd, pd: r.pd })) }); } catch (e) { warn('poststop', e); }
-  writeJSON('lab/orbip-latest.json', { at: out.at, testFrom: out.testFrom, costs: out.costs, stops: IP_STOPS, rows: ipRows });
-  writeJSON(`lab/${today}-${ny().hm.replace(':', '')}.json`, out);
-  log(`lab: ${perDay.length} sessions, ${variants.length} variants in ${out.minutes} min`);
+  writeJSON('lab-year2/regimes.json', { at: Date.now(), from: sessions[0].date, to: sessions[sessions.length - 1].date, perDay, rows: regRows });
   return out;
 }
