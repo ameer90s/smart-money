@@ -469,8 +469,12 @@ async function main() {
     { // 27 Dec research: minute bars of the early 12% dips only, to size a protective stop
       const { alpaca } = await import('./alpaca.js'); const { writeJSON } = await import('./store.js'); const { isoNy } = await import('./clock.js'); const fs2 = await import('node:fs');
       const ev = JSON.parse(fs2.readFileSync(new URL('./ev12.json', import.meta.url))), out = {};
-      for (const [d, s1] of ev) { try { const b1 = (await alpaca.bars([s1], { timeframe: '1Min', start: isoNy(d, '09:30'), end: isoNy(d, '15:59'), feed: 'sip' }))[s1] || []; out[d + ' ' + s1] = b1.map((x) => [Math.round((Date.parse(x.t) - Date.parse(isoNy(d, '09:30'))) / 60000), x.o, x.h, x.l, x.c, x.v, x.n]); } catch (e) { warn('dip', e); } }
-      writeJSON('ps/dip12.json', out); exitWith('done');
+      const q = [...ev], one = async () => { while (q.length) { const [d, s1] = q.shift(), o = Date.parse(isoNy(d, '09:30')), pack = (x) => [Math.round((Date.parse(x.t) - o) / 60000), x.o, x.h, x.l, x.c, x.v]; try {
+        const m1 = (await alpaca.bars([s1], { timeframe: '1Min', start: isoNy(d, '09:30'), end: isoNy(d, '15:59'), feed: 'sip' }))[s1] || [];
+        const m5 = (await alpaca.bars([s1], { timeframe: '5Min', start: isoNy(new Date(Date.parse(d) - 6 * 864e5).toISOString().slice(0, 10), '04:00'), end: isoNy(d, '16:00'), feed: 'sip' }))[s1] || [];
+        out[d + ' ' + s1] = { m1: m1.map(pack), m5: m5.map(pack) }; } catch (e) { warn('dip', e); } } };
+      await Promise.all(Array.from({ length: 6 }, one));
+      writeJSON('ps/dipall.json', out); exitWith('done');
     }
     const u = loadUniverse();
     try { await probeFinnhub(ny().ymd); } catch (e) { warn('probe', e); }
