@@ -466,6 +466,17 @@ async function main() {
     exitWith('done');
   }
   if (mode === 'lab') { // research only: writes lab/latest.json, never touches the live model
+    { // 27 Dec research: adjusted daily bars since 2016 for the Shariah list and ETFs, pushed to its own branch (never the live data branch)
+      const { tradable } = await import('./universe.js'); const { gzipSync } = await import('node:zlib'); const { execFileSync } = await import('node:child_process'); const fs = await import('node:fs'); const { data: api } = await import('./alpaca.js');
+      const etf = ['SPUS', 'HLAL', 'UMMA', 'SPTE', 'SPWO', 'SPRE', 'SPY', 'QQQ', 'IWM', 'DIA', 'SMH', 'XLK', 'XLV', 'XLI', 'XLE', 'XLY', 'XLP', 'XLB', 'XLC', 'IBB', 'GLD', 'MTUM', 'IWF', 'RSP', 'EEM', 'EFA'];
+      const syms = [...new Set([...etf, ...tradable(loadUniverse(), false).map((x) => x.s)])], out = {};
+      for (let i = 0; i < syms.length; i += 50) { let token; do { const r = await api('/v2/stocks/bars', { symbols: syms.slice(i, i + 50).join(','), timeframe: '1Day', start: '2016-01-04T00:00:00Z', end: '2026-12-26T00:00:00Z', feed: 'sip', limit: 10000, adjustment: 'all', page_token: token, sort: 'asc' }); for (const [k, a] of Object.entries(r.bars || {})) (out[k] ||= []).push(...a.map((x) => [x.t.slice(0, 10), x.o, x.h, x.l, x.c, x.v])); token = r.next_page_token; } while (token); }
+      const dir = '/tmp/daily10'; fs.mkdirSync(dir, { recursive: true }); const ks = Object.keys(out);
+      for (let i = 0, n = 0; i < ks.length; i += 150, n++) fs.writeFileSync(`${dir}/d${n}.json.gz`, gzipSync(JSON.stringify(Object.fromEntries(ks.slice(i, i + 150).map((k) => [k, out[k]]))), { level: 9 }));
+      const url = execFileSync('git', ['remote', 'get-url', 'origin'], { cwd: ENV.dataDir }).toString().trim(); const g = (...a) => execFileSync('git', ['-c', 'user.name=smart-money-bot', '-c', 'user.email=smart-money-bot@users.noreply.github.com', ...a], { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'] });
+      try { g('init', '-q'); g('add', '-A'); g('commit', '-q', '-m', 'daily bars 2016-2026 (research) [skip ci] [vercel skip]'); g('push', '-q', '-f', url, 'HEAD:refs/heads/exp-daily-data'); log(`daily10 pushed ${ks.length}`); } catch { warn('daily10', 'push failed'); }
+      exitWith('done');
+    }
     const u = loadUniverse();
     try { await probeFinnhub(ny().ymd); } catch (e) { warn('probe', e); }
     if (u) { try { await runLab(u, cfg, { days: Number(process.env.LAB_DAYS || 90) }); } catch (e) { warn('lab', e); } }

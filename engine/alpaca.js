@@ -23,7 +23,7 @@ export async function detectFeed() {
   }
   return liveFeed;
 }
-const data = (p, params) => request(`${ENV.alpacaData}${p}${qs(params)}`, { headers: H(), perMin: DATA_PER_MIN });
+export const data = (p, params) => request(`${ENV.alpacaData}${p}${qs(params)}`, { headers: H(), perMin: DATA_PER_MIN });
 // Paper and live keys use different trading hosts; try the configured one, then the other.
 let tradingBase = ENV.alpacaTrading;
 async function trade(p, params) {
