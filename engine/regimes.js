@@ -35,7 +35,7 @@ export function downEvents(bars, f, flatMs, drops = [4, 5, 7, 10, 12]) {
         fired.add(X);
         const e = Math.min(L, b.o);
         if (!(e > 3)) continue;
-        out.push({ k: 'down', p: String(X), i, e, g: grid(bars, i, e, { 2: e * 1.02, h: e + 0.5 * (H - e), f: H }, { 2: e * 0.98, 4: e * 0.96, n: null }, flatMs) });
+        out.push({ k: 'down', p: String(X), i, e, g: grid(bars, i, e, { 2: e * 1.02, h: e + 0.5 * (H - e), f: H }, X >= 10 ? { 2: e * 0.98, 4: e * 0.96, 6: e * 0.94, 8: e * 0.92, 10: e * 0.9, 15: e * 0.85, n: null } : { 2: e * 0.98, 4: e * 0.96, n: null }, flatMs) });
       }
     }
     H = Math.max(H, b.h);

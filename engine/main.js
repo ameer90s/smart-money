@@ -468,7 +468,7 @@ async function main() {
   if (mode === 'lab') { // research only: writes lab/latest.json, never touches the live model
     const u = loadUniverse();
     try { await probeFinnhub(ny().ymd); } catch (e) { warn('probe', e); }
-    if (u) { try { await runLab(u, cfg, { days: Number(process.env.LAB_DAYS || 90) }); } catch (e) { warn('lab', e); } }
+    if (u) { for (const end of ['2023-12-01', '2022-12-02', '2021-12-03']) { process.env.LAB_END = end; try { await runLab(u, cfg, { days: 250, budgetMs: 100 * 60000 }); } catch (e) { warn('lab', e); } } }
     exitWith('done');
   }
   for (;;) {

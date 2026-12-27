@@ -668,7 +668,7 @@ export async function runLab(universe, cfg, { days = 90, testDays = 30, budgetMs
   const list = tradable(universe, false);
   const syms = list.map((x) => x.s);
   const advOf = Object.fromEntries(list.map((x) => [x.s, x.adv]));
-  const today = addDays('2025-11-28', 1); days = 250;
+  const today = addDays(process.env.LAB_END, 1); days = 250;
   const cal = await alpaca.calendar(addDays(today, -Math.ceil(days * 1.6) - 7), addDays(today, -1));
   const sessions = cal.filter((c) => c.date < today).slice(-days);
   const testSet = new Set(sessions.slice(-testDays).map((c) => c.date));
@@ -705,6 +705,6 @@ export async function runLab(universe, cfg, { days = 90, testDays = 30, budgetMs
     testFrom: [...testSet].sort()[0], symbols: syms.length, costs: { feePerSide: cfg.feePerSide, capital: cfg.capital }, minutes: Math.round((Date.now() - t0) / 60000),
     perDay, variants,
   };
-  writeJSON('lab-year1/regimes.json', { at: Date.now(), from: sessions[0].date, to: sessions[sessions.length - 1].date, perDay, rows: regRows });
+  writeJSON(`lab-old/${process.env.LAB_END}.json`, { at: Date.now(), from: sessions[0].date, to: sessions[sessions.length - 1].date, perDay, rows: regRows });
   return out;
 }
