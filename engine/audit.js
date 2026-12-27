@@ -92,11 +92,11 @@ export async function auditDay(day, cfg) {
   }
   for (const r of recs.all()) {
     const b = bars[r.sym] || [];
-    const sim = simulate(b, r.firedAt, r.plan, { flatMs, timeStopMin: cfg.timeStopMin, trail: cfg.trail });
+    const sim = simulate(b, r.firedAt, r.plan, { flatMs, timeStopMin: r.plan.hold ? Infinity : cfg.timeStopMin, trail: cfg.trail });
     r.sip = sim;
     try { sim.arms = exitArms(b, r.firedAt, r.plan, { flatMs, trail: cfg.trail }); sim.pb = pullbackArms(b, r.firedAt, r.plan, { flatMs, trail: cfg.trail }); } catch (e) { warn('arms', e); }
     r.entryOut = entryOutcome(sim, r.firedAt);
-    if (!r.calibrated) { model.addCalib(r.plan.targets[0].prob, sim.t1); r.calibrated = true; }
+    if (!r.calibrated && !r.plan.hold) { model.addCalib(r.plan.targets[0].prob, sim.t1); r.calibrated = true; }
     recs.upsert(r);
   }
   for (const w of watch) {

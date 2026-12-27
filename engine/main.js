@@ -36,6 +36,7 @@ import { sync as gitSync } from './gitsync.js';
 import { notify } from './notify.js';
 import { compactRec } from './compactrec.js';
 import { sigUsd } from './usd.js';
+import { Dip12, netSoFar, RULE as DIP_RULE } from './dip12.js';
 
 const STARTED = now();
 const STATE_REL = 'state.json';
@@ -140,6 +141,15 @@ function buildLive() {
 }
 
 function strategyParams() {
+  if (cfg.dip12) return [
+    { k: 'النمط الوحيد للتوصيات', rule: 'أول سهم ينزل من قمة اليوم', now: `${DIP_RULE.drop}%` },
+    { k: 'حالة السوق', rule: 'لحظة الدخول', now: 'صاعد فقط' },
+    { k: 'نافذة التوصيات', rule: 'بتوقيت نيويورك', now: `${DIP_RULE.from}–${DIP_RULE.until}` },
+    { k: 'الأسهم', rule: 'الأعلى حجمًا في أول 5 دقائق', now: `${DIP_RULE.pool}` },
+    { k: 'الهدف', rule: 'بيع كامل، أو قبل الإغلاق', now: `+${DIP_RULE.target}%` },
+    { k: 'وقف الطوارئ', rule: 'تحت سعر الدخول', now: `${DIP_RULE.stop}%` },
+    { k: 'الحد الأقصى', rule: 'في اليوم · في الأسبوع', now: `${DIP_RULE.perDay} · ${DIP_RULE.perWeek}` },
+  ];
   return [
     { k: 'حد دخول قائمة المراقبة', rule: 'درجة الإمكانية', now: `${cfg.watchEnter}+` },
     { k: 'أقصى امتداد عن VWAP', rule: 'بوحدات ATR 5 دقائق', now: `${cfg.extMaxAtr5} ATR` },
@@ -344,6 +354,13 @@ async function runDay(day, sess) {
   }
   while (now() < openMs) await sleep(2000);
 
+  // DROP12: its own light loop next to the scan (the 100 most active names, every few seconds, first hour only; then it follows its trade).
+  let dip = null;
+  if (cfg.dip12) {
+    dip = new Dip12({ api: alpaca, recs, list, day, openMs, flatMs, cfg, feed: feed.name, equity: () => Math.max(0, cfg.capital + netSoFar(recs.all(), day)), alert: (m) => { if (cfg.notifyRec) notify(m); }, onIssue: () => publishLive(true), sh: recordOf });
+    dip.run().catch((e) => warn('dip12', e));
+  }
+
   // Session.
   rt.phase = 'session';
   let extras = [];
@@ -406,6 +423,7 @@ async function runDay(day, sess) {
 
   // Flat before the bell.
   rt.phase = 'closing';
+  if (dip) dip.stop();
   const priceOf = (sym) => { const it = wl.get(sym); return it ? it.last : null; };
   recs.flatten(priceOf, now());
   stream.set([]);

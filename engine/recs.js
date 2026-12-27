@@ -94,6 +94,26 @@ export class Recs {
     return rec;
   }
 
+  // A recommendation of a rule that runs outside the watchlist (engine/dip12.js): one target, held to the close (plan.hold).
+  issueHeld({ sym, name, sector, setup, label, plan, sh, reasons, snapshot }) {
+    const t = now();
+    if (this.active().some((r) => r.counted !== false) || this.all().some((r) => r.sym === sym)) return null;
+    const rec = {
+      id: `${this.day}-${sym}-${setup}`, counted: true, day: this.day, sym, name, version: VERSION, firedAt: t, firedNy: ny(t).hm, validUntil: t + 3 * 60000,
+      setup, label, sector, plan, status: 'active', stopNow: plan.stop, tn: false, t1: false, t2: false, t3: false, maxP: plan.entry, minP: plan.entry, last: plan.entry,
+      sh: sh ? { st: sh.st, why: sh.why, dr: sh.dr, cr: sh.cr } : null, reasons, snapshot,
+      timeline: [{ t, what: 'صدرت التوصية', note: label }], user: null,
+    };
+    this.col.upsert(rec); this.col.flush();
+    this.onEvent('rec', { id: rec.id, sym, setup, entry: plan.entry, stop: plan.stop, t });
+    if (this.cfg.notifyRec) notify({
+      title: `توصية شراء ${sym} · ${label}`,
+      message: `دخول ${fmt(plan.entry)} (لا تشترِ فوق ${fmt(plan.maxBuy)}) · وقف ${fmt(plan.stop)}\nالهدف ${fmt(plan.targets[0].price)} بيع كامل، أو قبل الإغلاق`,
+      priority: 5, tags: ['chart_with_upwards_trend'], click: ENV.appUrl ? `${ENV.appUrl}#rec=${encodeURIComponent(rec.id)}` : undefined,
+    });
+    return rec;
+  }
+
   closeRec(r, p, reason, t) {
     const sh = r.plan.sizing.shares;
     let gross;
@@ -125,7 +145,7 @@ export class Recs {
       if (p <= r.stopNow) { this.closeRec(r, r.stopNow, r.trailOn ? 'وقف متحرك' : r.t1 || r.tn ? 'وقف على التعادل' : 'ضرب الوقف', t); continue; }
       if (P.exit === 'full') { // single target: sell everything there; time stop regardless of price
         if (p >= T[0].price) { r.t1 = true; r.full = true; this.closeRec(r, T[0].price, 'وصل الهدف ✓ (بيع كامل)', t); continue; }
-        if ((t - r.firedAt) / 60000 >= this.cfg.timeStopMin) this.closeRec(r, p, 'خروج زمني', t);
+        if (!P.hold && (t - r.firedAt) / 60000 >= this.cfg.timeStopMin) this.closeRec(r, p, 'خروج زمني', t);
         continue;
       }
       const tr = this.cfg.trail && this.cfg.trail.on ? this.cfg.trail : null;
