@@ -49,3 +49,21 @@ export async function runDip12q() {
   });
   publish({ 'q12.json.gz': zlib.gzipSync(JSON.stringify(out)) }); log(`dip12q done ${Object.keys(out).length}`);
 }
+// gap-down mornings: minute bars of the day and the bid and ask of the first quarter of an hour (light: two at a time)
+export async function runGapDay() {
+  const ev = JSON.parse(fs.readFileSync(new URL('./gappairs.json', import.meta.url), 'utf8')), bars = {}, qs = {};
+  await pool(2, ev, async ([d, s]) => {
+    try {
+      const o = Date.parse(isoNy(d, '09:30')), k = d + ' ' + s;
+      const r = await get('/v2/stocks/bars', { symbols: s, feed: 'sip', timeframe: '1Min', start: new Date(o - 30 * 60000).toISOString(), end: isoNy(d, '15:59'), limit: '10000' });
+      bars[k] = ((r.bars || {})[s] || []).map((x) => [Math.round((Date.parse(x.t) - o) / 60000), x.o, x.h, x.l, x.c, x.v]);
+      const sec = {};
+      for (const [a, b] of [[-10, 5], [30, 40], [60, 70], [120, 130], [300, 310], [600, 610], [900, 910]]) { // the quote standing at these moments after the open
+        const z = await get('/v2/stocks/quotes', { symbols: s, feed: 'sip', start: new Date(o + a * 1000).toISOString(), end: new Date(o + b * 1000).toISOString(), limit: '3000' });
+        for (const y of (z.quotes || {})[s] || []) if (y.bp > 0 && y.ap > y.bp) sec[Math.floor((Date.parse(y.t) - o) / 1000)] = [y.bp, y.ap];
+      }
+      qs[k] = Object.entries(sec).map(([t, v]) => [+t, ...v]);
+    } catch (e) { warn(`gap ${s} ${d}`, e); }
+  });
+  publish({ 'gap.json.gz': zlib.gzipSync(JSON.stringify({ bars, qs })) }); log(`gap done ${Object.keys(bars).length}`);
+}
