@@ -466,15 +466,14 @@ async function main() {
     exitWith('done');
   }
   if (mode === 'lab') { // research only: writes lab/latest.json, never touches the live model
-    { // 27 Dec research: minute bars of the early 12% dips only, to size a protective stop
-      const { alpaca } = await import('./alpaca.js'); const { writeJSON } = await import('./store.js'); const { isoNy } = await import('./clock.js'); const fs2 = await import('node:fs');
-      const ev = JSON.parse(fs2.readFileSync(new URL('./ev12.json', import.meta.url))), out = {};
-      const q = [...ev], one = async () => { while (q.length) { const [d, s1] = q.shift(), o = Date.parse(isoNy(d, '09:30')), pack = (x) => [Math.round((Date.parse(x.t) - o) / 60000), x.o, x.h, x.l, x.c, x.v]; try {
-        const m1 = (await alpaca.bars([s1], { timeframe: '1Min', start: isoNy(d, '09:30'), end: isoNy(d, '15:59'), feed: 'sip' }))[s1] || [];
-        const m5 = (await alpaca.bars([s1], { timeframe: '5Min', start: isoNy(new Date(Date.parse(d) - 6 * 864e5).toISOString().slice(0, 10), '04:00'), end: isoNy(d, '16:00'), feed: 'sip' }))[s1] || [];
-        out[d + ' ' + s1] = { m1: m1.map(pack), m5: m5.map(pack) }; } catch (e) { warn('dip', e); } } };
-      await Promise.all(Array.from({ length: 6 }, one));
-      writeJSON('ps/dipall.json', out); exitWith('done');
+    { // 28 Dec research: minute bars of every valid signal of the year (269 sessions), to size a $5 target and its stop
+      const { alpaca } = await import('./alpaca.js'); const { file } = await import('./store.js'); const { isoNy } = await import('./clock.js'); const fs2 = await import('node:fs'); const zlib = await import('node:zlib');
+      const ev = JSON.parse(fs2.readFileSync(new URL('./sigdays.json', import.meta.url))), out = {}, q = [...ev];
+      const one = async () => { while (q.length) { const [d, syms] = q.shift(), o = Date.parse(isoNy(d, '09:30')); try {
+        const b = await alpaca.bars(syms, { timeframe: '1Min', start: isoNy(d, '09:30'), end: isoNy(d, '15:59'), feed: 'sip' });
+        for (const s1 of syms) out[d + ' ' + s1] = (b[s1] || []).map((x) => [Math.round((Date.parse(x.t) - o) / 60000), x.o, x.h, x.l, x.c]); } catch (e) { warn('sig', e); } } };
+      await Promise.all(Array.from({ length: 4 }, one));
+      fs2.mkdirSync(file('ps'), { recursive: true }); fs2.writeFileSync(file('ps/sigbars.json.gz'), zlib.gzipSync(JSON.stringify(out))); log(`sigbars ${Object.keys(out).length}`); exitWith('done');
     }
     const u = loadUniverse();
     try { await probeFinnhub(ny().ymd); } catch (e) { warn('probe', e); }
