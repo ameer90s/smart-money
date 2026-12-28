@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { ms } from './indicators.js';
 import { CAP, FEE } from './usd.js';
 import { DEFAULTS, ENV } from './config.js';
-import { isoNy, nyToUtc } from './clock.js';
+import { isoNy, nyToUtc, now } from './clock.js';
 import { readJSON, listDays, dayRel } from './store.js';
 import { log, warn } from './log.js';
 
@@ -58,6 +58,7 @@ export function compareEntries(recs) {
 export async function runStopEntry(alpaca) {
   const out = [];
   for (const day of listDays()) {
+    if (now() < nyToUtc(day, '16:00') + 16 * 60000) continue; // the session has to be over
     const recs = readJSON(dayRel(day, 'recs.json'), []).filter((r) => r.counted !== false && r.status === 'closed' && r.result && r.plan);
     if (!recs.length) continue;
     try {
