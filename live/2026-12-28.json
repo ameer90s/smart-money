@@ -3,7 +3,7 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-28T11:45:39.545Z",
- "loops": 139,
+ "loops": 145,
  "seen": {
   "DRTS|ORB15": 1798469100000,
   "BOOT|EMAX": 1798470000000,
@@ -150,6 +150,6 @@
  ],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-28T16:54:05.298Z",
+ "lastLoopAt": "2026-12-28T17:00:05.698Z",
  "lastLoopSec": 1
 }
