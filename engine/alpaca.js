@@ -56,12 +56,12 @@ export const alpaca = {
   },
 
   // Multi-symbol bars with pagination. Returns { SYM: [{t,o,h,l,c,v,vw,n}] }.
-  async bars(symbols, { timeframe = '1Min', start, end, feed = liveFeed.name, limit = 10000, per = 100 } = {}) {
+  async bars(symbols, { timeframe = '1Min', start, end, feed = liveFeed.name, limit = 10000, per = 100, adjustment = 'raw' } = {}) {
     const out = {};
     for (const part of chunks([...new Set(symbols)], per)) {
       let token;
       do {
-        const r = await data('/v2/stocks/bars', { symbols: part.join(','), timeframe, start, end, feed, limit, adjustment: 'raw', page_token: token, sort: 'asc' });
+        const r = await data('/v2/stocks/bars', { symbols: part.join(','), timeframe, start, end, feed, limit, adjustment, page_token: token, sort: 'asc' });
         for (const [s, arr] of Object.entries(r.bars || {})) (out[s] = out[s] || []).push(...arr);
         token = r.next_page_token;
       } while (token);

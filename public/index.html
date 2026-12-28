@@ -279,6 +279,15 @@ function statusBanner() {
 }
 
 // ---------- screens ----------
+// The ten-session rule: today's check of the market, and the open round with its stops.
+function strongWeakCard() {
+  const w = L && L.strongweak; if (!w || !(w.check || w.round)) return '';
+  const r = w.round, c = w.check;
+  const legs = r ? r.legs.map((l) => { const cl = l.status === 'closed', x = cl ? l.exit : l.last, g = (x / l.entry - 1) * 100; return `<div class="li"><div class="col"><span class="ltr" style="font-size:16px;font-weight:700;text-align:right">${esc(l.sym)}</span><span class="tiny">دخول <span class="mono">${n2(l.entry)}</span> · وقف <span class="mono c-down">${n2(l.stop)}</span></span></div><div class="col" style="align-items:flex-end"><span class="mono c-${g >= 0 ? 'up' : 'down'}">${sgn(g, 1, '%')}</span><span class="tiny">${cl ? `بيع ${usd(l.net)}` : 'مفتوحة'}</span></div></div>`; }).join('') : '';
+  const head = !r ? 'لا جولة الحين' : r.status === 'pending' ? 'شراء مع الافتتاح' : `اليوم ${r.session} من ${w.rule.hold}`;
+  const chk = c ? `السوق ${sgn(c.mk * 100, 1, '%')} في 20 يوم · ${c.weak ? `ضعيف، والأسهم المطابقة ${c.cands}` : 'مب ضعيف، والشرط أقل من -2%'}` : '';
+  return `<section class="card" id="strongweak"><div class="row"><span class="h2">${esc(w.label)}</span><span class="pill ${r ? 'p-gold' : 'p-muted'}">${head}</span></div>${r && r.status === 'pending' ? `<div class="chips">${r.picks.map((p) => `<span class="chip ltr">${esc(p.s)}</span>`).join('')}</div>` : legs}${!r ? `<span class="sub">${chk}</span>` : ''}${w.trades ? `<span class="tiny">الحساب <span class="mono">${n2(w.equity)}$</span> · ${w.wins} رابحة من ${w.trades}</span>` : ''}</section>`;
+}
 function home() {
   const recs = ((L && L.recs) || []).filter((r) => r.counted !== false);
   const act = recs.find((r) => r.status === 'active') || recs[recs.length - 1];
@@ -311,6 +320,7 @@ ${statusBanner()}
 <section class="card" style="padding:12px 14px;gap:10px"><div class="grid2" style="gap:10px"><div class="row" style="justify-content:flex-start;gap:10px">${FLAG_AE}<div class="col"><span class="mono" id="clk-ae" style="font-size:21px;text-align:right">--:--:--</span><span class="tiny" id="dt-ae"></span></div></div><div class="row" style="justify-content:flex-start;gap:10px;border-right:1px solid var(--line);padding-right:10px">${FLAG_US}<div class="col"><span class="mono c-cyan" id="clk-ny" style="font-size:21px;text-align:right">--:--:--</span><span class="tiny" id="dt-ny"></span></div></div></div>
 <div class="row" id="mkt" style="background:var(--${m.cls}S, var(--mutedS));border-radius:14px;padding:9px 12px">${statusInner(m)}</div></section>
 ${recBlock}
+${strongWeakCard()}
 ${coll('home-watch', 'قائمة المراقبة', `${watch.length} من ${(L && L.settings && L.settings.watchMax) || 10}${watch[0] ? ` · الأعلى ${esc(watch[0].sym)} بدرجة ${watch[0].score}` : ''}`, `${wl}<a href="#watch" class="row" style="justify-content:center;min-height:40px;font-size:13px;font-weight:600;color:var(--cyan)">فتح قائمة المراقبة</a>`, false)}
 <section class="grid3" style="gap:10px">
 <a class="card" href="#week" style="padding:12px;gap:8px;min-height:96px"><span style="width:34px;height:34px;border-radius:11px;background:var(--orangeS);display:flex;align-items:center;justify-content:center;color:var(--orange)">${ico('cal', 19)}</span><span style="font-size:13px;font-weight:700">الأسبوع</span><span class="c-orange" style="font-size:11px">${nHigh ? `${nHigh} أحداث قوية` : 'أحداث الأسبوع'}</span></a>

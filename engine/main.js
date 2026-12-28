@@ -10,7 +10,7 @@ import { callsPerMinute } from './http.js';
 import { Stream } from './stream.js';
 import { readJSON, writeJSON, DayCollection, dayRel, listDays } from './store.js';
 import { buildUniverse, loadUniverse, tradable, screenUniverse, universeCounts, UNIVERSE_WIN } from './universe.js';
-import { check as shariahCheck, statusOf, needsCheck, recordOf, saveCache } from './shariah.js';
+import { check as shariahCheck, statusOf, needsCheck, recordOf, saveCache, loadCache } from './shariah.js';
 import { scan, features, score as scoreOf, flags as flagsOf } from './scanner.js';
 import { Watchlist } from './watchlist.js';
 import { plan as makePlan } from './planner.js';
@@ -36,6 +36,7 @@ import { sync as gitSync } from './gitsync.js';
 import { notify } from './notify.js';
 import { compactRec } from './compactrec.js';
 import { sigUsd } from './usd.js';
+import { StrongWeak, view as strongWeakView } from './strongweak.js';
 
 const STARTED = now();
 const STATE_REL = 'state.json';
@@ -134,6 +135,7 @@ function buildLive() {
     // before, the second silently replaced the first, and the app's "best setup per market state" card read the settings instead of the table.
     strategy: { ...(readJSON('strategy.json', null) || {}), version: VERSION, params: strategyParams() },
     week: week ? { week: week.week, econ: week.econ, earnings: week.earnings, sessions: week.sessions, rules: dayRules(week, day) } : null,
+    strongweak: cfg.strongWeak ? strongWeakView(undefined, cfg.capital) : null,
     settings: cfg,
     labels: { causes: CAUSE_AR, fails: FAIL_AR, sectors: SECTOR_NAMES },
   };
@@ -198,6 +200,16 @@ async function runDay(day, sess) {
   let list = tradable(u, cfg.allowDoubtful);
   const bySym = Object.fromEntries(u.symbols.map((x) => [x.s, x]));
   log(`${day}: tradable ${list.length} of ${u.liquid} liquid`);
+
+  // STRONGWEAK: checks the daily rule before the open and follows its ten-session round; runs next to the scan with its own file.
+  if (cfg.strongWeak) {
+    new StrongWeak({
+      api: alpaca, day, openMs, flatMs, cfg, feed: feed.name,
+      symbols: () => Object.keys(loadCache()).filter((s) => /^[A-Z]{1,5}$/.test(s) && statusOf(s) === 'ok'),
+      nameOf: (s) => (bySym[s] ? bySym[s].name : (recordOf(s) || {}).name) || null,
+      alert: (m) => { if (cfg.notifyRec) notify(m); }, onChange: () => publishLive(true).catch(() => {}),
+    }).run().catch((e) => warn('strongweak', e));
+  }
 
   const signals = new DayCollection(day, 'signals');
   const watchLog = readJSON(dayRel(day, 'watch.json'), []);

@@ -112,6 +112,8 @@ export const DEFAULTS = {
   // Paused setups are still detected, simulated and audited, so the lab and the live audit keep measuring them.
   // PAUSED_SETUPS (comma list) overrides it, used by the end-to-end test whose mock day was built around the older setups.
   pausedSetups: process.env.PAUSED_SETUPS != null ? process.env.PAUSED_SETUPS.split(',').filter(Boolean) : ['ORB5', 'VWAP', 'FLAG', 'DIP', 'PMH', 'PDH', 'EMA', 'EMA20', 'EMA50'],
+  // 28 Dec 2026 (user): strong stocks in a weak market, held ten sessions (engine/strongweak.js). STRONGWEAK=0 turns it off.
+  strongWeak: process.env.STRONGWEAK !== '0',
   sectorCapDay: 3,
   stopStreakBrake: 3,
   fixedR: { DIP: 1.5 },        // single target at k·R, sell everything there (as tested in the lab)
