@@ -84,3 +84,32 @@ export async function runDeep() {
   });
   publish({ 'deep.json.gz': zlib.gzipSync(JSON.stringify(qs)) }); log(`deep done ${Object.keys(qs).length}`);
 }
+
+// five-minute bars of 300 liquid screened stocks, 2025-2026, packed: 16 floats a day (date, reference price, premarket summary) and 78 bars of o h l c in basis points of the reference and the log of the volume
+export async function runFive() {
+  const L = JSON.parse(fs.readFileSync(new URL('./five300.json', import.meta.url), 'utf8')), files = {}, per = 26; let k = 0;
+  await pool(3, L, async (s, si) => {
+    try {
+      const day = {}; let token;
+      do {
+        const z = await get('/v2/stocks/bars', { symbols: s, feed: 'sip', timeframe: '5Min', adjustment: 'split', start: '2024-12-20T00:00:00Z', end: new Date(Date.now() - 60000).toISOString(), limit: '10000', ...(token ? { page_token: token } : {}) });
+        for (const x of (z.bars || {})[s] || []) { const d = x.t.slice(0, 10); (day[d] = day[d] || []).push(x); }
+        token = z.next_page_token;
+      } while (token);
+      const out = []; let pc = 0;
+      for (const d of Object.keys(day).sort()) {
+        const o = Date.parse(isoNy(d, '09:30')), B = day[d].map((x) => [Math.round((Date.parse(x.t) - o) / 60000), x]), S = B.filter((b) => b[0] >= 0 && b[0] < 390), P = B.filter((b) => b[0] >= -330 && b[0] < 0);
+        if (S.length < 5) continue;
+        const ref = S[0][1].o, h = new Float32Array(16), v = new Int16Array(78 * 5).fill(-32768), at = (m) => { const y = P.filter((b) => b[0] + 5 <= m); return y.length ? y[y.length - 1][1].c : 0; };
+        h[0] = +d.replace(/-/g, ''); h[1] = ref; h[2] = pc; h[3] = P.length ? Math.max(...P.map((b) => b[1].h)) : 0; h[4] = P.length ? Math.min(...P.map((b) => b[1].l)) : 0;
+        h[5] = at(-90); h[6] = at(-60); h[7] = at(-30); h[8] = at(-15); h[9] = at(-5); h[10] = at(0); h[11] = P.reduce((a, b) => a + b[1].v * b[1].c, 0); h[12] = P.length;
+        const bp = (p) => Math.max(-32000, Math.min(32000, Math.round((p / ref - 1) * 1e4)));
+        for (const [m, x] of S) { const i = Math.floor(m / 5) * 5; v[i] = bp(x.o); v[i + 1] = bp(x.h); v[i + 2] = bp(x.l); v[i + 3] = bp(x.c); v[i + 4] = Math.round(Math.log2(x.v + 1) * 1000); }
+        out.push(Buffer.from(h.buffer), Buffer.from(v.buffer)); pc = S[S.length - 1][1].c;
+      }
+      const f = Math.floor(si / per), body = Buffer.concat(out), head = Buffer.alloc(12); head.write(s.padEnd(8), 0, 'ascii'); head.writeInt32LE(body.length, 8); (files[f] = files[f] || []).push(head, body);
+    } catch (e) { warn(`five ${s}`, e); }
+    if (++k % 50 === 0) log(`five ${k}/${L.length}`);
+  });
+  publish(Object.fromEntries(Object.entries(files).map(([f, a]) => [`five-${f}.bin.gz`, zlib.gzipSync(Buffer.concat(a))]))); log(`five done ${k}`);
+}
