@@ -67,3 +67,20 @@ export async function runGapDay() {
   });
   publish({ 'gap.json.gz': zlib.gzipSync(JSON.stringify({ bars, qs })) }); log(`gap done ${Object.keys(bars).length}`);
 }
+
+// deep limits under a recommendation: the bid and ask of every second from half a minute before the first touch to four minutes after (light: two at a time)
+export async function runDeep() {
+  const ev = JSON.parse(fs.readFileSync(new URL('./deepev.json', import.meta.url), 'utf8')), qs = {};
+  await pool(2, ev, async ([d, s, m, L, k]) => {
+    try {
+      const o = Date.parse(isoNy(d, '09:30')) + m * 60000, sec = {}; let token, n = 0;
+      do {
+        const z = await get('/v2/stocks/quotes', { symbols: s, feed: 'sip', start: new Date(o - 30000).toISOString(), end: new Date(o + 240000).toISOString(), limit: '10000', ...(token ? { page_token: token } : {}) });
+        for (const y of (z.quotes || {})[s] || []) if (y.bp > 0 && y.ap > y.bp) { const q = Math.floor((Date.parse(y.t) - o) / 1000), w = sec[q]; sec[q] = [y.bp, y.ap, Math.min(w ? w[2] : Infinity, y.ap)]; }
+        token = z.next_page_token;
+      } while (token && ++n < 4);
+      qs[[d, s, k].join(' ')] = Object.entries(sec).map(([t, v]) => [+t, ...v]);
+    } catch (e) { warn(`deep ${s} ${d}`, e); }
+  });
+  publish({ 'deep.json.gz': zlib.gzipSync(JSON.stringify(qs)) }); log(`deep done ${Object.keys(qs).length}`);
+}
