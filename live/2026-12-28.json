@@ -3,12 +3,33 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-28T11:45:39.545Z",
- "loops": 7,
- "seen": {},
+ "loops": 13,
+ "seen": {
+  "DRTS|ORB15": 1798469100000
+ },
  "trades": [],
- "signals": [],
+ "signals": [
+  {
+   "sym": "DRTS",
+   "ty": "ORB15",
+   "et": 9.75,
+   "fa": 1798469100000,
+   "seenAt": 1798469160313,
+   "lagMin": 1,
+   "e": 13.89,
+   "R": 0.525,
+   "sp": 0.03,
+   "a5": 0.4913,
+   "atrPct": 3.54,
+   "dS": 12.89,
+   "fails": [],
+   "why": [
+    "price"
+   ]
+  }
+ ],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-28T14:42:00.675Z",
- "lastLoopSec": 0
+ "lastLoopAt": "2026-12-28T14:48:01.018Z",
+ "lastLoopSec": 1
 }
