@@ -467,7 +467,7 @@ async function main() {
   }
   if (mode === 'lab') { // research only: writes lab/latest.json, never touches the live model
     { // 28 Dec research: real trade and quote features around every signal of the year
-      const { runTsla } = await import('./tsla.js'); await runTsla(); exitWith('done');
+      const { runSr4 } = await import('./sr4.js'); await runSr4(); exitWith('done');
     }
     const u = loadUniverse();
     try { await probeFinnhub(ny().ymd); } catch (e) { warn('probe', e); }
