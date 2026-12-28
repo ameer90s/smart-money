@@ -46,7 +46,7 @@ export async function runPre() {
   const base = new Map(); let k = 0; const rows = Array.from({ length: 5 }, () => []);
   await Promise.all(Array.from({ length: 5 }, async () => {
     while (k < top.length) {
-      const i = k++, s = top[i], by = await bars([s], { timeframe: '15Min', start: '2024-01-01T00:00:00Z', end: '2026-12-25T00:00:00Z' });
+      const i = k++, s = top[i], by = await bars([s], { timeframe: '15Min', start: '2018-10-01T00:00:00Z', end: '2023-12-31T00:00:00Z' });
       for (const x of by[s] || []) {
         const d = new Date(Date.parse(x.t) - 5 * 36e5).toISOString().slice(0, 10);
         let b = base.get(d); if (b === undefined) { b = Date.parse(isoNy(d, '04:00')); base.set(d, b); }
