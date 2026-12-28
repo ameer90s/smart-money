@@ -61,7 +61,7 @@ export const alpaca = {
     for (const part of chunks([...new Set(symbols)], per)) {
       let token;
       do {
-        const r = await data('/v2/stocks/bars', { symbols: part.join(','), timeframe, start, end, feed, limit, adjustment: 'raw', page_token: token, sort: 'asc' });
+        const r = await data('/v2/stocks/bars', { symbols: part.join(','), timeframe, start, end, feed, limit, adjustment: timeframe === '1Day' ? 'split' : 'raw', page_token: token, sort: 'asc' });
         for (const [s, arr] of Object.entries(r.bars || {})) (out[s] = out[s] || []).push(...arr);
         token = r.next_page_token;
       } while (token);
