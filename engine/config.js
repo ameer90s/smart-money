@@ -115,6 +115,9 @@ export const DEFAULTS = {
   // 27 Dec 2026 (user): the only recommendations come from DROP12 (engine/dip12.js). ORB15 and EMAX lost over the full year in the lab;
   // they are still detected, simulated and audited. DIP12=0 turns DROP12 off and lets them recommend again.
   dip12: process.env.DIP12 !== '0',
+  // 28 Dec 2026 (user): the two multi-day rules (engine/rounds.js), a wide sell-off first, otherwise strong stocks in a weak market.
+  // They share one account with DROP12. ROUNDS=0 turns them off.
+  rounds: process.env.ROUNDS !== '0',
   sectorCapDay: 3,
   stopStreakBrake: 3,
   fixedR: { DIP: 1.5 },        // single target at k·R, sell everything there (as tested in the lab)

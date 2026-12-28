@@ -10,7 +10,7 @@ import { callsPerMinute } from './http.js';
 import { Stream } from './stream.js';
 import { readJSON, writeJSON, DayCollection, dayRel, listDays } from './store.js';
 import { buildUniverse, loadUniverse, tradable, screenUniverse, universeCounts, UNIVERSE_WIN } from './universe.js';
-import { check as shariahCheck, statusOf, needsCheck, recordOf, saveCache } from './shariah.js';
+import { check as shariahCheck, statusOf, needsCheck, recordOf, saveCache, loadCache } from './shariah.js';
 import { scan, features, score as scoreOf, flags as flagsOf } from './scanner.js';
 import { Watchlist } from './watchlist.js';
 import { plan as makePlan } from './planner.js';
@@ -36,7 +36,9 @@ import { sync as gitSync } from './gitsync.js';
 import { notify } from './notify.js';
 import { compactRec } from './compactrec.js';
 import { sigUsd } from './usd.js';
-import { Dip12, netSoFar, RULE as DIP_RULE } from './dip12.js';
+import { Dip12, netSoFar, dipView, RULE as DIP_RULE } from './dip12.js';
+import { Rounds, view as roundsView, load as loadRounds, RULE as ROUND_RULE } from './rounds.js';
+import { accountOf } from './account.js';
 
 const STARTED = now();
 const STATE_REL = 'state.json';
@@ -135,20 +137,32 @@ function buildLive() {
     // before, the second silently replaced the first, and the app's "best setup per market state" card read the settings instead of the table.
     strategy: { ...(readJSON('strategy.json', null) || {}), version: VERSION, params: strategyParams() },
     week: week ? { week: week.week, econ: week.econ, earnings: week.earnings, sessions: week.sessions, rules: dayRules(week, day) } : null,
+    rounds: cfg.rounds ? roundsView() : null,
+    dip: cfg.dip12 ? dipView(day, todayRecs) : null,
+    account: cfg.rounds || cfg.dip12 ? sharedAccount(day, todayRecs) : null,
     settings: cfg,
     labels: { causes: CAUSE_AR, fails: FAIL_AR, sectors: SECTOR_NAMES },
   };
 }
 
+// The account DROP12 and the multi-day rules share.
+function sharedAccount(day, todays) {
+  return accountOf({ capital: cfg.capital, rounds: cfg.rounds ? loadRounds().rounds : [], dipNet: cfg.dip12 ? netSoFar(todays, day) : 0 });
+}
+
 function strategyParams() {
   if (cfg.dip12) return [
-    { k: 'النمط الوحيد للتوصيات', rule: 'أول سهم ينزل من قمة اليوم', now: `${DIP_RULE.drop}%` },
-    { k: 'حالة السوق', rule: 'لحظة الدخول', now: 'صاعد فقط' },
-    { k: 'نافذة التوصيات', rule: 'بتوقيت نيويورك', now: `${DIP_RULE.from}–${DIP_RULE.until}` },
-    { k: 'الأسهم', rule: 'الأعلى حجمًا في أول 5 دقائق', now: `${DIP_RULE.pool}` },
-    { k: 'الهدف', rule: 'بيع كامل، أو قبل الإغلاق', now: `+${DIP_RULE.target}%` },
+    { k: `${DIP_RULE.drop}% أول ساعة`, rule: 'أول سهم ينزل من قمة اليوم، والسوق صاعد', now: `${DIP_RULE.from}–${DIP_RULE.until}` },
+    { k: 'السبريد', rule: 'آخر 30 ثانية قبل الهبوط', now: `${DIP_RULE.maxSpread.toFixed(2)}% أو أقل` },
+    { k: 'هدفها', rule: 'بيع كامل، أو قبل الإغلاق', now: `+${DIP_RULE.target}%` },
+    { k: 'حدها', rule: 'في اليوم · في الأسبوع', now: `${DIP_RULE.perDay} · ${DIP_RULE.perWeek}` },
+    ...(cfg.rounds ? [
+      { k: ROUND_RULE.WASHOUT.label, rule: 'أسهم منهكة من السائلة', now: `${ROUND_RULE.WASHOUT.part * 100}%+ · ${ROUND_RULE.WASHOUT.hold} أيام` },
+      { k: ROUND_RULE.STRONG.label, rule: 'السوق في 20 يوم', now: `${ROUND_RULE.STRONG.market * 100}% · ${ROUND_RULE.STRONG.hold} أيام` },
+      { k: 'الأولوية', rule: 'لو طلعت الثنتين', now: ROUND_RULE.WASHOUT.label },
+      { k: 'المبلغ لجولة الأيام', rule: 'من الحساب، على سهمين', now: `${ROUND_RULE.share * 100}%` },
+    ] : []),
     { k: 'وقف الطوارئ', rule: 'تحت سعر الدخول', now: `${DIP_RULE.stop}%` },
-    { k: 'الحد الأقصى', rule: 'في اليوم · في الأسبوع', now: `${DIP_RULE.perDay} · ${DIP_RULE.perWeek}` },
   ];
   return [
     { k: 'حد دخول قائمة المراقبة', rule: 'درجة الإمكانية', now: `${cfg.watchEnter}+` },
@@ -208,6 +222,17 @@ async function runDay(day, sess) {
   let list = tradable(u, cfg.allowDoubtful);
   const bySym = Object.fromEntries(u.symbols.map((x) => [x.s, x]));
   log(`${day}: tradable ${list.length} of ${u.liquid} liquid`);
+
+  // ROUNDS: looks at the two multi-day rules before the open and follows the open round; runs next to the scan with its own file.
+  if (cfg.rounds) {
+    const acc = () => sharedAccount(day, rt.recs ? rt.recs.all() : []);
+    new Rounds({
+      api: alpaca, day, openMs, flatMs, cfg, feed: feed.name, equity: () => acc().equity, free: () => acc().free,
+      symbols: () => Object.keys(loadCache()).filter((s) => /^[A-Z]{1,5}$/.test(s) && statusOf(s) === 'ok'),
+      nameOf: (s) => (bySym[s] ? bySym[s].name : (recordOf(s) || {}).name) || null,
+      alert: (m) => { if (cfg.notifyRec) notify(m); }, onChange: () => publishLive(true).catch(() => {}),
+    }).run().catch((e) => warn('rounds', e));
+  }
 
   const signals = new DayCollection(day, 'signals');
   const watchLog = readJSON(dayRel(day, 'watch.json'), []);
@@ -357,7 +382,7 @@ async function runDay(day, sess) {
   // DROP12: its own light loop next to the scan (the 100 most active names, every few seconds, first hour only; then it follows its trade).
   let dip = null;
   if (cfg.dip12) {
-    dip = new Dip12({ api: alpaca, recs, list, day, openMs, flatMs, cfg, feed: feed.name, equity: () => Math.max(0, cfg.capital + netSoFar(recs.all(), day)), alert: (m) => { if (cfg.notifyRec) notify(m); }, onIssue: () => publishLive(true), sh: recordOf });
+    dip = new Dip12({ api: alpaca, recs, list, day, openMs, flatMs, cfg, feed: feed.name, equity: () => sharedAccount(day, recs.all()).free, alert: (m) => { if (cfg.notifyRec) notify(m); }, onIssue: () => publishLive(true), sh: recordOf });
     dip.run().catch((e) => warn('dip12', e));
   }
 

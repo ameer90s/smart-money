@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'dip-'));
 process.env.SIM_START = '2026-12-28T14:29:00Z'; process.env.SIM_SPEED = '600'; // 09:29 New York, 10 minutes a second
-const { DropTracker, dropPlan, pickPool, usedThisWeek, netSoFar, Dip12, RULE, SETUP } = await import('../engine/dip12.js');
+const { DropTracker, spreadBefore, dipView, dropPlan, pickPool, usedThisWeek, netSoFar, Dip12, RULE, SETUP } = await import('../engine/dip12.js');
 const { Recs } = await import('../engine/recs.js');
 const { DEFAULTS } = await import('../engine/config.js');
 const { simulate } = await import('../engine/simulate.js');
@@ -37,6 +37,13 @@ await t('plan: +2% full exit, 15% stop, the whole account, held past an hour', (
   const bars = [bar(20, 50, 50, 49, 49), bar(120, 49, 49, 45, 46), bar(200, 46, 51.2, 46, 51)];
   assert.equal(simulate(bars, open + 20 * 60000, p, { flatMs: flat, timeStopMin: Infinity }).reason, 't1');
 });
+await t('the spread before the touch: one value a second, the last quote stands, broken quotes ignored', () => {
+  const T0 = open + 30 * 60000, q = (sec, bp, ap) => ({ t: new Date(T0 + sec * 1000).toISOString(), bp, ap });
+  assert.equal(spreadBefore([], T0), null);
+  assert.equal(+spreadBefore([q(-50, 99.8, 100)], T0).toFixed(3), 0.2);                                       // an old quote still stands
+  assert.equal(+spreadBefore([q(-50, 99.8, 100), q(-10, 99, 100), q(-5, 0, 100), q(3, 90, 100)], T0).toFixed(3), 0.2); // 20 seconds at 0.2, 11 at 1; the later one is after the touch
+  assert.equal(+spreadBefore([q(-50, 99.8, 100), q(-20, 99, 100)], T0).toFixed(3), 1);
+});
 await t('the pool: most unusual opening volume first, price and range limits', () => {
   const daily = {}, bars = {};
   for (const [s, v, pc] of [['A', 5e5, 50], ['B', 9e5, 50], ['C', 9e5, 4], ['D', 10, 50]]) {
@@ -53,6 +60,7 @@ await t('two a week, one continuous account', () => {
 });
 
 // A morning: SPY climbs steadily; AAA falls 12% at 10:00 and recovers at 11:40; BBB falls at 9:38 (too early); CCC falls at 10:10 (second of the day).
+const SP = {};
 const path1 = (k) => (k < 30 ? 100 : k < 130 ? 87.9 : 90.5), early = (k) => (k < 8 ? 100 : 87), late = (k) => (k < 40 ? 100 : 87.8);
 const P = { AAA: path1, BBB: early, CCC: late, SPY: (k) => 600 + k * 0.08 };
 const mk = (s) => Array.from({ length: 385 }, (_, k) => { const p = P[s](k), q = k ? P[s](k - 1) : p; return bar(k, q, Math.max(p, q), Math.min(p, q), p, 1e6); });
@@ -63,6 +71,7 @@ const api = {
     const a = Date.parse(o.start), b = Date.parse(o.end), n = now();
     return Object.fromEntries(syms.map((s) => [s, all[s].filter((x) => Date.parse(x.t) >= a && Date.parse(x.t) <= b && Date.parse(x.t) + 60000 <= n)]));
   },
+  async quotes(s, a, b) { const f = SP[s] || 0.002, o = []; for (let x = Date.parse(a); x <= Date.parse(b); x += 1000) { const p = P[s](Math.max(0, Math.floor((x - open) / 60000))); o.push({ t: new Date(x).toISOString(), bp: p * (1 - f), ap: p }); } return o; },
   async snapshots(syms) { const k = Math.max(0, Math.floor((now() - open) / 60000)); return Object.fromEntries(syms.map((s) => [s, { latestTrade: { p: P[s](k) } }])); },
 };
 await t('a whole morning: one recommendation at the line, sold at +2% after more than an hour', async () => {
@@ -75,6 +84,13 @@ await t('a whole morning: one recommendation at the line, sold at +2% after more
   assert.ok(r.closedAt - r.firedAt > 60 * 60000); assert.ok(r.result.net > 17 && r.result.net < 18.1, `${r.result.net}`);
   const why = Object.fromEntries(d.log.touches.map((x) => [x.s, x.why])); assert.ok(why.BBB.includes('window')); assert.ok(why.CCC.includes('day'));
   JSON.stringify(compactRec(r));
+});
+await t('the same morning with a wide spread: the touch is written down, no recommendation', async () => {
+  assert.equal(dipView(DAY, []).trades, 0);
+  const d = new Dip12({ api, recs: { all: () => [], active: () => [] }, list: [], day: '2026-12-29', openMs: open, flatMs: flat, cfg: {}, equity: () => 1000, alert: () => {} });
+  d.api = { ...api, quotes: async () => [{ t: new Date(open).toISOString(), bp: 99, ap: 100 }] };
+  assert.deepEqual(await d.quote('AAA', open + 60000), { spread: 1, ask: 100, bid: 99 });
+  d.api = { quotes: async () => { throw new Error('down'); } }; assert.equal((await d.quote('AAA', open)).spread, null);
 });
 await t('IEX feed: the rule stays off', async () => {
   const d = new Dip12({ api, recs: null, list: [], day: DAY, openMs: open, flatMs: flat, cfg: {}, equity: () => 1000, alert: () => {}, feed: 'iex' }); await d.run(); assert.equal(d.pool, undefined);

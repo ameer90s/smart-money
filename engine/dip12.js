@@ -1,15 +1,17 @@
 // DROP12 (27 Dec 2026, the user's choice after a three-year test): buy the first fall of 12% from the day's running high
 // during the first hour, only while the market state is an up trend; sell everything at +2%, or before the close.
 // The stop sits 15% under the entry (an emergency stop: every closer one removed the profit in the test).
-// One trade a day, two a week. Measured Dec 2023 – 24 Dec 2026: 102 trades, 94 winners, 79 of 161 weeks had one.
+// One trade a day, two a week. Measured Dec 2023 – 24 Dec 2026.
 // The rule was picked after seeing those years, so the live record is its real test.
+// 28 Dec 2026 (user): only when the stock trades with a tight spread. With the bid and ask of those days the rule as first built turned
+// $1000 into about $900 (102 trades); with a spread of at most 0.40% in the 30 seconds before the touch it made 48 trades, 42 winners, $1713.
+// The entry is the ask, and it uses the free part of the account shared with the multi-day rules (engine/account.js).
 //
 // Same definitions as the lab (engine/lab.js ipCollect, engine/regimes.js downEvents): the 100 Shariah stocks with the
 // highest first-5-minute volume against their usual volume, the high of the minutes before the touch, state from SPY.
 import { ms, volumeShare } from './indicators.js';
 import { dailyContext } from './backtest.js';
 import { marketState } from './regime.js';
-import { estSpread } from './market.js';
 import { ny, nyToUtc, now, sleep, isoNy, addDays, dowOf } from './clock.js';
 import { readJSON, writeJSON, dayRel, listDays } from './store.js';
 import { log, warn } from './log.js';
@@ -20,8 +22,9 @@ export const RULE = {
   drop: 12, near: 9, target: 2, stop: 15, pool: 100, from: '09:45', until: '10:30', perDay: 1, perWeek: 2,
   chasePct: 0.5,       // seen more than this above the 12% line: missed, no recommendation
   lateMs: 150000,      // a touch found later than this (e.g. after a restart) is only logged
+  minCash: 60, maxSpread: 0.40, spreadSec: 30, // median bid-ask spread (% of the ask) of the seconds before the touch
   pollMs: 5000, maxNear: 4,
-  hist: { n: 102, wins: 94, avgUsd: 13.3, avgWin: 17.9, avgLoss: -41.3, stops: 1 },
+  hist: { n: 48, wins: 42, avgUsd: 11.1, avgWin: 18, avgLoss: -37.4, stops: 0 },
 };
 
 // The pool: opening volume (first five minutes) against the usual, as in the lab.
@@ -55,6 +58,18 @@ export class DropTracker {
   dropNow(price) { return this.hi > 0 && price > 0 ? (1 - price / this.hi) * 100 : 0; }
 }
 
+// Median spread, in % of the ask, over the seconds [t - sec, t]; the last quote of each second stands until the next one.
+export function spreadBefore(quotes, t, sec = RULE.spreadSec) {
+  const last = new Map();
+  for (const q of quotes) if (q.bp > 0 && q.ap > q.bp) last.set(Math.floor(ms(q.t) / 1000), ((q.ap - q.bp) / q.ap) * 100);
+  const end = Math.floor(t / 1000), keys = [...last.keys()].sort((a, b) => a - b), v = [];
+  let i = 0, cur = null;
+  for (let k = end - sec; k <= end; k++) { while (i < keys.length && keys[i] <= k) cur = last.get(keys[i++]); if (cur != null) v.push(cur); }
+  if (!v.length) return null;
+  v.sort((a, b) => a - b); const h = v.length >> 1;
+  return v.length % 2 ? v[h] : (v[h - 1] + v[h]) / 2;
+}
+
 export function dropPlan({ sym, entry, level, spread, equity, feePerSide = 1, rule = RULE }) {
   const r2 = (x) => +x.toFixed(entry < 5 ? 4 : 2);
   const e = r2(entry), stop = r2(entry * (1 - rule.stop / 100)), R = +(e - stop).toFixed(4);
@@ -63,7 +78,7 @@ export function dropPlan({ sym, entry, level, spread, equity, feePerSide = 1, ru
   const t = { price, r: +((price - e) / R).toFixed(2), pct: +((price / e - 1) * 100).toFixed(2), prob: +p.toFixed(2), n: H.n, netUsd: +(shares * (price - e) - fees).toFixed(2), why: `بيع كامل · وصل أو ربح في ${H.wins} من ${H.n} حالة في التجربة` };
   return {
     setup: SETUP, label: LABEL, entry: e, stop, R, rPct: rule.stop, stopAtr: 0, atr5: R, ext: 0, level: r2(level), maxBuy: r2(level * (1 + rule.chasePct / 100)), spread,
-    exit: 'full', hold: true, targets: [t], stopProb: +(H.stops / H.n).toFixed(2), expected: 1,
+    exit: 'full', hold: true, targets: [t], stopProb: +((H.stops + 1) / (H.n + 2)).toFixed(2), expected: 1,
     ev: +((H.avgUsd / 1000) * e / R).toFixed(3), win: +p.toFixed(2), nExp: H.n, costR: +(fees / (shares * R)).toFixed(3), fails: [],
     sizing: { shares, cost: +(shares * e).toFixed(2), fees, riskUsd: +(shares * R + fees).toFixed(2) },
   };
@@ -116,6 +131,14 @@ export class Dip12 {
     this.log.pool = this.pool.map((p) => [p.s, p.r5]); this.log.poolAt = now(); this.save();
     log(`DROP12 pool: ${this.pool.length} stocks`);
   }
+  // The spread before the touch and the price to pay now.
+  async quote(sym, t) {
+    try {
+      const to = t - this.rule.pollMs, q = await this.api.quotes(sym, new Date(to - (this.rule.spreadSec + 30) * 1000).toISOString(), new Date(t).toISOString(), this.feed);
+      const l = q.filter((x) => x.bp > 0 && x.ap > x.bp).pop();
+      return { spread: spreadBefore(q, to, this.rule.spreadSec), ask: l ? l.ap : null, bid: l ? l.bp : null };
+    } catch (e) { warn('dip12 quote', e); return { spread: null, ask: null, bid: null }; }
+  }
   // One look at the pool. Returns the recommendation when one is issued.
   async look() {
     const t = now(), syms = this.pool.map((p) => p.s);
@@ -140,10 +163,15 @@ export class Dip12 {
       if (!(h.t >= nyToUtc(this.day, this.rule.from) && h.t < nyToUtc(this.day, this.rule.until))) why.push('window');
       const full = this.room(); if (full) why.push(full);
       if (t - h.t > this.rule.lateMs) why.push('late');
-      if (px > h.level * (1 + this.rule.chasePct / 100)) why.push('missed');
       if (!(h.level > 3)) why.push('price');
-      this.log.touches.push({ s: h.s, t: h.t, seenAt: t, level: +h.level.toFixed(4), hi: h.hi, price: px, state: this.state, why });
-      if (!why.length) issued = this.issue(h, px, t) || issued;
+      const q = why.length ? { spread: null, ask: null } : await this.quote(h.s, t), pay = Math.max(px, q.ask || 0);
+      if (!why.length) {
+        if (q.spread == null) why.push('no quotes'); else if (q.spread > this.rule.maxSpread) why.push('spread');
+        if (pay > h.level * (1 + this.rule.chasePct / 100)) why.push('missed');
+        if (this.equity() < this.rule.minCash) why.push('cash');
+      }
+      this.log.touches.push({ s: h.s, t: h.t, seenAt: t, level: +h.level.toFixed(4), hi: h.hi, price: px, ask: q.ask, spread: q.spread == null ? null : +q.spread.toFixed(3), state: this.state, why });
+      if (!why.length) issued = this.issue({ ...h, spread: q.spread }, pay, t) || issued;
       else log(`DROP12 ${h.s} touch at ${h.level.toFixed(2)} not used (${why.join(',')})`);
     }
     if (hits.length) this.save();
@@ -151,18 +179,19 @@ export class Dip12 {
   }
   issue(h, px, t) {
     const u = this.by[h.s] || {}, entry = Math.max(h.level, px); // a buy at the line, or at the price seen when it is already a little above
-    const p = dropPlan({ sym: h.s, entry, level: h.level, spread: estSpread(entry, u.adv), equity: this.equity(), feePerSide: this.cfg.feePerSide, rule: this.rule });
+    const p = dropPlan({ sym: h.s, entry, level: h.level, spread: +((entry * h.spread) / 100).toFixed(4), equity: this.equity(), feePerSide: this.cfg.feePerSide, rule: this.rule });
     const drop = (1 - h.level / h.hi) * 100;
     const rec = this.recs.issueHeld({
       sym: h.s, name: u.name || h.s, sector: (this.sh(h.s) || {}).sector || null, setup: SETUP, label: LABEL, plan: p, sh: this.sh(h.s),
       reasons: [
         { k: 'نزل من قمة اليوم', v: `${drop.toFixed(1)}% (القمة ${h.hi.toFixed(2)})`, good: true },
         { k: 'حالة السوق', v: 'اتجاه صاعد', good: true },
+        { k: 'السبريد', v: `${h.spread.toFixed(2)}% (المسموح ${this.rule.maxSpread.toFixed(2)}%)`, good: true },
         { k: 'الوقت', v: `${ny(t).hm} نيويورك (أول ساعة)`, good: true },
         { k: 'التجربة', v: `${this.rule.hist.wins} رابحة من ${this.rule.hist.n}`, good: true },
         { k: 'الوقف', v: `${this.rule.stop}% · وقف طوارئ واسع`, good: false },
       ],
-      snapshot: { level: h.level, hi: h.hi, touchAt: h.t, seenAt: t, price: px, state: this.state, pool: (this.pool.find((x) => x.s === h.s) || {}).r5 || null },
+      snapshot: { level: h.level, hi: h.hi, touchAt: h.t, seenAt: t, price: px, spread: +h.spread.toFixed(3), state: this.state, pool: (this.pool.find((x) => x.s === h.s) || {}).r5 || null },
     });
     if (rec) this.onIssue(rec);
     return rec;
@@ -173,14 +202,15 @@ export class Dip12 {
     const t = now(), syms = open.map((r) => r.sym), from = Math.min(...open.map((r) => r.firedAt)) - 60000;
     const [b, sn] = await Promise.all([this.bars(syms, from, t), this.api.snapshots(syms, this.feed)]);
     for (const r of open) {
+      const k = 1 - ((r.snapshot && r.snapshot.spread) || 0) / 200;
       for (const x of b[r.sym] || []) {
         const bt = ms(x.t);
         if (bt <= r.firedAt || bt + 60000 > t || bt <= (this.fed[r.id] || 0)) continue;
         this.fed[r.id] = bt;
-        this.recs.onPrice(r.sym, x.l, bt); this.recs.onPrice(r.sym, x.h, bt);
+        this.recs.onPrice(r.sym, x.l * k, bt); this.recs.onPrice(r.sym, x.h * k, bt); // a sale gets the bid, half a spread under the trade
       }
       const px = sn[r.sym] && sn[r.sym].latestTrade ? sn[r.sym].latestTrade.p : null;
-      if (px) this.recs.onPrice(r.sym, px, t);
+      if (px) this.recs.onPrice(r.sym, px * k, t);
     }
     this.recs.flush();
   }
@@ -203,4 +233,11 @@ export class Dip12 {
     }
   }
   stop() { this.stopped = true; }
+}
+
+// What the app shows about the day trade.
+export function dipView(day, todays, daysList = listDays(), read = (d) => readJSON(dayRel(d, 'recs.json'), [])) {
+  const all = [...daysList.filter((d) => d < day).flatMap(read), ...todays].filter((r) => r.setup === SETUP && r.status === 'closed' && r.result && r.counted !== false);
+  const l = readJSON(dayRel(day, 'dip12.json'), null);
+  return { label: LABEL, from: RULE.from, until: RULE.until, maxSpread: RULE.maxSpread, week: usedThisWeek(day, todays, daysList, read), perWeek: RULE.perWeek, trades: all.length, wins: all.filter((r) => r.result.net > 0).length, touches: l ? l.touches.slice(-4).map((x) => ({ s: x.s, spread: x.spread, why: x.why })) : [] };
 }
