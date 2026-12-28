@@ -34,3 +34,18 @@ export async function runDip7() {
   });
   publish({ 'm1.json.gz': zlib.gzipSync(JSON.stringify(out)), 'sp.csv.gz': zlib.gzipSync(sp.join('\n')) }); log(`dip7 done ${Object.keys(out).length} ${sp.length}`);
 }
+// the 12% touches second by second: trades of the touch minute, best bid and ask from a minute before to five minutes after
+export async function runDip12q() {
+  const ev = JSON.parse(fs.readFileSync(new URL('./ev12q.json', import.meta.url), 'utf8')), out = {};
+  const all = async (kind, s, a, b) => { const r = []; let token, n = 0; do { const x = await get(`/v2/stocks/${kind}`, { symbols: s, feed: 'sip', start: new Date(a).toISOString(), end: new Date(b).toISOString(), limit: '10000', ...(token ? { page_token: token } : {}) }); r.push(...((x[kind] || {})[s] || [])); token = x.next_page_token; } while (token && ++n < 8); return r; };
+  await pool(6, ev, async ([d, s, [et, e]]) => {
+    try {
+      const o = Date.parse(isoNy(d, '09:30')), m = o + Math.round((et - 9.5) * 60) * 60000;
+      const tr = await all('trades', s, m - 60000, m + 120000), q = await all('quotes', s, m - 60000, m + 300000);
+      const sec = {}; for (const y of q) { if (!(y.bp > 0 && y.ap > y.bp)) continue; const k = Math.floor((Date.parse(y.t) - m) / 1000); sec[k] = [y.bp, y.ap, y.bs, y.as]; } // the last quote of each second
+      const ts = {}; for (const y of tr) { const k = Math.floor((Date.parse(y.t) - m) / 1000), z = ts[k] || (ts[k] = [Infinity, -Infinity, 0]); z[0] = Math.min(z[0], y.p); z[1] = Math.max(z[1], y.p); z[2] += y.s; }
+      out[d + ' ' + s] = { m: Math.round((m - o) / 60000), e, q: Object.entries(sec).map(([k, v]) => [+k, ...v]), t: Object.entries(ts).map(([k, v]) => [+k, ...v]) };
+    } catch (x) { warn(`dip12q ${s} ${d}`, x); }
+  });
+  publish({ 'q12.json.gz': zlib.gzipSync(JSON.stringify(out)) }); log(`dip12q done ${Object.keys(out).length}`);
+}
