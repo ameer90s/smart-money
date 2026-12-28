@@ -468,12 +468,13 @@ async function main() {
   if (mode === 'lab') { // research only: writes lab/latest.json, never touches the live model
     { // 28 Dec research: minute bars of every valid signal of the year (269 sessions), to size a $5 target and its stop
       const { alpaca } = await import('./alpaca.js'); const { file } = await import('./store.js'); const { isoNy } = await import('./clock.js'); const fs2 = await import('node:fs'); const zlib = await import('node:zlib');
-      const ev = JSON.parse(fs2.readFileSync(new URL('./sigdays.json', import.meta.url))), out = {}, q = [...ev];
-      const one = async () => { while (q.length) { const [d, syms] = q.shift(), o = Date.parse(isoNy(d, '09:30')); try {
-        const b = await alpaca.bars(syms, { timeframe: '1Min', start: isoNy(d, '09:30'), end: isoNy(d, '15:59'), feed: 'sip' });
-        for (const s1 of syms) out[d + ' ' + s1] = (b[s1] || []).map((x) => [Math.round((Date.parse(x.t) - o) / 60000), x.o, x.h, x.l, x.c]); } catch (e) { warn('sig', e); } } };
+      const syms = JSON.parse(fs2.readFileSync(new URL('./sigsyms.json', import.meta.url))), out = {}, q = [];
+      for (let i = 0; i < syms.length; i += 50) q.push(syms.slice(i, i + 50));
+      const one = async () => { while (q.length) { const part = q.shift(); try {
+        const b = await alpaca.bars(part, { timeframe: '1Day', start: '2023-11-20T00:00:00Z', end: '2026-12-25T00:00:00Z', feed: 'sip' });
+        for (const s1 of part) out[s1] = (b[s1] || []).map((x) => [x.t.slice(0, 10), x.o, x.h, x.l, x.c]); } catch (e) { warn('sig', e); } } };
       await Promise.all(Array.from({ length: 4 }, one));
-      fs2.mkdirSync(file('ps'), { recursive: true }); fs2.writeFileSync(file('ps/sigbars.json.gz'), zlib.gzipSync(JSON.stringify(out))); log(`sigbars ${Object.keys(out).length}`); exitWith('done');
+      fs2.mkdirSync(file('ps'), { recursive: true }); fs2.writeFileSync(file('ps/daily.json.gz'), zlib.gzipSync(JSON.stringify(out))); log(`daily ${Object.keys(out).length}`); exitWith('done');
     }
     const u = loadUniverse();
     try { await probeFinnhub(ny().ymd); } catch (e) { warn('probe', e); }
