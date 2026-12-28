@@ -3,7 +3,7 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-28T11:45:39.545Z",
- "loops": 207,
+ "loops": 211,
  "seen": {
   "DRTS|ORB15": 1798469100000,
   "BOOT|EMAX": 1798470000000,
@@ -149,7 +149,16 @@
   }
  ],
  "settled": false,
- "bounce": [],
- "lastLoopAt": "2026-12-28T18:02:29.240Z",
+ "bounce": [
+  {
+   "sym": "AGLT",
+   "st": "range",
+   "et": 13.08,
+   "e": 15.9103,
+   "c": 0.063,
+   "seenAt": 1798481187209
+  }
+ ],
+ "lastLoopAt": "2026-12-28T18:06:29.289Z",
  "lastLoopSec": 2
 }
