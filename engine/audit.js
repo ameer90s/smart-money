@@ -10,6 +10,7 @@ import { profileSim, recordProfiles } from './profiles.js';
 import { ms } from './indicators.js';
 import { stateTimeline } from './regime.js';
 import { stopEntry } from './stopentry.js';
+import { auditDeep } from './deepentry.js';
 import * as model from './model.js';
 import { log, warn } from './log.js';
 
@@ -116,6 +117,7 @@ export async function auditDay(day, cfg) {
   } catch (e) { warn('audit state', e); }
   writeJSON(dayRel(day, 'watch.json'), watch);
   signals.flush(); recs.flush();
+  try { await auditDeep(day, bars, flatMs, alpaca); } catch (e) { warn('deep', e); } // paper: orders 8% under the signals
   const nProf = recordProfiles(cfg, signals.all());
   if (nProf) log(`profiles: ${nProf} new tracked signals`);
   model.markTrained(); model.save();

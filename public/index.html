@@ -423,6 +423,15 @@ function stopInSummary(closed) {
   const row = (k, v) => `<tr><td>${k}</td><td>${v.length}</td><td>${v.filter((x) => x > 0).length}</td><td style="text-align:left"><span class="mono c-${v.reduce((a, x) => a + x, 0) >= 0 ? 'up' : 'down'}">${usd(v.reduce((a, x) => a + x, 0))}</span></td></tr>`;
   return `<section class="card" style="gap:8px"><div class="row"><span class="h2" style="font-size:14px">نفس التوصيات، دخولين</span><span class="pill p-muted">على الورق</span></div><table class="tbl"><thead><tr><th>الدخول</th><th>صفقات</th><th>رابحة</th><th style="text-align:left">الصافي</th></tr></thead><tbody>${row('العادي', L2.map((r) => r.result.net))}${row('على الستوب، مع وقف', f.map((r) => r.stopIn.withStop.usd))}${row('على الستوب، بدون وقف', f.map((r) => r.stopIn.noStop.usd))}</tbody></table><span class="tiny">لصفقة 1000$ بعد العمولة والسبريد · يُحسب بعد الإغلاق</span></section>`;
 }
+// Paper (28 Dec 2026): a buy order 8% under every ORB15 / EMAX signal. engine/deepentry.js.
+function deepCard() {
+  const D = L && L.deep;
+  if (!D || !D.days) return '';
+  const st = { wide: 'سبريد واسع، ما اشترى', missed: 'ما لحق السعر', error: 'ما توفرت الأسعار' };
+  const rows = D.rows.slice().reverse().map((x) => `<div class="li"><div class="col"><span style="font-weight:700"><span class="ltr">${esc(x.sym)}</span> <span class="tiny">${esc(x.day.slice(5))}</span></span><span class="tiny">الإشارة ${n2(x.signal)} · الأمر ${n2(x.line)}${x.spread != null ? ` · سبريد ${n2(x.spread)}%` : ''}</span></div>${x.status === 'bought' ? `<span class="mono c-${x.usd > 0 ? 'up' : 'down'}">${usd(x.usd)}</span>` : `<span class="tiny">${st[x.status] || ''}</span>`}</div>`).join('');
+  const line = (k, v) => `<tr><td>${k}</td><td>${v.n}</td><td>${v.wins}</td><td style="text-align:left"><span class="mono c-${v.usd >= 0 ? 'up' : 'down'}">${usd(v.usd)}</span></td></tr>`;
+  return `<section class="card" style="gap:8px"><div class="row"><span class="h2" style="font-size:14px">أمر شراء ${D.rule.drop}% تحت الإشارة</span><span class="pill p-muted">على الورق</span></div><table class="tbl"><thead><tr><th>الشراء</th><th>صفقات</th><th>رابحة</th><th style="text-align:left">الصافي</th></tr></thead><tbody>${line('أمر معلّق', D.order)}${line('متأخر 30 ثانية', D.late)}</tbody></table>${rows || '<span class="sub">ولا سهم نزل للأمر لين الحين.</span>'}<span class="tiny">${D.signals} إشارة في ${D.days} يوم · البيع قبل الإغلاق · السبريد المسموح ${n2(D.rule.maxSpread)}% · لصفقة 1000$</span></section>`;
+}
 function logScreen() {
   const [from, to] = rangeDays();
   const local = [...((L && L.history) || []), ...((L && L.recs) || [])].filter((r) => r.day >= from && r.day <= to);
@@ -454,7 +463,7 @@ function logScreen() {
 ${UI.period === 'c' ? `<div class="grid2"><div class="col"><label class="lb" for="f1">من</label><input class="in" type="date" id="f1" value="${UI.from}" onchange="UI.from=this.value;render()"></div><div class="col"><label class="lb" for="f2">إلى</label><input class="in" type="date" id="f2" value="${UI.to}" onchange="UI.to=this.value;render()"></div></div>` : ''}
 <section class="grid3"><div class="card" style="padding:10px;gap:2px"><span class="tiny" style="color:var(--muted)">الصافي</span><span class="mono" style="font-size:18px;color:var(--${net >= 0 ? 'up' : 'down'})">${usd(net)}</span></div><div class="card" style="padding:10px;gap:2px"><span class="tiny" style="color:var(--muted)">نسبة الربح</span><span style="font-size:18px;font-weight:700">${closed.length ? Math.round((wins / closed.length) * 100) : 0}% <span class="tiny">${wins}/${closed.length}</span></span></div><div class="card" style="padding:10px;gap:2px"><span class="tiny" style="color:var(--muted)">متوسط الصفقة</span><span class="mono" style="font-size:18px">${avgUsd == null ? '—' : usd(avgUsd)}</span></div></section>
 <div class="tabs">${[['recs', 'التوصيات'], ['watch', 'المراقبة'], ['rejected', 'المرفوضة'], ['scanner', 'الماسح']].map(([k, t]) => `<button class="${UI.ltab === k ? 'on' : ''}" onclick="UI.ltab='${k}';render()">${t}</button>`).join('')}</div>
-${UI.ltab === 'recs' ? stopInSummary(closed) : ''}
+${UI.ltab === 'recs' ? stopInSummary(closed) + deepCard() : ''}
 ${coll(`log-${UI.ltab}`, titles[UI.ltab], 'الطي للعرض فقط · التسجيل مستمر', body)}
 ${Object.keys(byVer).length ? `<section class="card" style="gap:8px"><span class="h2" style="font-size:14px">حسب نسخة الاستراتيجية</span>${Object.entries(byVer).map(([v, o]) => `<div class="row" style="font-size:13px"><span>${esc(v)}</span><span class="c-${o.net >= 0 ? 'up' : 'down'}" style="font-weight:600">${o.n} صفقات · ${usd(o.net / o.n)} للصفقة · ${usd(o.net)}</span></div>`).join('')}</section>` : ''}
 <div class="grid2"><a class="btn blue" href="/api/export?from=${from}&to=${to}&kind=${kind}&fmt=csv&pin=${pin}">تصدير CSV</a><a class="btn" href="/api/export?from=${from}&to=${to}&kind=all&download=1&pin=${pin}">تصدير JSON</a></div>`;

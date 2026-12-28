@@ -69,6 +69,16 @@ export const alpaca = {
     return out;
   },
 
+  // Best bid and offer of one stock between two moments, oldest first: [{ t, bp, ap }].
+  async quotes(symbol, start, end, feed = liveFeed.name) {
+    const out = []; let token, n = 0;
+    do {
+      const r = await data('/v2/stocks/quotes', { symbols: symbol, start, end, feed, limit: 10000, page_token: token, sort: 'asc' });
+      out.push(...((r.quotes || {})[symbol] || [])); token = r.next_page_token;
+    } while (token && ++n < 5);
+    return out;
+  },
+
   movers: (top = 50) => data('/v1beta1/screener/stocks/movers', { top }),
   mostActives: (top = 50) => data('/v1beta1/screener/stocks/most-actives', { by: 'volume', top }),
   news: (symbols, start, limit = 50) => data('/v1beta1/news', { symbols: symbols.join(','), start, limit, sort: 'desc' }),

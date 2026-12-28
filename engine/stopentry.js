@@ -15,6 +15,7 @@ import { DEFAULTS, ENV } from './config.js';
 import { isoNy, nyToUtc, now } from './clock.js';
 import { readJSON, listDays, dayRel } from './store.js';
 import { log, warn } from './log.js';
+import { deepHistory } from './deepentry.js';
 
 const LAST_FILL_MIN = 20;
 const net = (px, buy) => +((CAP() * (px / buy - 1)) - FEE()).toFixed(2);
@@ -56,9 +57,9 @@ export function compareEntries(recs) {
 
 // MODE=stopin: judges every recorded recommendation so far and puts the table on the research-out branch. Reads the data, writes nothing to it.
 export async function runStopEntry(alpaca) {
-  const out = [];
+  const out = [], open = (day) => now() < nyToUtc(day, '16:00') + 16 * 60000;
   for (const day of listDays()) {
-    if (now() < nyToUtc(day, '16:00') + 16 * 60000) continue; // the session has to be over
+    if (open(day)) continue; // the session has to be over
     const recs = readJSON(dayRel(day, 'recs.json'), []).filter((r) => r.counted !== false && r.status === 'closed' && r.result && r.plan);
     if (!recs.length) continue;
     try {
@@ -67,11 +68,12 @@ export async function runStopEntry(alpaca) {
     } catch (e) { warn(`stopin ${day}`, e); }
   }
   const total = compareEntries(out);
-  log(`stopin: ${JSON.stringify(total)}`);
+  const deep = await deepHistory(alpaca, DEFAULTS.flatAt, open);
+  log(`stopin: ${JSON.stringify(total)} · deep: ${deep.reduce((a, d) => a + d.rows.length, 0)} at the line`);
   const url = execFileSync('git', ['remote', 'get-url', 'origin'], { cwd: ENV.dataDir }).toString().trim(), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'out-'));
   const g = (a) => execFileSync('git', ['-c', 'user.name=smart-money-bot', '-c', 'user.email=smart-money-bot@users.noreply.github.com', ...a], { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'] });
   g(['init', '-q', '-b', 'research-out']);
-  fs.writeFileSync(path.join(dir, 'stopin.json'), JSON.stringify({ total, recs: out }));
+  fs.writeFileSync(path.join(dir, 'stopin.json'), JSON.stringify({ total, recs: out, deep }));
   g(['add', '-A']); g(['commit', '-q', '-m', 'research output [skip ci] [vercel skip]']); g(['push', '-q', '-f', url, 'research-out']);
   return total;
 }

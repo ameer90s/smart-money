@@ -36,6 +36,7 @@ import { sync as gitSync } from './gitsync.js';
 import { notify } from './notify.js';
 import { compactRec } from './compactrec.js';
 import { runStopEntry } from './stopentry.js';
+import { deepView } from './deepentry.js';
 import { sigUsd } from './usd.js';
 
 const STARTED = now();
@@ -136,6 +137,7 @@ function buildLive() {
     strategy: { ...(readJSON('strategy.json', null) || {}), version: VERSION, params: strategyParams() },
     week: week ? { week: week.week, econ: week.econ, earnings: week.earnings, sessions: week.sessions, rules: dayRules(week, day) } : null,
     settings: cfg,
+    deep: deepView(),
     labels: { causes: CAUSE_AR, fails: FAIL_AR, sectors: SECTOR_NAMES },
   };
 }
