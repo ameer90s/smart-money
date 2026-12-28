@@ -9,6 +9,7 @@ import { vwapSeries } from './indicators.js';
 import { profileSim, recordProfiles } from './profiles.js';
 import { ms } from './indicators.js';
 import { stateTimeline } from './regime.js';
+import { stopEntry } from './stopentry.js';
 import * as model from './model.js';
 import { log, warn } from './log.js';
 
@@ -96,6 +97,7 @@ export async function auditDay(day, cfg) {
     r.sip = sim;
     try { sim.arms = exitArms(b, r.firedAt, r.plan, { flatMs, trail: cfg.trail }); sim.pb = pullbackArms(b, r.firedAt, r.plan, { flatMs, trail: cfg.trail }); } catch (e) { warn('arms', e); }
     r.entryOut = entryOutcome(sim, r.firedAt);
+    try { r.stopIn = stopEntry(b, r.firedAt, r.plan, flatMs); } catch (e) { warn('stopin', e); } // paper: the same trade bought at its stop price
     if (!r.calibrated) { model.addCalib(r.plan.targets[0].prob, sim.t1); r.calibrated = true; }
     recs.upsert(r);
   }

@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'auto = trading day, maintenance = universe/Shariah/history refresh, lab = research, report = redo the analyst report for report_day'
+        description: 'auto = trading day, maintenance = universe/Shariah/history refresh, lab = research, report = redo the analyst report for report_day, stopin = recommendations bought at their stop price (paper)'
         default: 'auto'
       max_min:
         description: 'Minutes before handing over to a new run'
@@ -28,7 +28,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: smart-money-engine
+  group: smart-money-engine${{ (github.event.inputs.mode == 'lab' || github.event.inputs.mode == 'stopin') && '-lab' || '' }}
   cancel-in-progress: false
 
 jobs:

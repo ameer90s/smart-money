@@ -35,6 +35,7 @@ import * as live from './live.js';
 import { sync as gitSync } from './gitsync.js';
 import { notify } from './notify.js';
 import { compactRec } from './compactrec.js';
+import { runStopEntry } from './stopentry.js';
 import { sigUsd } from './usd.js';
 
 const STARTED = now();
@@ -453,8 +454,12 @@ async function main() {
   if (ENV.reasonFile) try { fs.writeFileSync(ENV.reasonFile, 'running'); } catch {}
   // live.json changes every 30 s and lives in the gist; keep it out of the permanent record's history.
   try { fs.mkdirSync(ENV.dataDir, { recursive: true }); const gi = `${ENV.dataDir}/.gitignore`; if (!fs.existsSync(gi)) fs.writeFileSync(gi, 'live.json\n*.tmp\n'); } catch {}
-  await refreshSettings();
   const mode = process.env.MODE || 'auto';
+  if (mode === 'stopin') { // research: every recorded recommendation bought at its stop price; leaves the data branch untouched
+    try { await runStopEntry(alpaca); } catch (e) { warn('stopin', e); process.exit(1); }
+    process.exit(0);
+  }
+  await refreshSettings();
   if (mode === 'maintenance') { await maintenance(ny().ymd); exitWith('done'); }
   if (mode === 'report') { // re-runs the analyst report (rules + Claude) for one past day: REPORT_DAY=YYYY-MM-DD, default the previous trading day
     const day = /^\d{4}-\d{2}-\d{2}$/.test(process.env.REPORT_DAY || '') ? process.env.REPORT_DAY : [...listDays()].reverse().find((d) => d < ny().ymd);
