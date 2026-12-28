@@ -14,7 +14,7 @@ async function slot() {
   for (;;) { const t = Date.now(); while (stamps.length && t - stamps[0] > 60000) stamps.shift();
     if (stamps.length < perMin) { stamps.push(t); calls++; return; } await sleep(100); }
 }
-async function get(path, q) {
+export async function get(path, q) {
   for (let i = 0; i < 5; i++) {
     await slot();
     try {
