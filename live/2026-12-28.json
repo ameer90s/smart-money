@@ -3,12 +3,13 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-28T11:45:39.545Z",
- "loops": 73,
+ "loops": 79,
  "seen": {
   "DRTS|ORB15": 1798469100000,
   "BOOT|EMAX": 1798470000000,
   "DRTS|EMAX": 1798470540000,
-  "BOOT|ORB15": 1798470840000
+  "BOOT|ORB15": 1798470840000,
+  "EGG|EMAX": 1798473000000
  },
  "trades": [],
  "signals": [
@@ -83,10 +84,32 @@
    "why": [
     "support"
    ]
+  },
+  {
+   "sym": "EGG",
+   "ty": "EMAX",
+   "et": 10.83,
+   "fa": 1798473000000,
+   "seenAt": 1798473062314,
+   "lagMin": 1,
+   "e": 13.32,
+   "R": 0.15,
+   "sp": 0.03,
+   "a5": 0.2996,
+   "atrPct": 2.25,
+   "dS": 9.08,
+   "fails": [
+    "spread"
+   ],
+   "why": [
+    "fails",
+    "price",
+    "support"
+   ]
   }
  ],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-28T15:48:02.987Z",
+ "lastLoopAt": "2026-12-28T15:54:03.231Z",
  "lastLoopSec": 1
 }
