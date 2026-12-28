@@ -55,7 +55,7 @@ export async function runGapDay() {
   await pool(2, ev, async ([d, s]) => {
     try {
       const o = Date.parse(isoNy(d, '09:30')), k = d + ' ' + s;
-      const r = await get('/v2/stocks/bars', { symbols: s, feed: 'sip', timeframe: '1Min', start: new Date(o - 30 * 60000).toISOString(), end: isoNy(d, '15:59'), limit: '10000' });
+      const r = await get('/v2/stocks/bars', { symbols: s, feed: 'sip', timeframe: '1Min', start: new Date(o - 330 * 60000).toISOString(), end: isoNy(d, '15:59'), limit: '10000' });
       bars[k] = ((r.bars || {})[s] || []).map((x) => [Math.round((Date.parse(x.t) - o) / 60000), x.o, x.h, x.l, x.c, x.v]);
       const sec = {};
       for (const [a, b] of [[-10, 5], [30, 40], [60, 70], [120, 130], [300, 310], [600, 610], [900, 910]]) { // the quote standing at these moments after the open
