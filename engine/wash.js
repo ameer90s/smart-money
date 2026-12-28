@@ -79,3 +79,26 @@ export async function runWash() {
   });
   publish({ 'wash.csv.gz': zlib.gzipSync(rows.join('\n')), 'days.json': Buffer.from(JSON.stringify(days)) }); log('wash done');
 }
+
+// real extended-hours prices and spreads of the stocks the rule would have picked: from the signal day's close to the next session's end
+export async function runWashExt() {
+  const pairs = JSON.parse(fs.readFileSync(new URL('./washpairs.json', import.meta.url), 'utf8')), rows = [], q = [];
+  let k = 0;
+  await pool(8, pairs, async ([s, d]) => {
+    try {
+      const a = Date.parse(isoNy(d, '15:30')), r = await get('/v2/stocks/bars', { symbols: s, feed: 'sip', timeframe: '15Min', start: new Date(a).toISOString(), end: new Date(a + 5.2 * 864e5).toISOString(), adjustment: 'split', limit: '10000' });
+      for (const x of (r.bars || {})[s] || []) rows.push([s, d, x.t.slice(0, 16), x.o, x.h, x.l, x.c, x.v].join(','));
+      if (d >= '2024') {
+        const ds = [...new Set(((r.bars || {})[s] || []).map((x) => x.t.slice(0, 10)))].filter((y) => y > d && (r.bars[s].some((x) => x.t.slice(0, 10) === y && x.t.slice(11, 13) >= '15'))), nx = ds[0];
+        for (const [dd, t] of [[d, '16:10'], [d, '17:00'], [d, '18:30'], [nx, '04:30'], [nx, '08:00'], [nx, '09:15'], [nx, '09:35'], [nx, '15:50']]) {
+          if (!dd) continue;
+          const b = Date.parse(isoNy(dd, t)), z = await get('/v2/stocks/quotes', { symbols: s, feed: 'sip', start: new Date(b).toISOString(), end: new Date(b + 120000).toISOString(), limit: '1000' });
+          const v = ((z.quotes || {})[s] || []).filter((y) => y.bp > 0 && y.ap > y.bp).map((y) => (y.ap - y.bp) / y.ap * 1e4).sort((m, n) => m - n);
+          if (v.length) q.push([s, d, t, v[v.length >> 1].toFixed(1), v.length].join(','));
+        }
+      }
+    } catch (e) { warn(`ext ${s} ${d}`, e); }
+    if (++k % 200 === 0) log(`ext ${k}/${pairs.length}`);
+  });
+  publish({ 'ext.csv.gz': zlib.gzipSync(rows.join('\n')), 'extq.csv.gz': zlib.gzipSync(q.join('\n')) }); log(`ext done ${rows.length} ${q.length}`);
+}
