@@ -77,8 +77,8 @@ export async function runRes5() {
   return { files, n, bad };
 }
 // every published signal, 5-second steps from one minute before to 20 minutes after: is there a moment to leave when break-even was not reached?
-export async function runPub10() {
-  const list = JSON.parse(fs.readFileSync(new URL('./pub10.json', import.meta.url), 'utf8')), N = 252, W = 6, parts = [], t0 = Date.now(); let k = 0, bad = 0;
+export async function runPub10(given) {
+  const list = given || JSON.parse(fs.readFileSync(new URL('./pub10.json', import.meta.url), 'utf8')), N = 252, W = 6, parts = [], t0 = Date.now(); let k = 0, bad = 0;
   const skip = new Set(['Z', 'U', '4', 'W', 'B', '7', 'V', 'C', 'N', 'R', 'H', 'P', 'G', 'I']);
   const all = async (kind, s, a, b, max) => { const o = []; let token, p = 0; do { const r = await slow(`/v2/stocks/${encodeURIComponent(s)}/${kind}`, { start: new Date(a).toISOString(), end: new Date(b).toISOString(), feed: 'sip', limit: '10000', ...(token ? { page_token: token } : {}) }); o.push(...(r[kind] || [])); token = r.next_page_token; } while (token && ++p < max); return [o, !!token]; };
   await Promise.all(Array.from({ length: 12 }, async () => { while (k < list.length && Date.now() - t0 < 75 * 60000) { const [i, d, s, m] = list[k++]; try {
@@ -101,4 +101,22 @@ export async function runNear() {
     out.push([i, x[0] ? [x[0].bp, x[0].ap] : null, med(x), med(y), z[0] ? [z[0].bp, z[0].ap] : null, med(z)]);
   } catch (e) { if (bad++ < 20) warn(`near ${s} ${d}`, e); } if (out.length % 200 === 0) log(`near ${out.length}/${list.length} bad ${bad}`); } }));
   return { name: 'near.json.gz', data: zlib.gzipSync(JSON.stringify(out)), n: out.length, bad };
+}
+// 30 Dec: the program's own signals of Jan-Nov 2025 (the lab on those sessions), then the 5-second path and minute bars of every published signal of the two years
+export async function runTwo(cfg, days = 3) {
+  const { runLab } = await import('./labold.js'), { loadUniverse } = await import('./universe.js');
+  const files = {}, T0 = Date.now(); let bad = 0;
+  const r = await runLab(loadUniverse(), cfg, { days, budgetMs: 200 * 60000 });
+  const keep = r.rows.filter((x) => x.ty === 'ORB15' || x.ty === 'EMAX').map((x) => ({ d: x.d, s: x.s, ty: x.ty, e: x.e, R: x.R, sp: x.sp, a5: x.a5, ext: x.ext, chg: x.chg, rv: x.rv, st: x.st, et: x.et, fa: x.fa, fails: x.fails, f1h: (x.fr || {}).f1h, dS: (x.s4 || {}).dS, liveRun: x.liveRun }));
+  files['rows25.json.gz'] = zlib.gzipSync(JSON.stringify({ rows: keep, perDay: r.perDay })); log(`two: ${r.rows.length} rows, ${keep.length} kept, ${r.perDay.length} sessions, ${Math.round((Date.now() - T0) / 60000)} min`);
+  const L = []; keep.forEach((x, i) => { if (!x.fails.length && x.f1h === '11' && (x.dS || 0) >= 6) L.push([100000 + i, x.d, x.s, Math.round(x.et * 60) - 570]); });
+  const old = JSON.parse(fs.readFileSync(new URL('./pub10.json', import.meta.url), 'utf8')), all2 = L.concat(days < 9 ? old.slice(0, 20) : old); log(`two: published 2025 ${L.length}, 2026 ${old.length}`);
+  const mb = []; let k = 0;
+  await Promise.all(Array.from({ length: 6 }, async () => { while (k < all2.length) { const [i, d, s] = all2[k++]; try {
+    const o = Date.parse(isoNy(d, '09:30')), q = await slow('/v2/stocks/bars', { symbols: s, feed: 'sip', timeframe: '1Min', start: new Date(o).toISOString(), end: new Date(o + 389 * 60000).toISOString(), limit: '10000' }), f = new Float32Array(1 + 390 * 4).fill(NaN); f[0] = i;
+    for (const x of (q.bars || {})[s] || []) { const j = Math.round((Date.parse(x.t) - o) / 60000); if (j >= 0 && j < 390) f.set([x.o, x.h, x.l, x.c], 1 + j * 4); } mb.push(Buffer.from(f.buffer));
+  } catch (e) { if (bad++ < 20) warn(`two bars ${s} ${d}`, e); } } }));
+  for (let j = 0; j * 1000 < mb.length; j++) files[`min-${j}.bin.gz`] = zlib.gzipSync(Buffer.concat(mb.slice(j * 1000, (j + 1) * 1000))); log(`two: minute bars ${mb.length}`);
+  const p = await runPub10(L); for (const [n, b] of Object.entries(p.files)) files['y25-' + n] = b;
+  return { files, n: mb.length, bad: bad + p.bad };
 }
