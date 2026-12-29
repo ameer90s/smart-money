@@ -65,3 +65,14 @@ export async function runAskOpen() {
   } catch (x) { if (bad++ < 10) warn('askopen', x); } if (out.length % 300 === 0) log(`askopen ${out.length}/${req.length}`); } }));
   return { name: 'askopen.json.gz', data: zlib.gzipSync(JSON.stringify(out)), n: out.length, bad };
 }
+// five-minute session bars of every stock the published setups fired on: for the resistance above each signal
+export async function runRes5() {
+  const list = JSON.parse(fs.readFileSync(new URL('./res5.json', import.meta.url), 'utf8')), parts = Array.from({ length: 8 }, () => []), files = {}, op = {}; let k = 0, n = 0, bad = 0;
+  const open = (d) => (op[d] ??= Date.parse(isoNy(d, '09:30')) / 60000);
+  await Promise.all(Array.from({ length: 5 }, async () => { while (k < list.length) { const i = k++, s = list[i]; try {
+    const r = (await bars(s, '5Min', 'sip', '2025-08-25T00:00:00Z', '2026-12-29T01:00:00Z')).filter((x) => { const o = open(new Date(x[0] * 60000).toISOString().slice(0, 10)); return x[0] >= o && x[0] < o + 390; });
+    const b = Buffer.alloc(16 + r.length * 16); b.write(s.padEnd(8), 0); b.writeInt32LE(r.length, 8); r.forEach((x, j) => { const p = 16 + j * 16; b.writeInt32LE(x[0], p); b.writeFloatLE(x[2], p + 4); b.writeFloatLE(x[3], p + 8); b.writeFloatLE(x[4], p + 12); }); parts[i % 8].push(b); n += r.length;
+  } catch (e) { if (bad++ < 20) warn(`res5 ${s}`, e); } if (i % 50 === 0) log(`res5 ${i}/${list.length} ${n}`); } }));
+  parts.forEach((p, i) => { files[`res5-${i}.bin.gz`] = zlib.gzipSync(Buffer.concat(p)); });
+  return { files, n, bad };
+}
