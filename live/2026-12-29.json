@@ -3,7 +3,7 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-29T11:46:13.024Z",
- "loops": 127,
+ "loops": 133,
  "seen": {
   "CYPH|ORB15": 1798555680000,
   "IONQ|ORB15": 1798556400000,
@@ -13,7 +13,8 @@
   "IONQ|EMAX": 1798557420000,
   "MP|EMAX": 1798558200000,
   "UTI|ORB15": 1798559040000,
-  "LINC|EMAX": 1798562400000
+  "LINC|EMAX": 1798562400000,
+  "HLIT|EMAX": 1798562820000
  },
  "trades": [],
  "signals": [
@@ -188,10 +189,33 @@
     "support",
     "atr"
    ]
+  },
+  {
+   "sym": "HLIT",
+   "ty": "EMAX",
+   "et": 11.78,
+   "fa": 1798562820000,
+   "seenAt": 1798562884180,
+   "lagMin": 1.1,
+   "e": 11.38,
+   "R": 0.06,
+   "sp": 0.03,
+   "a5": 0.0993,
+   "atrPct": 0.87,
+   "dS": 5.54,
+   "fails": [
+    "spread"
+   ],
+   "why": [
+    "fails",
+    "price",
+    "support",
+    "atr"
+   ]
   }
  ],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-29T16:42:06.344Z",
+ "lastLoopAt": "2026-12-29T16:48:06.418Z",
  "lastLoopSec": 2
 }
