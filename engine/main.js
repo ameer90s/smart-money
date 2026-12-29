@@ -37,6 +37,7 @@ import { notify } from './notify.js';
 import { compactRec } from './compactrec.js';
 import { runStopEntry } from './stopentry.js';
 import { deepView } from './deepentry.js';
+import { emaLowView, auditEmaLow, runEmaLow } from './emalow.js';
 import { sigUsd } from './usd.js';
 
 const STARTED = now();
@@ -138,6 +139,7 @@ function buildLive() {
     week: week ? { week: week.week, econ: week.econ, earnings: week.earnings, sessions: week.sessions, rules: dayRules(week, day) } : null,
     settings: cfg,
     deep: deepView(),
+    emaLow: emaLowView(),
     labels: { causes: CAUSE_AR, fails: FAIL_AR, sectors: SECTOR_NAMES },
   };
 }
@@ -424,6 +426,7 @@ async function runDay(day, sess) {
   while (now() < closeMs + 17 * 60000) { const st = shouldStop(); if (st) exitWith(st); await publishLive(); await sleep(30000); }
   if (!flagDone(`audit-${day}`)) {
     try { await auditDay(day, cfg); setFlag(`audit-${day}`); } catch (e) { warn('audit', e); }
+    try { await auditEmaLow(day, alpaca, cfg.flatAt); } catch (e) { warn('emalow', e); } // paper: EMA15/30 from the low, by market state
     try { await runAnalyst(day); } catch (e) { warn('analyst', e); }
     try { await recordOutcomes(loadWeek(day)); } catch {}
     try { await archiveCatalysts(day); } catch (e) { warn('archive', e); }
@@ -457,6 +460,10 @@ async function main() {
   // live.json changes every 30 s and lives in the gist; keep it out of the permanent record's history.
   try { fs.mkdirSync(ENV.dataDir, { recursive: true }); const gi = `${ENV.dataDir}/.gitignore`; if (!fs.existsSync(gi)) fs.writeFileSync(gi, 'live.json\n*.tmp\n'); } catch {}
   const mode = process.env.MODE || 'auto';
+  if (mode === 'emalow') { // research: the paper record of EMA15/30 from the low since REPORT_DAY; leaves the data branch untouched
+    try { await runEmaLow(alpaca, /^\d{4}-\d{2}-\d{2}$/.test(process.env.REPORT_DAY || '') ? process.env.REPORT_DAY : addDays(ny().ymd, -30)); } catch (e) { warn('emalow', e); process.exit(1); }
+    process.exit(0);
+  }
   if (mode === 'stopin') { // research: every recorded recommendation bought at its stop price; leaves the data branch untouched
     try { await runStopEntry(alpaca); } catch (e) { warn('stopin', e); process.exit(1); }
     process.exit(0);

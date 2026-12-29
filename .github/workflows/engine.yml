@@ -8,13 +8,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'auto = trading day, maintenance = universe/Shariah/history refresh, lab = research, report = redo the analyst report for report_day, stopin = recommendations bought at their stop price (paper)'
+        description: 'auto = trading day, maintenance = universe/Shariah/history refresh, lab = research, report = redo the analyst report for report_day, stopin = recommendations bought at their stop price (paper), emalow = EMA15/30 from the low since report_day (paper)'
         default: 'auto'
       max_min:
         description: 'Minutes before handing over to a new run'
         default: '340'
       report_day:
-        description: 'report mode only: day YYYY-MM-DD (empty = previous trading day)'
+        description: 'report mode: day YYYY-MM-DD (empty = previous trading day); emalow mode: first day'
         default: ''
       until_ny:
         description: 'Stop at New York time HH:MM'
@@ -28,7 +28,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: smart-money-engine${{ (github.event.inputs.mode == 'lab' || github.event.inputs.mode == 'stopin') && '-lab' || '' }}
+  group: smart-money-engine${{ (github.event.inputs.mode == 'lab' || github.event.inputs.mode == 'stopin' || github.event.inputs.mode == 'emalow') && '-lab' || '' }}
   cancel-in-progress: false
 
 jobs:
