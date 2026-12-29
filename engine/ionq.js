@@ -33,7 +33,7 @@ export async function runIonq() {
 
 export async function runLively() {
   const list = JSON.parse(fs.readFileSync(new URL('./lively.json', import.meta.url), 'utf8')), parts = [[], [], [], [], [], []], files = {}; let k = 0, n = 0, bad = 0; const t0 = Date.now();
-  await Promise.all(Array.from({ length: 5 }, async () => { while (k < list.length && Date.now() - t0 < 20 * 60000) { const i = k++, s = list[i]; try { const r = await bars(s, '15Min', 'sip', '2021-10-01T00:00:00Z', '2025-01-01T01:00:00Z'); const h = Buffer.alloc(16); h.write(s.padEnd(8), 0); h.writeInt32LE(r.length, 8); parts[i % 6].push(h, pack32(r)); n += r.length; } catch (e) { if (bad++ < 20) warn(`lively ${s}`, e); } if (i % 25 === 0) log(`lively ${i}/${list.length} ${n}`); } }));
+  await Promise.all(Array.from({ length: 6 }, async () => { while (k < list.length && Date.now() - t0 < 34 * 60000) { const i = k++, s = list[i]; try { const r = await bars(s, '15Min', 'sip', '2023-06-01T00:00:00Z', '2026-12-29T01:00:00Z'); const h = Buffer.alloc(16); h.write(s.padEnd(8), 0); h.writeInt32LE(r.length, 8); parts[i % 6].push(h, pack32(r)); n += r.length; } catch (e) { if (bad++ < 20) warn(`lively ${s}`, e); } if (i % 25 === 0) log(`lively ${i}/${list.length} ${n}`); } }));
   parts.forEach((p, i) => { files[`o15-${i}.bin.gz`] = zlib.gzipSync(Buffer.concat(p)); });
   return { files, n, bad };
 }
