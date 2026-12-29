@@ -1,0 +1,14 @@
+{
+ "day": "2026-12-29",
+ "rules": "B-2026-12-19-live",
+ "feed": "sip",
+ "startedAt": "2026-12-29T11:46:13.024Z",
+ "loops": 1,
+ "seen": {},
+ "trades": [],
+ "signals": [],
+ "settled": false,
+ "bounce": [],
+ "lastLoopAt": "2026-12-29T14:36:01.183Z",
+ "lastLoopSec": 1
+}
