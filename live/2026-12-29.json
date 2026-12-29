@@ -37,7 +37,8 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "usd": -5.31
   },
   {
    "sym": "IONQ",
@@ -55,7 +56,8 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "usd": -11.62
   },
   {
    "sym": "MP",
@@ -73,7 +75,8 @@
    "fails": [],
    "why": [
     "support"
-   ]
+   ],
+   "usd": -4.45
   },
   {
    "sym": "HLIT",
@@ -113,7 +116,8 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "usd": 4.67
   },
   {
    "sym": "IONQ",
@@ -131,7 +135,8 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "usd": -17.29
   },
   {
    "sym": "MP",
@@ -149,7 +154,8 @@
    "fails": [],
    "why": [
     "support"
-   ]
+   ],
+   "usd": -11.78
   },
   {
    "sym": "UTI",
@@ -168,7 +174,8 @@
    "why": [
     "price",
     "support"
-   ]
+   ],
+   "usd": -17.69
   },
   {
    "sym": "LINC",
@@ -232,7 +239,8 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "usd": 3.69
   },
   {
    "sym": "CRML",
@@ -250,7 +258,8 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "usd": 3.76
   },
   {
    "sym": "REPL",
@@ -276,8 +285,9 @@
    ]
   }
  ],
- "settled": false,
+ "settled": true,
  "bounce": [],
  "lastLoopAt": "2026-12-29T20:34:05.131Z",
- "lastLoopSec": 5
+ "lastLoopSec": 5,
+ "settledAt": "2026-12-29T21:10:00.379Z"
 }
