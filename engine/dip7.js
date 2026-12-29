@@ -149,3 +149,15 @@ export async function runFilings() {
   });
   publish({ 'sec.json.gz': zlib.gzipSync(JSON.stringify(out)) }); log(`sec done ${k} rows ${out.length} missing ${miss.join(' ')}`);
 }
+
+// minute bars of the days with a 7-9 pm signal
+export async function runSigMin() {
+  const ev = JSON.parse(fs.readFileSync(new URL('./sigmin.json', import.meta.url), 'utf8')), out = {}; let bad = 0;
+  await pool(6, ev, async ([d, s]) => {
+    try {
+      const o = Date.parse(isoNy(d, '09:30')), r = await get('/v2/stocks/bars', { symbols: s, feed: 'sip', timeframe: '1Min', adjustment: 'split', start: new Date(o).toISOString(), end: isoNy(d, '15:59'), limit: '10000' });
+      out[d + ' ' + s] = ((r.bars || {})[s] || []).map((x) => [Math.round((Date.parse(x.t) - o) / 60000), x.o, x.h, x.l, x.c, x.v]);
+    } catch (e) { bad++; warn(`min ${s} ${d}`, e); }
+  });
+  publish({ 'sigmin.json.gz': zlib.gzipSync(JSON.stringify(out)) }); log(`sigmin done ${Object.keys(out).length} bad ${bad}`);
+}
