@@ -8,7 +8,7 @@ import { marketState } from './regime.js';
 import { buildCtx, detect } from './setups.js';
 import { log, warn } from './log.js';
 
-const FROM = '2024-11-20', T = [0.005, 0.01, 0.015, 0.02, 0.03];
+const FROM = '2015-11-20', T = [0.005, 0.01, 0.015, 0.02, 0.03];
 const tick = (p) => (p >= 1 ? 0.01 : 0.0001), r5 = (x) => (Number.isFinite(x) ? +x.toFixed(5) : null);
 export async function load(sym, from, to) { // sessions of one stock: { day: [[minute, o, h, l, c, v, vw]] }
   const D = {}; let token; const open = {};
@@ -50,13 +50,13 @@ function path(B, s) { // the entry within 15 minutes, then every stop and target
   return { e, m: B[j][0], S: r5(S[0]), st: st.map((q) => (q ? [q.t, r5(q.hi), r5(q.x), ...after(q.i)] : null)), tt, mae: mae.map(r5), close: r5(last[4] / e - 1), hi: r5(hi), lo: r5(lo) };
 }
 export async function runEmax7() {
-  const L = JSON.parse(fs.readFileSync(new URL('./five300.json', import.meta.url), 'utf8')).filter((s) => s !== 'SPY'), to = new Date(Date.now() - 3600000).toISOString(), out = [], chk = [0, 0]; let k = 0;
+  const L = JSON.parse(fs.readFileSync(new URL('./five300.json', import.meta.url), 'utf8')).filter((s) => s !== 'SPY'), to = '2024-12-31T23:00:00Z', out = [], chk = [0, 0]; let k = 0;
   const spy = await load('SPY', FROM, to), sd = Object.keys(spy).sort(), spc = {}; sd.forEach((d, i) => { spc[d] = i ? spy[sd[i - 1]].at(-1)[4] : null; });
   const st = {}; for (const d of sd) { const o = Date.parse(isoNy(d, '09:30')); st[d] = { o, b: spy[d].map((x) => ({ t: new Date(o + x[0] * 60000).toISOString(), o: x[1], h: x[2], l: x[3], c: x[4], v: x[5], vw: x[6] })) }; }
   const one = async () => { while (k < L.length) { const s = L[k++]; try {
     const D = await load(s, FROM, to), days = Object.keys(D).sort(); let at = null, pc = null; const rng = [], cum = [];
     for (const d of days) {
-      const B = D[d], hi = Math.max(...B.map((x) => x[2])), lo = Math.min(...B.map((x) => x[3])), g = d >= '2025-01-01' && at && rng.length >= 15 && B[0][1] >= 5 && Math.abs(B[0][1] / pc - 1) < 0.4 ? scan(B, at, 30, 150) : null;
+      const B = D[d], hi = Math.max(...B.map((x) => x[2])), lo = Math.min(...B.map((x) => x[3])), g = d >= '2016-01-01' && at && rng.length >= 15 && B[0][1] >= 5 && Math.abs(B[0][1] / pc - 1) < 0.4 ? scan(B, at, 30, 150) : null;
       if (g) {
         const p = path(B, g), M = marketState(st[d]?.b, spc[d], st[d]?.o + g.m * 60000, st[d]?.o); let v = 0; for (let i = 0; i <= g.i; i++) v += B[i][5]; const u = cum.slice(-20).map((q) => q[Math.min(g.m, 389)]), rv = v / (u.reduce((a, b) => a + b, 0) / u.length + 1), md = [...rng].slice(-20).sort((a, b) => a - b)[10] ?? rng.at(-1);
         if (Math.random() < 0.003) { const bars = B.slice(0, g.i + 1).map((x) => ({ t: new Date(st[d].o + x[0] * 60000).toISOString(), o: x[1], h: x[2], l: x[3], c: x[4], v: x[5], vw: x[6] })), z = detect(buildCtx(bars, st[d].o, { atrD: at })).find((q) => q.type === 'EMAX'); chk[0]++; if (z && Math.abs(z.trigger - g.trig) < 1e-3 && Math.abs(z.stopStruct - g.stop) < 1e-3) chk[1]++; else if (chk[0] - chk[1] < 4) log('differs ' + JSON.stringify([s, d, g, z])); }
@@ -65,7 +65,7 @@ export async function runEmax7() {
       const tr = Math.max(hi - lo, pc ? Math.abs(hi - pc) : 0, pc ? Math.abs(lo - pc) : 0); at = at == null ? tr : (at * 13 + tr) / 14; rng.push((hi - lo) / B[0][1]); pc = B.at(-1)[4]; const q = new Float64Array(390); let a = 0, i = 0; for (let m = 0; m < 390; m++) { while (i < B.length && B[i][0] <= m) a += B[i++][5]; q[m] = a; } cum.push(q); if (cum.length > 20) cum.shift();
     }
   } catch (e) { warn(`emax ${s}`, e); } if (k % 30 === 0) log(`emax ${k}/${L.length} rows ${out.length}`); } };
-  await Promise.all(Array.from({ length: 5 }, one)); log(`emax check against setups.js: ${chk[1]} of ${chk[0]} the same`);
+  await Promise.all(Array.from({ length: 4 }, one)); log(`emax check against setups.js: ${chk[1]} of ${chk[0]} the same`);
   return { name: 'emax7.json.gz', data: zlib.gzipSync(JSON.stringify(out)), n: out.length, bad: 0 };
 }
 const hiTo = (B, i) => { let h = 0; for (let k = 0; k <= i; k++) h = Math.max(h, B[k][2]); return h; };
