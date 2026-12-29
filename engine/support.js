@@ -16,3 +16,7 @@ export function supportDistPct(hourly, day, price) {
   const s = support4h(hourly, day, price);
   return s == null ? null : +(((price - s) / price) * 100).toFixed(2);
 }
+// The stop sits more than maxPct percent under the entry (0 or unset: never).
+export function farStop(plan, maxPct) {
+  return !!(maxPct > 0 && plan && plan.entry > 0 && plan.R > 0 && (plan.R / plan.entry) * 100 > maxPct + 1e-9);
+}
