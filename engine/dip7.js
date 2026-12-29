@@ -92,7 +92,7 @@ export async function runFive() {
     try {
       const day = {}; let token;
       do {
-        const z = await get('/v2/stocks/bars', { symbols: s, feed: 'sip', timeframe: '5Min', adjustment: 'split', start: '2020-12-01T00:00:00Z', end: '2024-12-31T23:00:00Z', limit: '10000', ...(token ? { page_token: token } : {}) });
+        const z = await get('/v2/stocks/bars', { symbols: s, feed: 'sip', timeframe: '5Min', adjustment: 'split', start: '2015-12-01T00:00:00Z', end: '2020-12-31T23:00:00Z', limit: '10000', ...(token ? { page_token: token } : {}) });
         for (const x of (z.bars || {})[s] || []) { const d = x.t.slice(0, 10); (day[d] = day[d] || []).push(x); }
         token = z.next_page_token;
       } while (token);
