@@ -14,7 +14,7 @@ async function all(kind, sym, from, to, max) {
   } while (token && p < max);
   return { rows: out, cut: !!token };
 }
-const N = 60, STEP = 10000;
+const N = 90, STEP = 10000;
 export function steps(tr, qt, a) {
   // per step: buy $, total $, trades, big buy $, big $, exchange buy $, exchange $, last, high, low, bid share, spread bp, certain $
   const o = Array.from({ length: N }, () => [0, 0, 0, 0, 0, 0, 0, null, null, null, null, null, 0]), w = Array.from({ length: N }, () => [0, 0, 0]);
@@ -37,18 +37,21 @@ export function steps(tr, qt, a) {
   return o.map((b, k) => { for (const i of [0, 1, 3, 4, 5, 6, 12]) b[i] = Math.round(b[i]); if (w[k][0]) { b[10] = +(w[k][1] / w[k][0]).toFixed(3); b[11] = +(w[k][2] / w[k][0]).toFixed(2); } return b; });
 }
 export async function runAround() {
-  const req = JSON.parse(fs.readFileSync(new URL('./preq.json', import.meta.url), 'utf8')), out = [], t0 = Date.now(), stop = Number(process.env.AROUND_MIN || 50); let k = 0, bad = 0;
+  const req = JSON.parse(fs.readFileSync(new URL('./preq.json', import.meta.url), 'utf8')), out = [], t0 = Date.now(), stop = Number(process.env.AROUND_MIN || 32); let k = 0, bad = 0;
   const lim = (n) => (process.env.AROUND_N ? Math.min(n, +process.env.AROUND_N) : n);
-  await Promise.all(Array.from({ length: 12 }, async () => {
+  await Promise.all(Array.from({ length: 24 }, async () => {
     while (k < lim(req.length) && Date.now() - t0 < stop * 60000) {
       const [i, d, s, m] = req[k++];
       try {
-        const T = Date.parse(isoNy(d, '09:30')) + m * 60000, a = T - 300000, b = T + 300000;
+        const T = Date.parse(isoNy(d, '09:30')) + m * 60000, a = T - 300000, b = T + 600000;
         const [tr, q1, q2] = await Promise.all([all('trades', s, a, b, 20), all('quotes', s, a, T, 20), all('quotes', s, T, b, 20)]);
-        out.push([i, (tr.cut ? 1 : 0) + (q1.cut ? 2 : 0) + (q2.cut ? 4 : 0), steps(tr.rows, [...q1.rows, ...q2.rows], a)]);
+        const f = new Float32Array(2 + N * 13), o = steps(tr.rows, q1.rows.concat(q2.rows), a); f[0] = i; f[1] = (tr.cut ? 1 : 0) + (q1.cut ? 2 : 0) + (q2.cut ? 4 : 0);
+        for (let x = 0; x < N; x++) for (let z = 0; z < 13; z++) f[2 + x * 13 + z] = o[x][z] == null ? NaN : o[x][z];
+        out.push(Buffer.from(f.buffer));
       } catch (e) { if (bad++ < 20) warn(`around ${s} ${d}`, e); }
-      if (out.length % 250 === 0) log(`around ${out.length}/${req.length} bad ${bad} ${Math.round((Date.now() - t0) / 1000)}s`);
+      if (out.length % 1000 === 0) log(`around ${out.length}/${req.length} bad ${bad} ${Math.round((Date.now() - t0) / 1000)}s`);
     }
   }));
-  return { name: 'around.json.gz', data: zlib.gzipSync(JSON.stringify(out)), n: out.length, bad };
+  const files = {}, per = 4000; for (let j = 0; j * per < out.length; j++) files[`around-${j}.bin.gz`] = zlib.gzipSync(Buffer.concat(out.slice(j * per, (j + 1) * per)));
+  return { files, n: out.length, bad };
 }
