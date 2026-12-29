@@ -49,23 +49,36 @@ function path(B, s) { // the entry within 15 minutes, then every stop and target
   const after = (i) => { let h = -9, l = 9; for (let k = i + 1; k < B.length; k++) { h = Math.max(h, B[k][2] / e - 1); l = Math.min(l, B[k][3] / e - 1); } return [r5(h), r5(l)]; };
   return { e, m: B[j][0], S: r5(S[0]), st: st.map((q) => (q ? [q.t, r5(q.hi), r5(q.x), ...after(q.i)] : null)), tt, mae: mae.map(r5), close: r5(last[4] / e - 1), hi: r5(hi), lo: r5(lo) };
 }
+// what is known at the signal (bar i) beyond the row itself; H: the daily past of the stock
+const FN = ['r1', 'r3', 'r5', 'r10', 'r15', 'r30', 's1', 's5', 's15', 's30', 'sday', 'svw', 'v1', 'v5', 'v15', 'cp5', 'cp15', 'd20', 'gap920', 'sl20', 'pdh', 'pdl', 'd5', 'd20h', 'd20l', 'prev', 'abv', 'lodm', 'hodm', 'pos', 'nx', 'orh', 'px', 'dow', 'usd'];
+function feats(B, g, H, spyB, spc) {
+  const i = g.i, c = B[i][4], C = (k) => B[Math.max(0, i - k)][4], ret = (k) => c / C(k) - 1, m = B[i][0], sp = spyB.filter((x) => x[0] <= m), sc = (k) => { const j = sp.length - 1; return sp[j][4] / sp[Math.max(0, j - k)][4] - 1; };
+  let sv = 0, spv = 0; for (const x of sp) { sv += x[5]; spv += (x[6] || x[4]) * x[5]; }
+  let vol = 0, pv = 0, ab = 0, hi = 0, lo = 1e9, hm = 0, lm = 0, nx = 0, e9 = null, e20 = null, up = false, e20b = null; for (let k = 0; k <= i; k++) { const x = B[k]; vol += x[5]; pv += (x[6] || x[4]) * x[5]; if (k > i - 30 && x[4] > pv / vol) ab++; if (x[2] >= hi) { hi = x[2]; hm = x[0]; } if (x[3] <= lo) { lo = x[3]; lm = x[0]; } e9 = e9 == null ? x[4] : x[4] * 0.2 + e9 * 0.8; e20 = e20 == null ? x[4] : (x[4] * 2 + e20 * 19) / 21; if (k > 5 && (e9 > e20) && !up) nx++; up = e9 > e20; if (k === i - 5) e20b = e20; }
+  const av = vol / (i + 1), V = (n) => { let a = 0, k = 0; for (let j = Math.max(0, i - n + 1); j <= i; j++) { a += B[j][5]; k++; } return a / k / av; }, cp = (n) => { let a = 0, b = 0; for (let j = Math.max(0, i - n + 1); j <= i; j++) { const x = B[j], w = x[2] - x[3]; a += w > 0 ? ((2 * x[4] - x[2] - x[3]) / w) * x[5] : 0; b += x[5]; } return b ? a / b : 0; };
+  const L = H.slice(-20), y = L.at(-1), orh = Math.max(...B.filter((x) => x[0] < 15).map((x) => x[2]));
+  return [ret(1), ret(3), ret(5), ret(10), ret(15), ret(30), sc(1), sc(5), sc(15), sc(30), sp.at(-1)[4] / spc - 1, sp.at(-1)[4] / (spv / sv) - 1, V(1), V(5), V(15), cp(5), cp(15), c / e20 - 1, e9 / e20 - 1, e20 / e20b - 1, c / y.h - 1, c / y.l - 1, y.c / L.at(-5).c - 1, c / Math.max(...L.map((q) => q.h)) - 1, c / Math.min(...L.map((q) => q.l)) - 1, L.length > 1 ? y.c / L.at(-2).c - 1 : 0, ab / 30, m - lm, m - hm, (c - lo) / (hi - lo || 1), nx, c / orh - 1, c, new Date(g.day).getUTCDay(), av * c].map(r5);
+}
 export async function runEmax7() {
-  const L = JSON.parse(fs.readFileSync(new URL('./five300.json', import.meta.url), 'utf8')).filter((s) => s !== 'SPY'), to = '2024-12-31T23:00:00Z', out = [], chk = [0, 0]; let k = 0;
+  const paths = [], L = JSON.parse(fs.readFileSync(new URL('./five300.json', import.meta.url), 'utf8')).filter((s) => s !== 'SPY'), to = new Date(Date.now() - 3600000).toISOString(), out = [], chk = [0, 0]; let k = 0;
   const spy = await load('SPY', FROM, to), sd = Object.keys(spy).sort(), spc = {}; sd.forEach((d, i) => { spc[d] = i ? spy[sd[i - 1]].at(-1)[4] : null; });
   const st = {}; for (const d of sd) { const o = Date.parse(isoNy(d, '09:30')); st[d] = { o, b: spy[d].map((x) => ({ t: new Date(o + x[0] * 60000).toISOString(), o: x[1], h: x[2], l: x[3], c: x[4], v: x[5], vw: x[6] })) }; }
   const one = async () => { while (k < L.length) { const s = L[k++]; try {
-    const D = await load(s, FROM, to), days = Object.keys(D).sort(); let at = null, pc = null; const rng = [], cum = [];
+    const D = await load(s, FROM, to), days = Object.keys(D).sort(); let at = null, pc = null; const rng = [], cum = [], H = [];
     for (const d of days) {
       const B = D[d], hi = Math.max(...B.map((x) => x[2])), lo = Math.min(...B.map((x) => x[3])), g = d >= '2016-01-01' && at && rng.length >= 15 && B[0][1] >= 5 && Math.abs(B[0][1] / pc - 1) < 0.4 ? scan(B, at, 30, 150) : null;
-      if (g) {
+      if (g && spy[d] && spc[d]) {
         const p = path(B, g), M = marketState(st[d]?.b, spc[d], st[d]?.o + g.m * 60000, st[d]?.o); let v = 0; for (let i = 0; i <= g.i; i++) v += B[i][5]; const u = cum.slice(-20).map((q) => q[Math.min(g.m, 389)]), rv = v / (u.reduce((a, b) => a + b, 0) / u.length + 1), md = [...rng].slice(-20).sort((a, b) => a - b)[10] ?? rng.at(-1);
         if (Math.random() < 0.003) { const bars = B.slice(0, g.i + 1).map((x) => ({ t: new Date(st[d].o + x[0] * 60000).toISOString(), o: x[1], h: x[2], l: x[3], c: x[4], v: x[5], vw: x[6] })), z = detect(buildCtx(bars, st[d].o, { atrD: at })).find((q) => q.type === 'EMAX'); chk[0]++; if (z && Math.abs(z.trigger - g.trig) < 1e-3 && Math.abs(z.stopStruct - g.stop) < 1e-3) chk[1]++; else if (chk[0] - chk[1] < 4) log('differs ' + JSON.stringify([s, d, g, z])); }
-        out.push([d, s, g.m, r5(g.ext), r5(g.a5 / g.trig), r5(g.trig / pc - 1), r5(rv), r5(md), r5(B[0][1] / pc - 1), M?.state || null, r5(g.trig / hiTo(B, g.i) - 1), p]);
+        out.push([d, s, g.m, r5(g.ext), r5(g.a5 / g.trig), r5(g.trig / pc - 1), r5(rv), r5(md), r5(B[0][1] / pc - 1), M?.state || null, r5(g.trig / hiTo(B, g.i) - 1), p, feats(B, { ...g, day: d }, H, spy[d], spc[d])]);
+        if (g.trig / pc - 1 > 0.01 && rv > 1.2 && md > 0.025) { const n = 390 - g.m, a = new Int16Array(3 * n), z = (x) => Math.max(-32700, Math.min(32700, Math.round((x / g.trig - 1) * 1e5))); let k = g.i + 1, q = [B[g.i][4], B[g.i][4], B[g.i][4]]; for (let m = g.m; m < 390; m++) { if (k < B.length && B[k][0] === m) { q = [B[k][2], B[k][3], B[k][4]]; k++; } else q = [q[2], q[2], q[2]]; a[3 * (m - g.m)] = z(q[0]); a[3 * (m - g.m) + 1] = z(q[1]); a[3 * (m - g.m) + 2] = z(q[2]); } out.at(-1).push(paths.length); paths.push(Buffer.from(a.buffer)); }
       }
-      const tr = Math.max(hi - lo, pc ? Math.abs(hi - pc) : 0, pc ? Math.abs(lo - pc) : 0); at = at == null ? tr : (at * 13 + tr) / 14; rng.push((hi - lo) / B[0][1]); pc = B.at(-1)[4]; const q = new Float64Array(390); let a = 0, i = 0; for (let m = 0; m < 390; m++) { while (i < B.length && B[i][0] <= m) a += B[i++][5]; q[m] = a; } cum.push(q); if (cum.length > 20) cum.shift();
+      const tr = Math.max(hi - lo, pc ? Math.abs(hi - pc) : 0, pc ? Math.abs(lo - pc) : 0); at = at == null ? tr : (at * 13 + tr) / 14; rng.push((hi - lo) / B[0][1]); pc = B.at(-1)[4]; H.push({ h: hi, l: lo, c: pc }); if (H.length > 20) H.shift(); const q = new Float64Array(390); let a = 0, i = 0; for (let m = 0; m < 390; m++) { while (i < B.length && B[i][0] <= m) a += B[i++][5]; q[m] = a; } cum.push(q); if (cum.length > 20) cum.shift();
     }
   } catch (e) { warn(`emax ${s}`, e); } if (k % 30 === 0) log(`emax ${k}/${L.length} rows ${out.length}`); } };
-  await Promise.all(Array.from({ length: 4 }, one)); log(`emax check against setups.js: ${chk[1]} of ${chk[0]} the same`);
-  return { name: 'emax7.json.gz', data: zlib.gzipSync(JSON.stringify(out)), n: out.length, bad: 0 };
+  await Promise.all(Array.from({ length: 5 }, one)); log(`emax check against setups.js: ${chk[1]} of ${chk[0]} the same`);
+  const F = {}, sz = 9000; for (let i = 0; i * sz < paths.length; i++) F[`empath-${i}.bin.gz`] = zlib.gzipSync(Buffer.concat(paths.slice(i * sz, (i + 1) * sz)));
+  const row = 90000; for (let i = 0; i * row < out.length; i++) F[`emrow-${i}.json.gz`] = zlib.gzipSync(JSON.stringify(i ? out.slice(i * row, (i + 1) * row) : [FN, ...out.slice(0, row)]));
+  log(`paths ${paths.length}`); return { files: F, n: out.length, bad: 0 };
 }
 const hiTo = (B, i) => { let h = 0; for (let k = 0; k <= i; k++) h = Math.max(h, B[k][2]); return h; };
