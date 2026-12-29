@@ -3,12 +3,33 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-29T11:46:13.024Z",
- "loops": 13,
- "seen": {},
+ "loops": 19,
+ "seen": {
+  "CYPH|ORB15": 1798555680000
+ },
  "trades": [],
- "signals": [],
+ "signals": [
+  {
+   "sym": "CYPH",
+   "ty": "ORB15",
+   "et": 9.8,
+   "fa": 1798555680000,
+   "seenAt": 1798555740520,
+   "lagMin": 1,
+   "e": 15.25,
+   "R": 0.574,
+   "sp": 0.02,
+   "a5": 1.1201,
+   "atrPct": 7.34,
+   "dS": 21.38,
+   "fails": [],
+   "why": [
+    "price"
+   ]
+  }
+ ],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-29T14:48:01.627Z",
+ "lastLoopAt": "2026-12-29T14:54:01.987Z",
  "lastLoopSec": 1
 }
