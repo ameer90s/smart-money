@@ -113,3 +113,21 @@ export async function runFive() {
   });
   publish(Object.fromEntries(Object.entries(files).map(([f, a]) => [`five-${f}.bin.gz`, zlib.gzipSync(Buffer.concat(a))]))); log(`five done ${k}`);
 }
+
+// every timed headline about the 300 stocks, 2025-2026 (creation time, how many stocks it names, headline)
+export async function runNews() {
+  const L = JSON.parse(fs.readFileSync(new URL('./five300.json', import.meta.url), 'utf8')).filter((s) => s !== 'SPY'), S = new Set(L), seen = new Map(), jobs = []; let k = 0, bad = 0;
+  for (let i = 0; i < L.length; i += 15) for (let m = 0; m < 25; m++) { const a = new Date(Date.UTC(2024, 11 + m, m ? 1 : 28)), b = new Date(Date.UTC(2024, 12 + m, 1)); jobs.push([L.slice(i, i + 15), a, new Date(Math.min(b, Date.now() - 60000))]); }
+  await pool(8, jobs, async ([sy, a, b]) => {
+    try {
+      let token;
+      do {
+        const z = await get('/v1beta1/news', { symbols: sy.join(','), start: a.toISOString(), end: b.toISOString(), limit: '50', sort: 'asc', include_content: 'false', ...(token ? { page_token: token } : {}) });
+        for (const x of z.news || []) if (!seen.has(x.id)) seen.set(x.id, [Math.round(Date.parse(x.created_at) / 1000), Math.round(Date.parse(x.updated_at) / 1000), (x.symbols || []).length, (x.symbols || []).filter((s) => S.has(s)).join(' '), x.source, x.headline]);
+        token = z.next_page_token;
+      } while (token);
+    } catch (e) { bad++; warn(`news ${sy[0]} ${a.toISOString()}`, e); }
+    if (++k % 25 === 0) log(`news ${k}/${jobs.length} ${seen.size}`);
+  });
+  publish({ 'news.json.gz': zlib.gzipSync(JSON.stringify([...seen.values()])) }); log(`news done ${seen.size} bad ${bad}`);
+}
