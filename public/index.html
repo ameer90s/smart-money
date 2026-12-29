@@ -442,6 +442,15 @@ function emaLowCard() {
   const s = D.stops;
   return `<section class="card" style="gap:8px"><div class="row"><span class="h2" style="font-size:14px">EMA15/30 من القاع</span><span class="pill p-muted">على الورق</span></div><table class="tbl"><thead><tr><th>السوق</th><th>صفقات</th><th>رابحة</th><th style="text-align:left">الصافي</th></tr></thead><tbody>${Object.values(D.states).map((v) => line(v.label, v)).join('')}${line('الكل', D.total)}${line('ضغط شراء 55% وفوق', D.buyers)}${line('ضغط بيع', D.sellers)}</tbody></table>${s.n ? `<span class="tiny">ضربت الوقف ${s.n}: مباشرة ${s.straight} · بعد ارتفاع ${s.rose} · وصلت +1.5% عقب الوقف ${s.came}</span>` : ''}${rows || '<span class="sub">ولا صفقة لين الحين.</span>'}<span class="tiny">${D.signals} إشارة في ${D.days} يوم · السوق الهابط بدون دخول · لصفقة 1000$</span></section>`;
 }
+// Paper (29 Dec 2026): IONQ bought outside the session after a fall, sold inside it. engine/ionqpaper.js.
+function ionqCard() {
+  const D = L && L.ionq;
+  if (!D || !D.days) return '';
+  const pc = (v) => (v.n ? `${v.wins} (${Math.round((100 * v.wins) / v.n)}%)` : '—');
+  const line = (k, v) => `<tr><td>${k}</td><td>${v.n}</td><td>${pc(v)}</td><td style="text-align:left"><span class="mono c-${v.usd >= 0 ? 'up' : 'down'}">${usd(v.usd)}</span></td></tr>`;
+  const rows = D.rows.slice().reverse().map((x) => `<div class="li"><div class="col"><span style="font-weight:700">${esc((D.rules[x.id] || {}).label || '')} <span class="tiny">${esc(x.day.slice(5))}</span></span><span class="tiny">نزل ${n2(-x.fall)}% · شراء ${n2(x.buy)} · بيع ${n2(x.sell)} · أقصى ارتفاع ${n2(x.up)}% · أقصى نزول ${n2(-x.down)}%</span></div><span class="mono c-${x.usd > 0 ? 'up' : 'down'}">${usd(x.usd)}</span></div>`).join('');
+  return `<section class="card" style="gap:8px"><div class="row"><span class="h2" style="font-size:14px">IONQ خارج الجلسة</span><span class="pill p-muted">على الورق</span></div><table class="tbl"><thead><tr><th>الشراء</th><th>صفقات</th><th>رابحة</th><th style="text-align:left">الصافي</th></tr></thead><tbody>${Object.values(D.rules).map((v) => line(v.label, v)).join('')}${line('الكل', D.total)}</tbody></table>${rows || '<span class="sub">ولا صفقة لين الحين.</span>'}<span class="tiny">${Math.min(D.total.n, D.goal)} من ${D.goal} صفقة قبل الحكم · ${D.days} يوم${D.worst != null ? ` · أسوأ صفقة ${usd(D.worst)}` : ''} · لصفقة 1000$</span></section>`;
+}
 function logScreen() {
   const [from, to] = rangeDays();
   const local = [...((L && L.history) || []), ...((L && L.recs) || [])].filter((r) => r.day >= from && r.day <= to);
@@ -473,7 +482,7 @@ function logScreen() {
 ${UI.period === 'c' ? `<div class="grid2"><div class="col"><label class="lb" for="f1">من</label><input class="in" type="date" id="f1" value="${UI.from}" onchange="UI.from=this.value;render()"></div><div class="col"><label class="lb" for="f2">إلى</label><input class="in" type="date" id="f2" value="${UI.to}" onchange="UI.to=this.value;render()"></div></div>` : ''}
 <section class="grid3"><div class="card" style="padding:10px;gap:2px"><span class="tiny" style="color:var(--muted)">الصافي</span><span class="mono" style="font-size:18px;color:var(--${net >= 0 ? 'up' : 'down'})">${usd(net)}</span></div><div class="card" style="padding:10px;gap:2px"><span class="tiny" style="color:var(--muted)">نسبة الربح</span><span style="font-size:18px;font-weight:700">${closed.length ? Math.round((wins / closed.length) * 100) : 0}% <span class="tiny">${wins}/${closed.length}</span></span></div><div class="card" style="padding:10px;gap:2px"><span class="tiny" style="color:var(--muted)">متوسط الصفقة</span><span class="mono" style="font-size:18px">${avgUsd == null ? '—' : usd(avgUsd)}</span></div></section>
 <div class="tabs">${[['recs', 'التوصيات'], ['watch', 'المراقبة'], ['rejected', 'المرفوضة'], ['scanner', 'الماسح']].map(([k, t]) => `<button class="${UI.ltab === k ? 'on' : ''}" onclick="UI.ltab='${k}';render()">${t}</button>`).join('')}</div>
-${UI.ltab === 'recs' ? stopInSummary(closed) + deepCard() + emaLowCard() : ''}
+${UI.ltab === 'recs' ? stopInSummary(closed) + deepCard() + emaLowCard() + ionqCard() : ''}
 ${coll(`log-${UI.ltab}`, titles[UI.ltab], 'الطي للعرض فقط · التسجيل مستمر', body)}
 ${Object.keys(byVer).length ? `<section class="card" style="gap:8px"><span class="h2" style="font-size:14px">حسب نسخة الاستراتيجية</span>${Object.entries(byVer).map(([v, o]) => `<div class="row" style="font-size:13px"><span>${esc(v)}</span><span class="c-${o.net >= 0 ? 'up' : 'down'}" style="font-weight:600">${o.n} صفقات · ${usd(o.net / o.n)} للصفقة · ${usd(o.net)}</span></div>`).join('')}</section>` : ''}
 <div class="grid2"><a class="btn blue" href="/api/export?from=${from}&to=${to}&kind=${kind}&fmt=csv&pin=${pin}">تصدير CSV</a><a class="btn" href="/api/export?from=${from}&to=${to}&kind=all&download=1&pin=${pin}">تصدير JSON</a></div>`;

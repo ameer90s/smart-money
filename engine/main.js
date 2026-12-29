@@ -38,6 +38,7 @@ import { compactRec } from './compactrec.js';
 import { runStopEntry } from './stopentry.js';
 import { deepView } from './deepentry.js';
 import { emaLowView, auditEmaLow, runEmaLow } from './emalow.js';
+import { ionqView, auditIonq, watchIonq, runIonq } from './ionqpaper.js';
 import { sigUsd } from './usd.js';
 
 const STARTED = now();
@@ -140,6 +141,7 @@ function buildLive() {
     settings: cfg,
     deep: deepView(),
     emaLow: emaLowView(),
+    ionq: ionqView(),
     labels: { causes: CAUSE_AR, fails: FAIL_AR, sectors: SECTOR_NAMES },
   };
 }
@@ -427,6 +429,7 @@ async function runDay(day, sess) {
   if (!flagDone(`audit-${day}`)) {
     try { await auditDay(day, cfg); setFlag(`audit-${day}`); } catch (e) { warn('audit', e); }
     try { await auditEmaLow(day, alpaca, cfg.flatAt); } catch (e) { warn('emalow', e); } // paper: EMA15/30 from the low, by market state
+    try { await auditIonq(day, alpaca); } catch (e) { warn('ionq', e); } // paper: IONQ bought outside the session after a fall
     try { await runAnalyst(day); } catch (e) { warn('analyst', e); }
     try { await recordOutcomes(loadWeek(day)); } catch {}
     try { await archiveCatalysts(day); } catch (e) { warn('archive', e); }
@@ -462,6 +465,12 @@ async function main() {
   const mode = process.env.MODE || 'auto';
   if (mode === 'emalow') { // research: the paper record of EMA15/30 from the low since REPORT_DAY; leaves the data branch untouched
     try { await runEmaLow(alpaca, /^\d{4}-\d{2}-\d{2}$/.test(process.env.REPORT_DAY || '') ? process.env.REPORT_DAY : addDays(ny().ymd, -30)); } catch (e) { warn('emalow', e); process.exit(1); }
+    process.exit(0);
+  }
+  if (mode === 'ionq') { // paper: the IONQ alert (waits for 4:30 or 18:00 New York), or the record since REPORT_DAY; leaves the data branch untouched
+    const from = process.env.REPORT_DAY || ''; let why = 'done';
+    try { if (/^\d{4}-\d{2}-\d{2}$/.test(from)) await runIonq(alpaca, from); else { await detectFeed(); why = await watchIonq(alpaca, { endMs: STARTED + (ENV.maxMin || 340) * 60000 }); } } catch (e) { warn('ionq', e); why = 'error'; }
+    log(`ionq end: ${why}`); if (ENV.reasonFile) try { fs.writeFileSync(ENV.reasonFile, why); } catch {}
     process.exit(0);
   }
   if (mode === 'stopin') { // research: every recorded recommendation bought at its stop price; leaves the data branch untouched
