@@ -42,3 +42,16 @@ export async function runSpreads() {
   await Promise.all(Array.from({ length: 6 }, async () => { while (k < req.length) { const [s, d, day, hm] = req[k++]; try { const o = Date.parse(isoNy(day, hm)); const r = await slow(`/v2/stocks/${encodeURIComponent(s)}/quotes`, { feed: 'sip', start: new Date(o).toISOString(), end: new Date(o + 900000).toISOString(), limit: '400' }); const q = (r.quotes || []).filter((x) => x.bp > 0 && x.ap > x.bp), b = q.map((x) => (1e4 * (x.ap - x.bp)) / x.ap).sort((a, c) => a - c); out.push([s, d, hm, q.length, b.length ? +b[b.length >> 1].toFixed(1) : null, q.length ? q[0].ap : null, q.length ? Math.round(q.reduce((a, x) => a + x.as, 0) / q.length) : null]); } catch (e) { if (bad++ < 5) warn('spr', e); } } }));
   return { name: 'spr.json.gz', data: zlib.gzipSync(JSON.stringify(out)), n: out.length, bad };
 }
+// the real price at 8:00 and at 10:00 of the pre-market movers: only quotes standing before each purchase decide
+export async function runAsk8() {
+  const req = JSON.parse(fs.readFileSync(new URL('./ask8.json', import.meta.url), 'utf8')), out = [], t0 = Date.now(); let k = 0, bad = 0;
+  const pull = async (s, a, b) => { const r = await get(`/v2/stocks/${encodeURIComponent(s)}/quotes`, { feed: 'sip', start: new Date(a).toISOString(), end: new Date(b).toISOString(), limit: '2000' }); return (r.quotes || []).filter((x) => x.bp > 0 && x.ap > x.bp).map((x) => [Date.parse(x.t), x.bp, x.ap, x.as]); };
+  await Promise.all(Array.from({ length: 5 }, async () => { while (k < req.length && Date.now() - t0 < 40 * 60000) { const [s, d] = req[k++]; try {
+    await sleep(400); const o = Date.parse(isoNy(d, '08:00')), c = Date.parse(isoNy(d, '10:00'));
+    let q = await pull(s, o - 20000, o + 10000), pre = q.filter((x) => x[0] < o); if (!pre.length) { const w = await pull(s, o - 600000, o); pre = w.slice(-50); if (pre.length && !q.length) q = [pre[pre.length - 1]]; }
+    const med = (a) => (a.length ? a.slice().sort((x, y) => x - y)[a.length >> 1] : null), sp = pre.map((x) => (1e4 * (x[2] - x[1])) / x[2]), at5 = q.filter((x) => x[0] <= o + 5000).pop() || pre[pre.length - 1];
+    const e = (await pull(s, c - 3000, c)).pop() || (await pull(s, c - 60000, c)).pop();
+    out.push([s, d, pre.length, sp.length ? +med(sp).toFixed(1) : null, at5 ? at5[2] : null, at5 ? at5[1] : null, at5 ? at5[3] : null, e ? e[1] : null, e ? e[2] : null]);
+  } catch (x) { if (bad++ < 10) warn('ask8', x); } if (out.length % 500 === 0) log(`ask8 ${out.length}/${req.length}`); } }));
+  return { name: 'ask8.json.gz', data: zlib.gzipSync(JSON.stringify(out)), n: out.length, bad };
+}
