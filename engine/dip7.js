@@ -161,3 +161,18 @@ export async function runSigMin() {
   });
   publish({ 'sigmin.json.gz': zlib.gzipSync(JSON.stringify(out)) }); log(`sigmin done ${Object.keys(out).length} bad ${bad}`);
 }
+
+// the days of a few real trades: minute bars from 4:00 to 20:00 and quotes at some moments
+export async function runMyTrades() {
+  const ev = JSON.parse(fs.readFileSync(new URL('./mytr.json', import.meta.url), 'utf8')), bars = {}, qs = {};
+  for (const [d, s] of ev) {
+    const o = Date.parse(isoNy(d, '09:30')), r = await get('/v2/stocks/bars', { symbols: s, feed: 'sip', timeframe: '1Min', start: new Date(o - 330 * 60000).toISOString(), end: new Date(o + 630 * 60000).toISOString(), limit: '10000' });
+    bars[d + ' ' + s] = ((r.bars || {})[s] || []).map((x) => [x.t.slice(11, 16), x.o, x.h, x.l, x.c, x.v]);
+    for (const hm of d === '2026-09-11' ? ['11:42', '12:30', '15:42', '16:30'] : ['14:00', '15:00', '16:00']) {
+      const t = Date.parse(`${d}T${hm}:00Z`), z = await get('/v2/stocks/quotes', { symbols: s, feed: 'sip', start: new Date(t).toISOString(), end: new Date(t + 60000).toISOString(), limit: '10000' });
+      const sec = {}; for (const y of (z.quotes || {})[s] || []) if (y.bp > 0 && y.ap > y.bp) sec[y.t.slice(17, 19)] = [y.bp, y.ap];
+      qs[d + ' ' + s + ' ' + hm] = sec;
+    }
+  }
+  publish({ 'mytr.json.gz': zlib.gzipSync(JSON.stringify({ bars, qs })) }); log(`mytr done ${Object.keys(bars).length}`);
+}
