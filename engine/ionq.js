@@ -76,3 +76,18 @@ export async function runRes5() {
   parts.forEach((p, i) => { files[`res5-${i}.bin.gz`] = zlib.gzipSync(Buffer.concat(p)); });
   return { files, n, bad };
 }
+// every published signal, 5-second steps from one minute before to 20 minutes after: is there a moment to leave when break-even was not reached?
+export async function runPub10() {
+  const list = JSON.parse(fs.readFileSync(new URL('./pub10.json', import.meta.url), 'utf8')), N = 252, W = 6, parts = [], t0 = Date.now(); let k = 0, bad = 0;
+  const skip = new Set(['Z', 'U', '4', 'W', 'B', '7', 'V', 'C', 'N', 'R', 'H', 'P', 'G', 'I']);
+  const all = async (kind, s, a, b, max) => { const o = []; let token, p = 0; do { const r = await slow(`/v2/stocks/${encodeURIComponent(s)}/${kind}`, { start: new Date(a).toISOString(), end: new Date(b).toISOString(), feed: 'sip', limit: '10000', ...(token ? { page_token: token } : {}) }); o.push(...(r[kind] || [])); token = r.next_page_token; } while (token && ++p < max); return [o, !!token]; };
+  await Promise.all(Array.from({ length: 12 }, async () => { while (k < list.length && Date.now() - t0 < 75 * 60000) { const [i, d, s, m] = list[k++]; try {
+    const T = Date.parse(isoNy(d, '09:30')) + m * 60000, a = T - 60000, b = T + 1200000, [[tr, c1], [q1, c2], [q2, c3]] = await Promise.all([all('trades', s, a, b, 15), all('quotes', s, a, T + 300000, 15), all('quotes', s, T + 300000, b, 12)]);
+    const f = new Float32Array(2 + N * W).fill(NaN); f[0] = i; f[1] = (c1 ? 1 : 0) + (c2 ? 2 : 0) + (c3 ? 4 : 0);
+    for (const x of tr) { if ((x.c || []).some((c) => skip.has(c))) continue; const j = Math.floor((Date.parse(x.t) - a) / 5000); if (j < 0 || j >= N) continue; const p = 2 + j * W; f[p] = x.p; f[p + 1] = f[p + 1] >= x.p ? f[p + 1] : x.p; f[p + 2] = f[p + 2] <= x.p ? f[p + 2] : x.p; }
+    for (const x of q1.concat(q2)) { if (!(x.bp > 0 && x.ap > x.bp)) continue; const j = Math.floor((Date.parse(x.t) - a) / 5000); if (j < 0 || j >= N) continue; const p = 2 + j * W; f[p + 3] = x.bp; f[p + 4] = x.ap; f[p + 5] = f[p + 5] >= x.bp ? f[p + 5] : x.bp; }
+    parts.push(Buffer.from(f.buffer));
+  } catch (e) { if (bad++ < 20) warn(`pub10 ${s} ${d}`, e); } if (parts.length % 100 === 0) log(`pub10 ${parts.length}/${list.length} bad ${bad} ${Math.round((Date.now() - t0) / 1000)}s`); } }));
+  const files = {}; for (let j = 0; j * 600 < parts.length; j++) files[`pub10-${j}.bin.gz`] = zlib.gzipSync(Buffer.concat(parts.slice(j * 600, (j + 1) * 600)));
+  return { files, n: parts.length, bad };
+}
