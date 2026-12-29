@@ -1,0 +1,32 @@
+// Research (29 Dec): one stock, IONQ, minute by minute round the clock, and the same clock for the other stocks in quarter hours.
+import fs from 'node:fs';
+import zlib from 'node:zlib';
+import { get } from './tickfeat.js';
+import { isoNy } from './clock.js';
+import { log, warn } from './log.js';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let next = 0; async function slow(p, q) { const t = Math.max(Date.now(), next); next = t + 110; await sleep(t - Date.now()); return get(p, q); } // about 540 a minute: the live engine shares the key
+async function bars(sym, tf, feed, start, end) {
+  const out = []; let token;
+  do { const r = await slow(`/v2/stocks/${encodeURIComponent(sym)}/bars`, { timeframe: tf, feed, start, end, adjustment: 'split', limit: '10000', ...(token ? { page_token: token } : {}) }); for (const x of r.bars || []) out.push([Math.round(Date.parse(x.t) / 60000), x.o, x.h, x.l, x.c, x.v]); token = r.next_page_token; } while (token);
+  return out;
+}
+const pack = (rows) => { const f = new Float64Array(rows.length * 6); rows.forEach((r, i) => f.set(r, i * 6)); return zlib.gzipSync(Buffer.from(f.buffer)); };
+const pack32 = (rows) => { const b = Buffer.alloc(rows.length * 24); rows.forEach((r, i) => { b.writeInt32LE(r[0], i * 24); for (let k = 1; k < 6; k++) b.writeFloatLE(r[k], i * 24 + 4 * k); }); return b; };
+export async function runIonq() {
+  const files = {}; let bad = 0, n = 0;
+  const end = '2026-12-29T01:00:00Z';
+  files['ionq_sip.bin.gz'] = pack(await bars('IONQ', '1Min', 'sip', '2021-10-01T00:00:00Z', end));
+  try { files['ionq_boats.bin.gz'] = pack(await bars('IONQ', '1Min', 'boats', '2025-01-01T00:00:00Z', end)); } catch (e) { warn('boats', e); }
+  log('ionq bars done');
+  // the quoted spread through the clock, every tenth session of 2026: [day, minute after midnight NY, feed, bid, ask, bid size, ask size]
+  const spy = await bars('SPY', '1Day', 'sip', '2026-01-01T00:00:00Z', end), sp = []; const days = spy.map((x) => new Date(x[0] * 60000).toISOString().slice(0, 10)).filter((_, i) => i % 8 === 0);
+  for (const d of days) for (const [hm, feed] of [['04:05', 'sip'], ['06:00', 'sip'], ['07:00', 'sip'], ['08:00', 'sip'], ['09:00', 'sip'], ['09:35', 'sip'], ['10:00', 'sip'], ['11:00', 'sip'], ['13:00', 'sip'], ['15:30', 'sip'], ['16:10', 'sip'], ['18:00', 'sip'], ['19:00', 'sip'], ['20:30', 'boats'], ['23:00', 'boats'], ['02:00', 'boats']]) {
+    try { const o = Date.parse(isoNy(d, hm)); for (const s of ['IONQ', 'NVDA']) { const r = await slow(`/v2/stocks/${s}/quotes`, { feed, start: new Date(o).toISOString(), end: new Date(o + 600000).toISOString(), limit: '300' }); const q = (r.quotes || []).filter((x) => x.bp > 0 && x.ap > x.bp).map((x) => (1e4 * (x.ap - x.bp)) / x.ap).sort((a, b) => a - b); sp.push([s, d, hm, q.length, q.length ? +q[q.length >> 1].toFixed(1) : null]); } } catch (e) { if (bad++ < 5) warn('q', e); }
+  }
+  files['spread.json.gz'] = zlib.gzipSync(JSON.stringify(sp)); log(`spread ${sp.length}`);
+  const list = JSON.parse(fs.readFileSync(new URL('./five300.json', import.meta.url), 'utf8')); const parts = [[], [], [], [], [], []]; let k = 0;
+  await Promise.all(Array.from({ length: 5 }, async () => { while (k < list.length) { const i = k++, s = list[i]; for (const [feed, a] of [['sip', '2025-01-01T00:00:00Z'], ['boats', '2025-12-01T00:00:00Z']]) try { const r = await bars(s, '15Min', feed, a, end); const h = Buffer.alloc(16); h.write(s.padEnd(8), 0); h.writeInt32LE(r.length, 8); h.writeInt32LE(feed === 'sip' ? 0 : 1, 12); parts[i % 6].push(h, pack32(r)); n += r.length; } catch (e) { if (bad++ < 20) warn(`ionq ${s} ${feed}`, e); } if (i % 50 === 0) log(`ionq ${i}/${list.length} ${n}`); } }));
+  parts.forEach((p, i) => { files[`q15-${i}.bin.gz`] = zlib.gzipSync(Buffer.concat(p)); });
+  return { files, n, bad };
+}
