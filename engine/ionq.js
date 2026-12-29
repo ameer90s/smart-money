@@ -91,3 +91,14 @@ export async function runPub10() {
   const files = {}; for (let j = 0; j * 600 < parts.length; j++) files[`pub10-${j}.bin.gz`] = zlib.gzipSync(Buffer.concat(parts.slice(j * 600, (j + 1) * 600)));
   return { files, n: parts.length, bad };
 }
+// the quotes at the buy (first 30 s) and at the close of the near-the-low EMAX mix
+export async function runNear() {
+  const list = JSON.parse(fs.readFileSync(new URL('./near.json', import.meta.url), 'utf8')), out = []; let k = 0, bad = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => { while (k < list.length) { const [i, d, s, m] = list[k++]; try {
+    const o = Date.parse(isoNy(d, '09:30')), T = o + m * 60000, C = o + 385 * 60000;
+    const f = async (a, b, sort) => { const r = await slow(`/v2/stocks/${encodeURIComponent(s)}/quotes`, { start: new Date(a).toISOString(), end: new Date(b).toISOString(), feed: 'sip', limit: '2000', sort }); return (r.quotes || []).filter((x) => x.bp > 0 && x.ap > x.bp); };
+    const x = await f(T - 60000, T + 5000, 'desc'), y = await f(T + 5000, T + 120000, 'asc'), z = await f(C, C + 60000, 'asc'), med = (v) => { const w = v.map((q) => q.ap / q.bp - 1).sort((a, b) => a - b); return w.length ? w[w.length >> 1] : null; };
+    out.push([i, x[0] ? [x[0].bp, x[0].ap] : null, med(x), med(y), z[0] ? [z[0].bp, z[0].ap] : null, med(z)]);
+  } catch (e) { if (bad++ < 20) warn(`near ${s} ${d}`, e); } if (out.length % 200 === 0) log(`near ${out.length}/${list.length} bad ${bad}`); } }));
+  return { name: 'near.json.gz', data: zlib.gzipSync(JSON.stringify(out)), n: out.length, bad };
+}
