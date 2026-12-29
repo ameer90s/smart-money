@@ -131,3 +131,21 @@ export async function runNews() {
   });
   publish({ 'news.json.gz': zlib.gzipSync(JSON.stringify([...seen.values()])) }); log(`news done ${seen.size} bad ${bad}`);
 }
+
+// official company filings with their acceptance time, 2024-12 to now (8-K and 6-K, with the 8-K items), from SEC
+export async function runFilings() {
+  const L = JSON.parse(fs.readFileSync(new URL('./five300.json', import.meta.url), 'utf8')).filter((s) => s !== 'SPY'), H = { 'User-Agent': 'smart-money research smart-money-bot@users.noreply.github.com', Accept: 'application/json' };
+  const j = async (u) => { for (let i = 0; i < 4; i++) { const r = await fetch(u, { headers: H }); if (r.ok) return r.json(); if (i === 3) throw new Error(`${r.status} ${u}`); await new Promise((q) => setTimeout(q, 2000 * (i + 1))); } };
+  const T = await j('https://www.sec.gov/files/company_tickers.json'), cik = {}; for (const x of Object.values(T)) cik[x.ticker] = x.cik_str;
+  const out = []; const miss = []; let k = 0;
+  await pool(2, L, async (s) => {
+    const id = cik[s] || cik[s.replace('.', '-')]; if (!id) { miss.push(s); return; }
+    try {
+      const add = (f) => { let old = '9999'; for (let i = 0; i < f.form.length; i++) { old = f.filingDate[i]; if (/^(8-K|6-K)$/.test(f.form[i]) && f.filingDate[i] >= '2024-12-28') out.push([s, f.form[i], f.acceptanceDateTime[i], f.items[i] || '', f.primaryDocDescription[i] || '']); } return old; };
+      const z = await j(`https://data.sec.gov/submissions/CIK${String(id).padStart(10, '0')}.json`); let old = add(z.filings.recent);
+      if (old > '2024-12-28') for (const f of z.filings.files || []) if (f.filingTo >= '2024-12-28') add(await j(`https://data.sec.gov/submissions/${f.name}`));
+    } catch (e) { warn(`sec ${s}`, e); }
+    await new Promise((q) => setTimeout(q, 250)); k++;
+  });
+  publish({ 'sec.json.gz': zlib.gzipSync(JSON.stringify(out)) }); log(`sec done ${k} rows ${out.length} missing ${miss.join(' ')}`);
+}
