@@ -109,8 +109,8 @@ export async function runTwo(cfg, days = 229) {
   const r = await runLab(loadUniverse(), cfg, { days, budgetMs: 200 * 60000 });
   const keep = r.rows.filter((x) => x.ty === 'ORB15' || x.ty === 'EMAX').map((x) => ({ d: x.d, s: x.s, ty: x.ty, e: x.e, R: x.R, sp: x.sp, a5: x.a5, ext: x.ext, chg: x.chg, rv: x.rv, st: x.st, et: x.et, fa: x.fa, fails: x.fails, f1h: (x.fr || {}).f1h, dS: (x.s4 || {}).dS, liveRun: x.liveRun }));
   files['rows25.json.gz'] = zlib.gzipSync(JSON.stringify({ rows: keep, perDay: r.perDay })); log(`two: ${r.rows.length} rows, ${keep.length} kept, ${r.perDay.length} sessions, ${Math.round((Date.now() - T0) / 60000)} min`);
-  const L = []; keep.forEach((x, i) => { if (!x.fails.length && x.f1h === '11' && (x.dS || 0) >= 6) L.push([100000 + i, x.d, x.s, Math.round(x.et * 60) - 570]); });
-  const old = JSON.parse(fs.readFileSync(new URL('./pub10.json', import.meta.url), 'utf8')), all2 = L.concat(days < 9 ? old.slice(0, 20) : old); log(`two: published 2025 ${L.length}, 2026 ${old.length}`);
+  const L = []; keep.forEach((x, i) => { if (!x.fails.length && x.f1h === '11' && (x.dS || 0) >= 6) L.push([200000 + i, x.d, x.s, Math.round(x.et * 60) - 570]); });
+  const old = JSON.parse(fs.readFileSync(new URL('./pub10.json', import.meta.url), 'utf8')), all2 = L; log(`two: published 2025 ${L.length}, 2026 ${old.length}`);
   const mb = []; let k = 0;
   await Promise.all(Array.from({ length: 6 }, async () => { while (k < all2.length) { const [i, d, s] = all2[k++]; try {
     const o = Date.parse(isoNy(d, '09:30')), q = await slow('/v2/stocks/bars', { symbols: s, feed: 'sip', timeframe: '1Min', start: new Date(o).toISOString(), end: new Date(o + 389 * 60000).toISOString(), limit: '10000' }), f = new Float32Array(1 + 390 * 4).fill(NaN); f[0] = i;
