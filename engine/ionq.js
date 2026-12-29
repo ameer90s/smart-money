@@ -55,3 +55,13 @@ export async function runAsk8() {
   } catch (x) { if (bad++ < 10) warn('ask8', x); } if (out.length % 500 === 0) log(`ask8 ${out.length}/${req.length}`); } }));
   return { name: 'ask8.json.gz', data: zlib.gzipSync(JSON.stringify(out)), n: out.length, bad };
 }
+export async function runAskOpen() {
+  const req = JSON.parse(fs.readFileSync(new URL('./askopen.json', import.meta.url), 'utf8')), out = [], t0 = Date.now(); let k = 0, bad = 0;
+  const pull = async (s, a, b, limit = '1500') => { const r = await get(`/v2/stocks/${encodeURIComponent(s)}/quotes`, { feed: 'sip', start: new Date(a).toISOString(), end: new Date(b).toISOString(), limit }); return (r.quotes || []).filter((x) => x.bp > 0 && x.ap > x.bp).map((x) => [Date.parse(x.t), x.bp, x.ap]); };
+  await Promise.all(Array.from({ length: 5 }, async () => { while (k < req.length && Date.now() - t0 < 40 * 60000) { const [s, d] = req[k++]; try {
+    await sleep(700); const o = Date.parse(isoNy(d, '09:30')), row = [s, d];
+    for (const sec of [5, 60, 300]) { const q = (await pull(s, o + sec * 1000, o + sec * 1000 + 20000, '30')).slice(0, 5); row.push(q.length ? Math.min(...q.map((x) => x[2])) : null, q.length ? q[0][1] : null); }
+    let e = []; for (const hm of ['15:59', '12:59']) { const c = Date.parse(isoNy(d, hm)) + 55000; e = await pull(s, c - 10000, c); if (e.length) break; } const z = e.pop(); row.push(z ? z[1] : null, z ? z[2] : null); out.push(row);
+  } catch (x) { if (bad++ < 10) warn('askopen', x); } if (out.length % 300 === 0) log(`askopen ${out.length}/${req.length}`); } }));
+  return { name: 'askopen.json.gz', data: zlib.gzipSync(JSON.stringify(out)), n: out.length, bad };
+}

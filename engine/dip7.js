@@ -177,4 +177,4 @@ export async function runMyTrades() {
   publish({ 'mytr.json.gz': zlib.gzipSync(JSON.stringify({ bars, qs })) }); log(`mytr done ${Object.keys(bars).length}`);
 }
 
-export async function runFlow() { const { runAsk8 } = await import('./ionq.js'); const r = await runAsk8(); publish(r.files || { [r.name]: r.data }); log(`flow done ${r.n} bad ${r.bad}`); }
+export async function runFlow() { const { runAskOpen } = await import('./ionq.js'); const r = await runAskOpen(); publish(r.files || { [r.name]: r.data }); log(`flow done ${r.n} bad ${r.bad}`); }
