@@ -103,7 +103,7 @@ export async function runNear() {
   return { name: 'near.json.gz', data: zlib.gzipSync(JSON.stringify(out)), n: out.length, bad };
 }
 // 30 Dec: the program's own signals of Jan-Nov 2025 (the lab on those sessions), then the 5-second path and minute bars of every published signal of the two years
-export async function runTwo(cfg, days = 3) {
+export async function runTwo(cfg, days = 229) {
   const { runLab } = await import('./labold.js'), { loadUniverse } = await import('./universe.js');
   const files = {}, T0 = Date.now(); let bad = 0;
   const r = await runLab(loadUniverse(), cfg, { days, budgetMs: 200 * 60000 });
