@@ -3,11 +3,12 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-29T11:46:13.024Z",
- "loops": 31,
+ "loops": 37,
  "seen": {
   "CYPH|ORB15": 1798555680000,
   "IONQ|ORB15": 1798556400000,
-  "MP|ORB15": 1798556580000
+  "MP|ORB15": 1798556580000,
+  "HLIT|ORB15": 1798556760000
  },
  "trades": [],
  "signals": [
@@ -64,10 +65,32 @@
    "why": [
     "support"
    ]
+  },
+  {
+   "sym": "HLIT",
+   "ty": "ORB15",
+   "et": 10.1,
+   "fa": 1798556760000,
+   "seenAt": 1798556821174,
+   "lagMin": 1,
+   "e": 11.35,
+   "R": 0.157,
+   "sp": 0.03,
+   "a5": 0.3146,
+   "atrPct": 2.77,
+   "dS": 5.29,
+   "fails": [
+    "spread"
+   ],
+   "why": [
+    "fails",
+    "price",
+    "support"
+   ]
   }
  ],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-29T15:06:02.511Z",
+ "lastLoopAt": "2026-12-29T15:12:02.703Z",
  "lastLoopSec": 1
 }
