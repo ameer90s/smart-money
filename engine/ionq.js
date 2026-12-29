@@ -37,3 +37,8 @@ export async function runLively() {
   parts.forEach((p, i) => { files[`o15-${i}.bin.gz`] = zlib.gzipSync(Buffer.concat(p)); });
   return { files, n, bad };
 }
+export async function runSpreads() {
+  const req = JSON.parse(fs.readFileSync(new URL('./sprq.json', import.meta.url), 'utf8')), out = []; let k = 0, bad = 0;
+  await Promise.all(Array.from({ length: 6 }, async () => { while (k < req.length) { const [s, d, day, hm] = req[k++]; try { const o = Date.parse(isoNy(day, hm)); const r = await slow(`/v2/stocks/${encodeURIComponent(s)}/quotes`, { feed: 'sip', start: new Date(o).toISOString(), end: new Date(o + 900000).toISOString(), limit: '400' }); const q = (r.quotes || []).filter((x) => x.bp > 0 && x.ap > x.bp), b = q.map((x) => (1e4 * (x.ap - x.bp)) / x.ap).sort((a, c) => a - c); out.push([s, d, hm, q.length, b.length ? +b[b.length >> 1].toFixed(1) : null, q.length ? q[0].ap : null, q.length ? Math.round(q.reduce((a, x) => a + x.as, 0) / q.length) : null]); } catch (e) { if (bad++ < 5) warn('spr', e); } } }));
+  return { name: 'spr.json.gz', data: zlib.gzipSync(JSON.stringify(out)), n: out.length, bad };
+}
