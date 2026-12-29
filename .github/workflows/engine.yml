@@ -8,13 +8,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'auto = trading day, maintenance = universe/Shariah/history refresh, lab = research, report = redo the analyst report for report_day'
+        description: 'auto = trading day, maintenance = universe/Shariah/history refresh, lab = research, report = redo the analyst report for report_day, stopin = recommendations bought at their stop price (paper), emalow = EMA15/30 from the low since report_day (paper), ionq = the IONQ paper alert (with report_day: its record since then)'
         default: 'auto'
       max_min:
         description: 'Minutes before handing over to a new run'
         default: '340'
       report_day:
-        description: 'report mode only: day YYYY-MM-DD (empty = previous trading day)'
+        description: 'report mode: day YYYY-MM-DD (empty = previous trading day); emalow mode: first day'
         default: ''
       until_ny:
         description: 'Stop at New York time HH:MM'
@@ -22,13 +22,18 @@ on:
   schedule:
     - cron: '13 12 * * 1-5'
     - cron: '7 10 * * 6'
+    # The IONQ paper alert: each start waits for its moment (4:30 and 18:00 New York), so an early slot may arrive hours late.
+    - cron: '7 1 * * 1-5'
+    - cron: '7 3 * * 1-5'
+    - cron: '7 14 * * 1-5'
+    - cron: '7 16 * * 1-5'
 
 permissions:
   contents: write
   actions: write
 
 concurrency:
-  group: smart-money-engine
+  group: smart-money-engine${{ (github.event.inputs.mode == 'lab' || github.event.inputs.mode == 'stopin' || github.event.inputs.mode == 'emalow') && '-lab' || (github.event.inputs.mode == 'ionq' || github.event.schedule == '7 1 * * 1-5' || github.event.schedule == '7 3 * * 1-5' || github.event.schedule == '7 14 * * 1-5' || github.event.schedule == '7 16 * * 1-5') && '-ionq' || '' }}
   cancel-in-progress: false
 
 jobs:
@@ -81,7 +86,7 @@ jobs:
           GIT_SYNC: '1'
           RUNNER_NAME: github-actions
           REASON_FILE: /tmp/engine_reason
-          MODE: ${{ github.event.inputs.mode || (github.event.schedule == '7 10 * * 6' && 'maintenance') || 'auto' }}
+          MODE: ${{ github.event.inputs.mode || (github.event.schedule == '7 10 * * 6' && 'maintenance') || ((github.event.inputs.mode == 'ionq' || github.event.schedule == '7 1 * * 1-5' || github.event.schedule == '7 3 * * 1-5' || github.event.schedule == '7 14 * * 1-5' || github.event.schedule == '7 16 * * 1-5') && 'ionq') || 'auto' }}
           MAX_MIN: ${{ github.event.inputs.max_min || '340' }}
           UNTIL_NY: ${{ github.event.inputs.until_ny || '16:45' }}
         run: node engine/main.js
@@ -96,4 +101,6 @@ jobs:
           echo "engine end reason: $R"
           if [ "$R" = "max" ]; then
             gh workflow run engine.yml -R "$REPO" -f mode=auto -f max_min=340 -f until_ny=16:45 || true
+          elif [ "$R" = "ionq-max" ]; then
+            gh workflow run engine.yml -R "$REPO" -f mode=ionq || true
           fi
