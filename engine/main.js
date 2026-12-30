@@ -16,7 +16,7 @@ import { Watchlist } from './watchlist.js';
 import { plan as makePlan } from './planner.js';
 import { Recs, weekStats } from './recs.js';
 import { marketContext, REGIME_AR, SECTOR_NAMES } from './market.js';
-import { STATE_AR } from './regime.js';
+import { STATE_AR, stateBlocks } from './regime.js';
 import { buildWeek, loadWeek, dayRules, recordOutcomes } from './events.js';
 import { auditDay } from './audit.js';
 import { simpleEv } from './simpleev.js';
@@ -302,6 +302,7 @@ async function runDay(day, sess) {
       let sup4h = null;
       try { sup4h = supportDistPct(await hourlyBefore(it.sym, day), day, p.entry); } catch (e) { warn('support4h', e); }
       if (cfg.minSupportDistPct && sup4h != null && sup4h < cfg.minSupportDistPct) why.push('support4h');
+      if (stateBlocks(cfg.setupStates, setup.type, mstate)) why.push('mktState');
       let entry = null;
       try { entry = entryCard(it.ctx, setup, { price: it.last, armedAt, now: t, watchedAt: it.addedAt || null }); } catch (e) { warn('entryCard', e); }
       const accepted = why.every((w) => SOFT.has(w));

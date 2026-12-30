@@ -73,3 +73,9 @@ export function stateTimeline(spy, pc, openMs, closeMs, cfg = STATE_CFG) {
   }
   return out;
 }
+
+// Is this setup kept out of this market state? (no rule for the setup, or the state is not known: no)
+export function stateBlocks(setupStates, setup, state) {
+  const ok = setupStates && setupStates[setup];
+  return !!(ok && STATES.includes(state) && !ok.includes(state));
+}

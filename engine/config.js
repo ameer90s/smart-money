@@ -79,6 +79,9 @@ export const DEFAULTS = {
   // support (90-day lab on '11' trades: under 6% -3.41$/trade, -1.93 / -6.05 by half; 6%+ +0.97$, +0.85 / +1.20).
   // Next: ATR >= 1.4% of price (Tue 22 Dec), relative volume >= 1.3 (Wed 23 Dec).
   minSupportDistPct: Number(process.env.MIN_SUPPORT_DIST ?? 6),
+  // Step 2 of the order agreed on 25 Dec 2026: ORB15 recommends in an up market only, EMAX in every state but a down market.
+  // Lab 2024-26 at the quoted spreads: kept 1643 trades -2.28$ a trade, blocked 1253 at -4.52$. An unknown state blocks nothing.
+  setupStates: process.env.STATE_SPLIT === '0' ? null : { ORB15: ['trendUp'], EMAX: ['trendUp', 'range', 'choppy'] }, // STATE_SPLIT=0 turns it off
   learnProbFloor: 0.06,        // sanity floors for the learning phase: only the extreme tail is blocked (about the lowest 5%
   learnEvFloor: -1.2,          // of signals by probability and by expected value); the normal gates only log
   stateMinN: 30,               // a setup with at least this many cases in the current market state...

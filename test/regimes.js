@@ -66,3 +66,12 @@ t('ORB-Plus shadow profile needs ORB15/30, day change 8%+ and a stop of at least
   assert.equal(matchProfile(CONFIG, { ...base, setup: 'ORB30', plan: { ...base.plan, R: 1.5 } }), 'ORBPLUS-30');
 });
 console.log(`${n} regime checks passed`);
+
+// setups by market state (25 Dec order, step 2)
+{
+  const { stateBlocks } = await import('../engine/regime.js'); const { DEFAULTS } = await import('../engine/config.js'); const assert = (await import('node:assert/strict')).default; const m = DEFAULTS.setupStates;
+  assert.deepEqual(['trendUp', 'trendDown', 'range', 'choppy'].map((s) => stateBlocks(m, 'ORB15', s)), [false, true, true, true]);
+  assert.deepEqual(['trendUp', 'trendDown', 'range', 'choppy'].map((s) => stateBlocks(m, 'EMAX', s)), [false, true, false, false]);
+  assert.equal(stateBlocks(m, 'DIP', 'trendDown'), false); assert.equal(stateBlocks(m, 'ORB15', null), false); assert.equal(stateBlocks(null, 'ORB15', 'trendDown'), false);
+  console.log('PASS setups by market state');
+}
