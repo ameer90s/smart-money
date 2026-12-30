@@ -81,9 +81,9 @@ export const DEFAULTS = {
   // support (90-day lab on '11' trades: under 6% -3.41$/trade, -1.93 / -6.05 by half; 6%+ +0.97$, +0.85 / +1.20).
   // Next: ATR >= 1.4% of price (Tue 22 Dec), relative volume >= 1.3 (Wed 23 Dec).
   minSupportDistPct: Number(process.env.MIN_SUPPORT_DIST ?? 6),
-  // 30 Dec 2026 (user: a hard 15$): no recommendation when the stop costs more than 15$ on a 1000$ trade (1.5% under the entry), before the commission.
-  // 2023-2026 at the quoted prices, live exit plan, one open trade: a losing trade -10.2$ on average (was -18.5$), days worse than -30$ 5% (was 26%),
-  // 1.53 trades a session (was 1.93). It makes the losses smaller; the total stays negative.
+  // 30 Dec 2026 (user: a hard 15$, the commission included): no recommendation when the stop plus the 2$ commission costs more than 15$ on a 1000$
+  // trade (1.3% under the entry). 2023-2026 at the quoted prices, live exit plan, one open trade: a losing trade -9.3$ on average (was -18.5$), days
+  // worse than -30$ 2.8% (was 26%), 1.38 trades a session (was 1.93). It makes the losses smaller; the total stays negative.
   maxStopUsd: Number(process.env.MAX_STOP_USD ?? 15), // 0 turns it off
   learnProbFloor: 0.06,        // sanity floors for the learning phase: only the extreme tail is blocked (about the lowest 5%
   learnEvFloor: -1.2,          // of signals by probability and by expected value); the normal gates only log

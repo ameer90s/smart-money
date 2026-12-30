@@ -41,7 +41,7 @@ import { Buy04, buy04View } from './buy04.js';
 import { Dip12, Book as DipBook, netSoFar, dipView } from './dip12.js';
 import { emaLowView, auditEmaLow, runEmaLow } from './emalow.js';
 import { ionqView, auditIonq, watchIonq, runIonq } from './ionqpaper.js';
-import { sigUsd } from './usd.js';
+import { sigUsd, CAP, FEE } from './usd.js';
 
 const STARTED = now();
 const STATE_REL = 'state.json';
@@ -311,7 +311,7 @@ async function runDay(day, sess) {
       let entry = null;
       try { entry = entryCard(it.ctx, setup, { price: it.last, armedAt, now: t, watchedAt: it.addedAt || null }); } catch (e) { warn('entryCard', e); }
       buy04.signal({ sym: it.sym, name: it.name, setup: setup.type, plan: { entry: p.entry, R: p.R }, why: [...why], soft: SOFT, t }).then((o) => o && publishLive(true)).catch(() => {}); // not awaited: it cannot delay or change what follows
-      if (farStop(p, cfg.maxStopUsd)) why.push('farStop'); // after buy04: that list has its own 10$ stop and keeps its signals
+      if (farStop(p, cfg.maxStopUsd, { cap: CAP(), fee: FEE() })) why.push('farStop'); // after buy04: that list has its own 10$ stop and keeps its signals
       const accepted = why.every((w) => SOFT.has(w));
       const weak = why.filter((w) => SOFT.has(w));
       const profile = matchProfile(cfg, { setup: setup.type, plan: p, minAfterOpen: it.ctx.minAfterOpen, feats: it.feats, regime });
