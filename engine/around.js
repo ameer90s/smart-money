@@ -37,7 +37,7 @@ export function steps(tr, qt, a) {
   return o.map((b, k) => { for (const i of [0, 1, 3, 4, 5, 6, 12]) b[i] = Math.round(b[i]); if (w[k][0]) { b[10] = +(w[k][1] / w[k][0]).toFixed(3); b[11] = +(w[k][2] / w[k][0]).toFixed(2); } return b; });
 }
 export async function runAround() {
-  const req = JSON.parse(fs.readFileSync(new URL('./preq.json', import.meta.url), 'utf8')), out = [], t0 = Date.now(), stop = Number(process.env.AROUND_MIN || 32); let k = 0, bad = 0;
+  const req = JSON.parse(fs.readFileSync(new URL('./preq.json', import.meta.url), 'utf8')), out = [], t0 = Date.now(), stop = Number(process.env.AROUND_MIN || 60); let k = 0, bad = 0;
   const lim = (n) => (process.env.AROUND_N ? Math.min(n, +process.env.AROUND_N) : n);
   await Promise.all(Array.from({ length: 24 }, async () => {
     while (k < lim(req.length) && Date.now() - t0 < stop * 60000) {
