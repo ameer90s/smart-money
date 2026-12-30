@@ -351,7 +351,7 @@ function recScreen() {
   const all = [...today, ...hist.slice().reverse()];
   let r = all.find((x) => x.id === UI.rec) || today.find((x) => x.status === 'active') || today[today.length - 1] || all[0];
   const chips = all.slice(0, 10).map((x) => `<button class="${r && x.id === r.id ? 'on' : ''}" onclick="UI.rec='${esc(x.id)}';render()">${esc(x.sym)} <span class="tiny">${x.day === (today[0] && today[0].day) ? x.firedNy : x.day.slice(5)}</span></button>`).join('');
-  if (!r) return `${header('التوصيات', '', true)}${statusBanner()}${weekTarget()}<section class="card empty">ما صدرت توصيات بعد. أول توصية توصلك بتنبيه على الجوال.</section>${buy04Card()}`;
+  if (!r) return `${header('التوصيات', '', true)}${statusBanner()}${weekTarget()}<section class="card empty">ما صدرت توصيات بعد. أول توصية توصلك بتنبيه على الجوال.</section>${buy04Card()}${dip12Card()}`;
   const P = r.plan, T = P.targets;
   const active = r.status === 'active';
   const last = r.last || P.entry;
@@ -380,7 +380,7 @@ ${all.length > 1 ? `<div class="filters">${chips}</div>` : ''}
 <section class="card"><span class="h2">على مبلغ ${(L && L.stats && L.stats.capital || 1000).toLocaleString('en-US')}$</span><div class="grid2"><div class="tile"><span class="k">الكمية</span><span class="v">${n2(S.shares, 2)} سهم <span class="s">(${n2(S.cost, 0)}$)</span></span></div><div class="tile"><span class="k">الخسارة عند الوقف</span><span class="v ltr c-down" style="text-align:right">−${n2(S.riskUsd)}$</span></div><div class="tile"><span class="k">${full ? 'صافي الهدف' : 'صافي الهدف 1'}</span><span class="v ltr c-up" style="text-align:right">${usd(T[0].netUsd)}</span></div>${full ? `<div class="tile"><span class="k">العمولة من المخاطرة</span><span class="v ltr" style="text-align:right">${Math.round((P.costR || 0) * 100)}%</span></div>` : `<div class="tile"><span class="k">صافي الهدف 2</span><span class="v ltr c-up" style="text-align:right">${usd(T[1].netUsd)}</span></div>`}</div><span class="tiny">بعد عمولة ${n2(S.fees / 2, 0)}$ فتح + ${n2(S.fees / 2, 0)}$ إغلاق${r.user ? ` · دخولك الفعلي ${n2(r.user.entry)}` : ''}</span></section>
 ${coll('rec-why', 'ليش الحين؟', `${r.nValues || 0} قيمة مسجّلة لحظة الإصدار`, reasons || '<div class="empty">—</div>')}
 ${stopInCard(r)}
-${buy04Card()}
+${buy04Card()}${dip12Card()}
 <section class="card"><span class="h2">متابعة التوصية</span>${tl}</section>
 <div class="grid3"><button class="btn primary" onclick="enteredPrompt('${esc(r.id)}', ${P.entry})">${r.user ? 'سُجّل دخولك' : 'دخلت'}</button><button class="btn" style="color:var(--muted)" onclick="UI.rec=null;location.hash='#home'">رجوع</button><a class="btn" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym)}" target="_blank" rel="noopener">الشارت</a></div>`;
 }
@@ -444,6 +444,16 @@ function buy04Card(where) {
   const tot = `<div class="grid3"><div class="tile"><span class="k">صفقات</span><span class="v mono">${D.n}</span></div><div class="tile"><span class="k">رابحة</span><span class="v mono">${D.wins}</span></div><div class="tile"><span class="k">الصافي</span><span class="v mono ltr c-${D.usd >= 0 ? 'up' : 'down'}" style="text-align:right">${usd(D.usd)}</span></div></div>`;
   return `<section class="card" style="gap:8px;border-color:var(--cyan)"><div class="row"><span class="h2" style="font-size:15px">أمر أقل بـ${D.rule.drop}%</span><span class="pill p-muted">قائمة منفصلة</span></div>${where === 'log' ? tot + D.last.slice().reverse().map(row).join('') : today || '<span class="sub">ما في أمر اليوم لين الحين.</span>'}<span class="tiny">سبريد ${n2(D.rule.maxSpread)}% وأقل · الوقف ${D.rule.stopUsd}$ لكل 1000$ · البيع قبل الإغلاق · صفقتين في اليوم كحد أقصى</span></section>`;
 }
+// The separate 12% drop list (30 Dec 2026). engine/dip12.js. Its own trades and its own account.
+function dip12Card(where) {
+  const D = L && L.dip12;
+  if (!D) return '';
+  const R = D.rule, no = { state: 'السوق مب صاعد', spread: 'السبريد واسع', missed: 'السعر ابتعد', day: 'اكتفينا بصفقة اليوم', week: 'اكتفينا بصفقتين الأسبوع', price: 'سعر السهم صغير', cash: 'الرصيد ما يكفي', 'no quotes': 'ما توفرت الأسعار' };
+  const row = (o) => { const c = o.status === 'closed'; return `<div class="li"><div class="col"><span style="font-weight:700"><span class="ltr">${esc(o.sym)}</span> <span class="tiny">${o.day === D.day ? aeHm(o.firedAt) : esc(o.day.slice(5))}</span></span><span class="tiny">الدخول ${n2(o.entry)} · الهدف ${n2(o.target)} · وقف الطوارئ ${n2(o.stop)}${c ? ` · البيع ${n2(o.exit)}` : ''}</span></div><div class="col" style="align-items:flex-end">${c ? `<span class="mono c-${o.usd > 0 ? 'up' : 'down'}">${usd(o.usd)}</span>` : `<span class="mono c-${o.last >= o.entry ? 'up' : 'down'}">${sgn((o.last / o.entry - 1) * 100, 1, '%')}</span>`}<span class="tiny">${c ? esc(o.why || '') : 'مفتوحة'}</span></div></div>`; };
+  const seen = D.touches.map((x) => `<div class="li"><span class="ltr" style="font-weight:700">${esc(x.s)}</span><span class="tiny">نزل 12% · ${x.why.length ? esc(x.why.map((w) => no[w] || w).join('، ')) : 'صدرت توصية'}</span></div>`).join('');
+  const tot = `<div class="grid3"><div class="tile"><span class="k">صفقات</span><span class="v mono">${D.n}</span></div><div class="tile"><span class="k">رابحة</span><span class="v mono">${D.wins}</span></div><div class="tile"><span class="k">حسابها</span><span class="v mono ltr" style="text-align:right">${n2(D.equity)}$</span></div></div>`;
+  return `<section class="card" style="gap:8px;border-color:var(--orange)"><div class="row"><span class="h2" style="font-size:15px">هبوط ${R.drop}%</span><span class="pill p-muted">قائمة منفصلة</span></div>${where === 'log' ? tot + D.last.slice().reverse().map(row).join('') : (D.today.map(row).join('') || '<span class="sub">ما في توصية اليوم لين الحين.</span>') + (D.today.length ? '' : seen)}<span class="tiny">سهم ينزل ${R.drop}% من قمة اليوم في أول ساعة والسوق صاعد · الهدف +${R.target}% · صفقة في اليوم و${R.perWeek === 2 ? 'صفقتين' : R.perWeek} في الأسبوع كحد أقصى (${D.week} هالأسبوع)</span></section>`;
+}
 // Paper (29 Dec 2026): EMA15 over EMA30 after the day's low, by market state. engine/emalow.js.
 function emaLowCard() {
   const D = L && L.emaLow;
@@ -494,7 +504,7 @@ function logScreen() {
 ${UI.period === 'c' ? `<div class="grid2"><div class="col"><label class="lb" for="f1">من</label><input class="in" type="date" id="f1" value="${UI.from}" onchange="UI.from=this.value;render()"></div><div class="col"><label class="lb" for="f2">إلى</label><input class="in" type="date" id="f2" value="${UI.to}" onchange="UI.to=this.value;render()"></div></div>` : ''}
 <section class="grid3"><div class="card" style="padding:10px;gap:2px"><span class="tiny" style="color:var(--muted)">الصافي</span><span class="mono" style="font-size:18px;color:var(--${net >= 0 ? 'up' : 'down'})">${usd(net)}</span></div><div class="card" style="padding:10px;gap:2px"><span class="tiny" style="color:var(--muted)">نسبة الربح</span><span style="font-size:18px;font-weight:700">${closed.length ? Math.round((wins / closed.length) * 100) : 0}% <span class="tiny">${wins}/${closed.length}</span></span></div><div class="card" style="padding:10px;gap:2px"><span class="tiny" style="color:var(--muted)">متوسط الصفقة</span><span class="mono" style="font-size:18px">${avgUsd == null ? '—' : usd(avgUsd)}</span></div></section>
 <div class="tabs">${[['recs', 'التوصيات'], ['watch', 'المراقبة'], ['rejected', 'المرفوضة'], ['scanner', 'الماسح']].map(([k, t]) => `<button class="${UI.ltab === k ? 'on' : ''}" onclick="UI.ltab='${k}';render()">${t}</button>`).join('')}</div>
-${UI.ltab === 'recs' ? buy04Card('log') + stopInSummary(closed) + deepCard() + emaLowCard() + ionqCard() : ''}
+${UI.ltab === 'recs' ? buy04Card('log') + dip12Card('log') + stopInSummary(closed) + deepCard() + emaLowCard() + ionqCard() : ''}
 ${coll(`log-${UI.ltab}`, titles[UI.ltab], 'الطي للعرض فقط · التسجيل مستمر', body)}
 ${Object.keys(byVer).length ? `<section class="card" style="gap:8px"><span class="h2" style="font-size:14px">حسب نسخة الاستراتيجية</span>${Object.entries(byVer).map(([v, o]) => `<div class="row" style="font-size:13px"><span>${esc(v)}</span><span class="c-${o.net >= 0 ? 'up' : 'down'}" style="font-weight:600">${o.n} صفقات · ${usd(o.net / o.n)} للصفقة · ${usd(o.net)}</span></div>`).join('')}</section>` : ''}
 <div class="grid2"><a class="btn blue" href="/api/export?from=${from}&to=${to}&kind=${kind}&fmt=csv&pin=${pin}">تصدير CSV</a><a class="btn" href="/api/export?from=${from}&to=${to}&kind=all&download=1&pin=${pin}">تصدير JSON</a></div>`;

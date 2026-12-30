@@ -38,6 +38,7 @@ import { compactRec } from './compactrec.js';
 import { runStopEntry } from './stopentry.js';
 import { deepView } from './deepentry.js';
 import { Buy04, buy04View } from './buy04.js';
+import { Dip12, Book as DipBook, netSoFar, dipView } from './dip12.js';
 import { emaLowView, auditEmaLow, runEmaLow } from './emalow.js';
 import { ionqView, auditIonq, watchIonq, runIonq } from './ionqpaper.js';
 import { sigUsd } from './usd.js';
@@ -144,6 +145,7 @@ function buildLive() {
     emaLow: emaLowView(),
     ionq: ionqView(),
     buy04: buy04View(day),
+    dip12: dipView(day, rt.dip ? rt.dip.recs.all() : null),
     labels: { causes: CAUSE_AR, fails: FAIL_AR, sectors: SECTOR_NAMES },
   };
 }
@@ -356,6 +358,13 @@ async function runDay(day, sess) {
   }
   while (now() < openMs) await sleep(2000);
 
+  // The separate 12% drop list: its own light loop beside the scan, its own trades and account. Nothing of the program reads it.
+  if (cfg.dip12 !== false) {
+    const book = new DipBook({ day, flatMs });
+    rt.dip = new Dip12({ api: alpaca, recs: book, list, day, openMs, flatMs, cfg, feed: feed.name, equity: () => +(cfg.capital + netSoFar(book.all(), day)).toFixed(2), alert: (m) => notify(m), onIssue: () => publishLive(true).catch(() => {}), sh: recordOf });
+    rt.dip.run().catch((e) => warn('dip12', e));
+  }
+
   // Session.
   rt.phase = 'session';
   let extras = [];
@@ -422,6 +431,7 @@ async function runDay(day, sess) {
   const priceOf = (sym) => { const it = wl.get(sym); return it ? it.last : null; };
   recs.flatten(priceOf, now());
   try { await buy04.flatten(); } catch (e) { warn('buy04', e); }
+  if (rt.dip) try { await rt.dip.finish(); } catch (e) { warn('dip12', e); }
   stream.set([]);
   while (now() < closeMs) { const st = shouldStop(); if (st) exitWith(st); await publishLive(); await sleep(15000); }
   if (!flagDone(`eod-${day}`)) {
