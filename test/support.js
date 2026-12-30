@@ -18,5 +18,7 @@ assert.equal(farStop(null, 3), false);
   const { wideSpread } = await import('../engine/support.js'); const P = (spread) => ({ entry: 50, spread });
   assert.equal(DEFAULTS.tightSpreadPct, 0.15); assert.equal(wideSpread('ORB15', P(0.08), 0.15), true); assert.equal(wideSpread('EMAX', P(0.075), 0.15), false);
   assert.equal(wideSpread('DIP', P(0.5), 0.15), false); assert.equal(wideSpread('ORB15', P(null), 0.15), false); assert.equal(wideSpread('ORB15', P(1), 0), false);
+  assert.equal(wideSpread('ORB15', P(0.01), 0.15, 0.36), true); assert.equal(wideSpread('ORB15', P(0.08), 0.15, 0.05), false); // what is really quoted decides
+  assert.equal(wideSpread('EMAX', { entry: 100, spread: 0.01, R: 0.5 }, 0.15, 0.1), true); assert.equal(wideSpread('EMAX', { entry: 100, spread: 0.01, R: 1 }, 0.15, 0.1), false);
 }
 console.log('support checks passed');

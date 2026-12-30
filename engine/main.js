@@ -37,7 +37,7 @@ import { notify } from './notify.js';
 import { compactRec } from './compactrec.js';
 import { runStopEntry } from './stopentry.js';
 import { deepView } from './deepentry.js';
-import { Buy04, buy04View } from './buy04.js';
+import { Buy04, buy04View, medianSpread } from './buy04.js';
 import { emaLowView, auditEmaLow, runEmaLow } from './emalow.js';
 import { ionqView, auditIonq, watchIonq, runIonq } from './ionqpaper.js';
 import { sigUsd } from './usd.js';
@@ -242,6 +242,9 @@ async function runDay(day, sess) {
       try { qual = await qualitySnapshot({ sym: it.sym, day, t: now(), regime: regime0, price: it.ctx.last.c, cfg }); } catch (e) { warn('quality', e); }
       let frames = null;
       try { frames = await framesFor({ sym: it.sym, day, rth: it.ctx.rth }); } catch (e) { warn('frames', e); }
+      // The spread really quoted in the two minutes before (the planner works with an estimate that is about a quarter of it).
+      let quoted = null;
+      if (cfg.tightSpreadPct && ['ORB15', 'EMAX'].includes(setup.type)) try { quoted = medianSpread(await alpaca.quotes(it.sym, new Date(now() - 120000).toISOString(), new Date(now()).toISOString())); } catch (e) { warn('quoted spread', e); }
       const t = now();
       const regime = rt.mkt ? rt.mkt.regime : 'flat';
       const mstate = (rt.mkt && rt.mkt.state) || null;
@@ -307,7 +310,7 @@ async function runDay(day, sess) {
       try { sup4h = supportDistPct(await hourlyBefore(it.sym, day), day, p.entry); } catch (e) { warn('support4h', e); }
       if (cfg.minSupportDistPct && sup4h != null && sup4h < cfg.minSupportDistPct) why.push('support4h');
       if (farStop(p, cfg.maxStopPct)) why.push('farStop');
-      if (wideSpread(setup.type, p, cfg.tightSpreadPct)) why.push('wideSpread');
+      if (wideSpread(setup.type, p, cfg.tightSpreadPct, quoted)) why.push('wideSpread');
       let entry = null;
       try { entry = entryCard(it.ctx, setup, { price: it.last, armedAt, now: t, watchedAt: it.addedAt || null }); } catch (e) { warn('entryCard', e); }
       const accepted = why.every((w) => SOFT.has(w));

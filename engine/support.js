@@ -21,5 +21,10 @@ export function farStop(plan, maxPct) {
   return !!(maxPct > 0 && plan && plan.entry > 0 && plan.R > 0 && (plan.R / plan.entry) * 100 > maxPct + 1e-9);
 }
 
-// ORB15 and EMAX: the quoted spread is more than maxPct of the price (30 Dec). Unknown spread: not judged here, the planner's own check does.
-export const wideSpread = (type, plan, maxPct) => !!(maxPct && (type === 'ORB15' || type === 'EMAX') && plan && plan.spread > 0 && plan.entry > 0 && (100 * plan.spread) / plan.entry > maxPct + 1e-9);
+// ORB15 and EMAX: a spread of more than maxPct of the price, or of 15% of the stop distance (30 Dec). quoted: the median really quoted, in percent;
+// without it the planner's estimate is used.
+export function wideSpread(type, plan, maxPct, quoted = null) {
+  if (!maxPct || (type !== 'ORB15' && type !== 'EMAX') || !plan || !(plan.entry > 0)) return false;
+  const pct = quoted != null ? quoted : plan.spread > 0 ? (100 * plan.spread) / plan.entry : null;
+  return pct != null && (pct > maxPct + 1e-9 || (plan.R > 0 && pct / ((100 * plan.R) / plan.entry) > 0.15 + 1e-9));
+}
