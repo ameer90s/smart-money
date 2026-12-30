@@ -120,3 +120,13 @@ export async function runTwo(cfg, days = 229) {
   const p = await runPub10(L); for (const [n, b] of Object.entries(p.files)) files['y25-' + n] = b;
   return { files, n: mb.length, bad: bad + p.bad };
 }
+// 30 Dec: the funds that carry no commission at eToro: minute bars from 2018 and the quoted spread through the day
+export async function runEtf() {
+  const L = ['SPUS', 'HLAL', 'SPTE', 'UMMA', 'GLD', 'GLDM', 'IAU', 'SLV', 'SIVR', 'PPLT', 'PALL', 'IBIT', 'ETHA', 'SPY', 'QQQ'], files = {}; let k = 0, n = 0, bad = 0;
+  const end = '2026-12-30T02:00:00Z';
+  await Promise.all(Array.from({ length: 5 }, async () => { while (k < L.length) { const s = L[k++]; try { const r = await bars(s, '1Min', 'sip', '2018-01-01T00:00:00Z', end); files[`etf-${s}.bin.gz`] = zlib.gzipSync(pack32(r)); n += r.length; log(`etf ${s} ${r.length}`); } catch (e) { bad++; warn(`etf ${s}`, e); } } }));
+  const days = (await bars('SPY', '1Day', 'sip', '2024-01-01T00:00:00Z', end)).map((x) => new Date(x[0] * 60000).toISOString().slice(0, 10)).filter((_, i) => i % 6 === 0), req = [], sp = []; k = 0;
+  for (const d of days) for (const hm of ['09:31', '09:35', '09:45', '10:00', '11:00', '13:00', '15:00', '15:55']) for (const s of L) req.push([s, d, hm]);
+  await Promise.all(Array.from({ length: 8 }, async () => { while (k < req.length) { const [s, d, hm] = req[k++]; try { const o = Date.parse(isoNy(d, hm)); const r = await slow(`/v2/stocks/${s}/quotes`, { feed: 'sip', start: new Date(o).toISOString(), end: new Date(o + 60000).toISOString(), limit: '200' }); const q = (r.quotes || []).filter((x) => x.bp > 0 && x.ap > x.bp).map((x) => (1e4 * (x.ap - x.bp)) / x.ap).sort((a, b) => a - b); if (q.length) sp.push([s, d, hm, q.length, +q[q.length >> 1].toFixed(2)]); } catch (e) { if (bad++ < 10) warn('etf spread', e); } if (k % 1000 === 0) log(`etf spread ${k}/${req.length}`); } }));
+  files['etfsp.json.gz'] = zlib.gzipSync(JSON.stringify(sp)); return { files, n, bad };
+}
