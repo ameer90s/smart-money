@@ -114,14 +114,48 @@
    "real": {
     "entered": true,
     "entry": 44.2729,
-    "maxBuy": 44.6154
+    "maxBuy": 44.6154,
+    "x": {
+     "pct": -2.152,
+     "hit": 0,
+     "stopped": true,
+     "closes": 1,
+     "reason": "stop",
+     "r1": false,
+     "stop1": true
+    },
+    "usd": -23.97,
+    "cmp": {
+     "step": -23.97,
+     "labProgram": -23.97,
+     "user": -17.45,
+     "full15": -23.97,
+     "stop15t3": -17.45
+    }
    },
    "stopPrice": 43.32,
    "targets": [
     47,
     48,
     50
-   ]
+   ],
+   "x": {
+    "pct": -2.426,
+    "hit": 0,
+    "stopped": true,
+    "closes": 1,
+    "reason": "stop",
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -26.71,
+   "cmp": {
+    "step": -26.77,
+    "labProgram": -26.71,
+    "user": -17.45,
+    "full15": -26.77,
+    "stop15t3": -17.45
+   }
   }
  ],
  "signals": [
@@ -141,7 +175,8 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "usd": 4.93
   },
   {
    "sym": "BB",
@@ -160,7 +195,8 @@
    "why": [
     "price",
     "support"
-   ]
+   ],
+   "usd": 5.29
   },
   {
    "sym": "ARQQ",
@@ -178,7 +214,8 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "usd": 5.07
   },
   {
    "sym": "MITK",
@@ -198,7 +235,8 @@
     "price",
     "support",
     "atr"
-   ]
+   ],
+   "usd": 4.97
   },
   {
    "sym": "PBT",
@@ -217,7 +255,8 @@
    "why": [
     "price",
     "support"
-   ]
+   ],
+   "usd": 3.77
   },
   {
    "sym": "S",
@@ -235,7 +274,8 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "usd": 5.5
   },
   {
    "sym": "AVPT",
@@ -254,7 +294,8 @@
    "why": [
     "price",
     "support"
-   ]
+   ],
+   "usd": 5.04
   },
   {
    "sym": "OSPN",
@@ -296,7 +337,8 @@
    "why": [
     "support",
     "atr"
-   ]
+   ],
+   "usd": 5.69
   },
   {
    "sym": "S",
@@ -314,7 +356,8 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "usd": 5.5
   },
   {
    "sym": "NTSK",
@@ -333,7 +376,8 @@
    "why": [
     "support",
     "atr"
-   ]
+   ],
+   "usd": 5.54
   },
   {
    "sym": "MITK",
@@ -353,7 +397,8 @@
     "price",
     "support",
     "atr"
-   ]
+   ],
+   "usd": -12.35
   },
   {
    "sym": "RSKD",
@@ -394,7 +439,8 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "usd": 4.99
   },
   {
    "sym": "ABT",
@@ -413,7 +459,8 @@
    "why": [
     "support",
     "atr"
-   ]
+   ],
+   "usd": -8.07
   },
   {
    "sym": "TENB",
@@ -431,7 +478,8 @@
    "fails": [],
    "why": [
     "atr"
-   ]
+   ],
+   "usd": -17.32
   },
   {
    "sym": "ARQQ",
@@ -449,7 +497,8 @@
    "fails": [],
    "why": [
     "price"
-   ]
+   ],
+   "usd": -17.89
   },
   {
    "sym": "FSLY",
@@ -469,7 +518,8 @@
     "price",
     "support",
     "atr"
-   ]
+   ],
+   "usd": -17.91
   },
   {
    "sym": "CVLT",
@@ -487,7 +537,8 @@
    "fails": [],
    "why": [
     "atr"
-   ]
+   ],
+   "usd": -11.63
   },
   {
    "sym": "OSPN",
@@ -530,11 +581,13 @@
     "price",
     "support",
     "atr"
-   ]
+   ],
+   "usd": 3.09
   }
  ],
- "settled": false,
+ "settled": true,
  "bounce": [],
  "lastLoopAt": "2026-12-30T20:34:29.036Z",
- "lastLoopSec": 4
+ "lastLoopSec": 4,
+ "settledAt": "2026-12-30T21:10:00.113Z"
 }
