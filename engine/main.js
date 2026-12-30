@@ -37,6 +37,7 @@ import { notify } from './notify.js';
 import { compactRec } from './compactrec.js';
 import { runStopEntry } from './stopentry.js';
 import { deepView } from './deepentry.js';
+import { Buy04, buy04View } from './buy04.js';
 import { emaLowView, auditEmaLow, runEmaLow } from './emalow.js';
 import { ionqView, auditIonq, watchIonq, runIonq } from './ionqpaper.js';
 import { sigUsd } from './usd.js';
@@ -142,6 +143,7 @@ function buildLive() {
     deep: deepView(),
     emaLow: emaLowView(),
     ionq: ionqView(),
+    buy04: buy04View(day),
     labels: { causes: CAUSE_AR, fails: FAIL_AR, sectors: SECTOR_NAMES },
   };
 }
@@ -223,6 +225,8 @@ async function runDay(day, sess) {
   };
   const recs = new Recs({ cfg, day, onEvent });
   rt.recs = recs;
+  // The separate 0.4% orders: they read the program's signals and nothing of the program reads them.
+  const buy04 = new Buy04({ day, flatMs, api: alpaca, on: () => cfg.buy04 !== false });
   const stream = new Stream({
     onTrade: (s, tr) => { rt.wl && rt.wl.onPrice(s, tr.p, tr.t); recs.onPrice(s, tr.p, tr.t); },
     onBar: (s, b, upd) => { rt.wl && rt.wl.onBar(s, b, upd); },
@@ -307,6 +311,7 @@ async function runDay(day, sess) {
       let entry = null;
       try { entry = entryCard(it.ctx, setup, { price: it.last, armedAt, now: t, watchedAt: it.addedAt || null }); } catch (e) { warn('entryCard', e); }
       const accepted = why.every((w) => SOFT.has(w));
+      buy04.signal({ sym: it.sym, name: it.name, setup: setup.type, plan: { entry: p.entry, R: p.R }, why: [...why], soft: SOFT, t }).then((o) => o && publishLive(true)).catch(() => {}); // not awaited: it cannot delay or change what follows
       const weak = why.filter((w) => SOFT.has(w));
       const profile = matchProfile(cfg, { setup: setup.type, plan: p, minAfterOpen: it.ctx.minAfterOpen, feats: it.feats, regime });
       const sig = { id: `${day}-${it.sym}-${setup.type}-${t}`, day, sym: it.sym, setup: setup.type, predEv: simpleEv({ setup: setup.type, minAfterOpen: it.ctx.minAfterOpen, ext: setup.ext, chg: it.feats && it.feats.chg }), label: setup.label, firedAt: t, firedNy: ny(t).hm, plan: p, accepted, why, score: it.score, minAfterOpen: it.ctx.minAfterOpen, regime, state: mstate, ...(se.n ? { stateEv: se.ev, stateN: se.n } : {}), ...(stateBad ? { stateBad: true } : {}), ...(tuned ? { tuned: tuned.id } : {}), ...(dyn ? { dyn: dyn.id } : {}), ...(extCap ? { extCap: extCap.id } : {}), ...(conf ? { conf: conf.id } : {}), feats: it.feats, ...(qual ? { quality: briefQuality(qual) } : {}), ...(frames ? { frames } : {}), ...(sup4h != null ? { sup4h } : {}), ...(entry ? { entry } : {}), pro: { pass: pro.pass, fails: pro.fails }, ...(pro.chase ? { chase: pro.chase } : {}), version: VERSION, ...(weak.length ? { weak } : {}), ...(pausedByUser ? { pausedByUser: true } : {}), ...(profile ? { profile } : {}) };
@@ -399,6 +404,7 @@ async function runDay(day, sess) {
       }
       await wl.update(cands);
       recs.flush();
+      buy04.tick().catch((e) => warn('buy04', e));
       rt.cycle++; rt.lastCycleAt = now(); rt.cycleMs = now() - t0;
       const mNow = Math.floor(minAfterOpen);
       if (mNow !== lastMinuteLogged) {
@@ -417,6 +423,7 @@ async function runDay(day, sess) {
   rt.phase = 'closing';
   const priceOf = (sym) => { const it = wl.get(sym); return it ? it.last : null; };
   recs.flatten(priceOf, now());
+  try { await buy04.flatten(); } catch (e) { warn('buy04', e); }
   stream.set([]);
   while (now() < closeMs) { const st = shouldStop(); if (st) exitWith(st); await publishLive(); await sleep(15000); }
   if (!flagDone(`eod-${day}`)) {
