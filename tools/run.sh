@@ -1,1 +1,1 @@
-node tools/four.mjs
+node tools/nw.mjs
