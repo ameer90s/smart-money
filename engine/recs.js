@@ -105,7 +105,7 @@ export class Recs {
       gross = (half ? half * (r.plan.targets[0].price - r.plan.entry) : 0) + (sh - half) * (p - r.plan.entry);
     }
     const net = gross - r.plan.sizing.fees;
-    const rMult = (gross / sh) / r.plan.R;
+    const rMult = (gross / sh) / (r.plan.riskR || r.plan.R); // a full stop is -1R, also with the fixed stop
     r.status = 'closed';
     r.closedAt = t; r.exit = +p.toFixed(4); r.exitReason = reason;
     r.result = { net: +net.toFixed(2), r: +rMult.toFixed(2), best: r.t3 ? 3 : r.t2 ? 2 : r.t1 ? 1 : 0, ...(r.plan.near ? { near: !!r.tn } : {}) };

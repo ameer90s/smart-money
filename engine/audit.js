@@ -94,11 +94,12 @@ export async function auditDay(day, cfg) {
   }
   for (const r of recs.all()) {
     const b = bars[r.sym] || [];
+    const own = r.plan.progStop ? { ...r.plan, stop: r.plan.progStop } : r.plan; // the comparisons keep the stop the program worked out
     const sim = simulate(b, r.firedAt, r.plan, { flatMs, timeStopMin: cfg.timeStopMin, trail: cfg.trail });
     r.sip = sim;
-    try { sim.arms = exitArms(b, r.firedAt, r.plan, { flatMs, trail: cfg.trail }); sim.pb = pullbackArms(b, r.firedAt, r.plan, { flatMs, trail: cfg.trail }); } catch (e) { warn('arms', e); }
+    try { sim.arms = exitArms(b, r.firedAt, own, { flatMs, trail: cfg.trail }); sim.pb = pullbackArms(b, r.firedAt, own, { flatMs, trail: cfg.trail }); } catch (e) { warn('arms', e); }
     r.entryOut = entryOutcome(sim, r.firedAt);
-    try { r.stopIn = stopEntry(b, r.firedAt, r.plan, flatMs); } catch (e) { warn('stopin', e); } // paper: the same trade bought at its stop price
+    try { r.stopIn = stopEntry(b, r.firedAt, own, flatMs); } catch (e) { warn('stopin', e); } // paper: the same trade bought at its stop price
     if (!r.calibrated) { model.addCalib(r.plan.targets[0].prob, sim.t1); r.calibrated = true; }
     recs.upsert(r);
   }

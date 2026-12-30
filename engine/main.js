@@ -29,7 +29,7 @@ import { finnhub } from './finnhub.js';
 import * as model from './model.js';
 import { qualitySnapshot, briefQuality } from './quality.js';
 import { framesFor, hourlyBefore } from './frames.js';
-import { supportDistPct } from './support.js';
+import { supportDistPct, fixedStop } from './support.js';
 import { entryCard } from './entrycard.js';
 import * as live from './live.js';
 import { sync as gitSync } from './gitsync.js';
@@ -154,7 +154,7 @@ function strategyParams() {
   return [
     { k: 'حد دخول قائمة المراقبة', rule: 'درجة الإمكانية', now: `${cfg.watchEnter}+` },
     { k: 'أقصى امتداد عن VWAP', rule: 'بوحدات ATR 5 دقائق', now: `${cfg.extMaxAtr5} ATR` },
-    { k: 'وقف الخسارة', rule: `هيكلي، بين ${cfg.stopAtrMin} و${cfg.stopAtrMax} ATR 5د`, now: 'متغير' },
+    { k: 'وقف الخسارة', rule: cfg.fixedStopPct > 0 ? `ثابت ${cfg.fixedStopPct}% تحت الدخول (الأهداف من حساب البرنامج)` : `هيكلي، بين ${cfg.stopAtrMin} و${cfg.stopAtrMax} ATR 5د`, now: cfg.fixedStopPct > 0 ? 'ثابت' : 'متغير' },
     { k: 'احتمال الهدف 1', rule: 'من بيانات النموذج', now: `≥ ${Math.round(cfg.probMinT1 * 100)}%` },
     { k: 'القيمة المتوقعة', rule: 'بعد العمولة والسبريد', now: `≥ ${cfg.evMin}R` },
     { k: 'الهدف 1 مقابل التكلفة', rule: 'أضعاف العمولة والسبريد', now: `≥ ${cfg.costMult}×` },
@@ -318,7 +318,7 @@ async function runDay(day, sess) {
       signals.upsert(sig); signals.flush();
       log(`signal ${it.sym} ${setup.type} ${accepted ? `ACCEPTED${weak.length ? ` (weak: ${weak.join(',')})` : ''}` : `rejected (${why.join(',')})`}${profile ? ` · profile ${profile}` : ''}`);
       if (accepted) {
-        recs.issue({ it, setup, plan: p, feats: it.feats, quality: qual ? briefQuality(qual) : null, frames, entry, market: rt.mkt, sh: recordOf(it.sym), events: R.events, trackOnly: stateBad });
+        recs.issue({ it, setup, plan: fixedStop(p, cfg.fixedStopPct), feats: it.feats, quality: qual ? briefQuality(qual) : null, frames, entry, market: rt.mkt, sh: recordOf(it.sym), events: R.events, trackOnly: stateBad });
         publishLive(true);
       }
     } catch (e) { warn('onSignal', e); }

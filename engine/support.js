@@ -16,3 +16,10 @@ export function supportDistPct(hourly, day, price) {
   const s = support4h(hourly, day, price);
   return s == null ? null : +(((price - s) / price) * 100).toFixed(2);
 }
+// The same plan with its stop at pct percent under the entry, closer or farther. R stays the program's own distance (the targets and the trailing stop go by it);
+// riskR is what a full stop costs now, and progStop keeps the stop that was worked out.
+export function fixedStop(plan, pct) {
+  if (!(pct > 0) || !plan || !(plan.entry > 0)) return plan;
+  const stop = +(plan.entry * (1 - pct / 100)).toFixed(plan.entry < 1 ? 4 : 2), riskR = +(plan.entry - stop).toFixed(4), z = plan.sizing;
+  return { ...plan, stop, riskR, progStop: plan.stop, rPct: +((riskR / plan.entry) * 100).toFixed(2), ...(plan.atr5 > 0 ? { stopAtr: +(riskR / plan.atr5).toFixed(2) } : {}), ...(z ? { sizing: { ...z, riskUsd: +(z.shares * riskR + z.fees).toFixed(2) } } : {}) };
+}

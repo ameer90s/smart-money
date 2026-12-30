@@ -81,6 +81,10 @@ export const DEFAULTS = {
   // support (90-day lab on '11' trades: under 6% -3.41$/trade, -1.93 / -6.05 by half; 6%+ +0.97$, +0.85 / +1.20).
   // Next: ATR >= 1.4% of price (Tue 22 Dec), relative volume >= 1.3 (Wed 23 Dec).
   minSupportDistPct: Number(process.env.MIN_SUPPORT_DIST ?? 6),
+  // 30 Dec 2026 (user: the program works everything out as usual, but the stop is always 1.5%): applied to the recommendation only, after the signal is
+  // recorded with its own stop, so the conditions, the targets and the learning do not change. 2022-2026 at the quoted prices: same number of trades,
+  // total -10468$ (was -10480$), a losing trade -15.8$ (was -18.2$), worst -79$ (was -116$), winners 33% (was 36%).
+  fixedStopPct: Number(process.env.FIXED_STOP_PCT ?? 1.5), // 0 turns it off
   learnProbFloor: 0.06,        // sanity floors for the learning phase: only the extreme tail is blocked (about the lowest 5%
   learnEvFloor: -1.2,          // of signals by probability and by expected value); the normal gates only log
   stateMinN: 30,               // a setup with at least this many cases in the current market state...
