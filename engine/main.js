@@ -318,7 +318,10 @@ async function runDay(day, sess) {
       signals.upsert(sig); signals.flush();
       log(`signal ${it.sym} ${setup.type} ${accepted ? `ACCEPTED${weak.length ? ` (weak: ${weak.join(',')})` : ''}` : `rejected (${why.join(',')})`}${profile ? ` · profile ${profile}` : ''}`);
       if (accepted) {
-        recs.issue({ it, setup, plan: p, feats: it.feats, quality: qual ? briefQuality(qual) : null, frames, entry, market: rt.mkt, sh: recordOf(it.sym), events: R.events, trackOnly: stateBad });
+        const open = recs.active().find((r) => r.counted !== false);
+        const issued = recs.issue({ it, setup, plan: p, feats: it.feats, quality: qual ? briefQuality(qual) : null, frames, entry, market: rt.mkt, sh: recordOf(it.sym), events: R.events, trackOnly: stateBad });
+        // Passed the conditions but no recommendation came out: the reason goes on the signal for the evening report (nothing else reads it).
+        if (!issued) { sig.notIssued = open ? { why: 'busy', by: open.sym } : { why: stateBad ? 'state' : 'other' }; signals.upsert(sig); signals.flush(); }
         publishLive(true);
       }
     } catch (e) { warn('onSignal', e); }
