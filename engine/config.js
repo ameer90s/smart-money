@@ -60,6 +60,7 @@ export const DEFAULTS = {
   proChasePct: process.env.CHASE_PCT ? Number(process.env.CHASE_PCT) : null, // entry price more than this % above the price when the name entered the watchlist (null = off)
   proChaseAtr: Number(process.env.CHASE_ATR ?? 2),       // ...or more than this many 5-minute ATRs above it
   confirmSec: 20,         // price must hold above the trigger this long
+  dip12: process.env.DIP12 !== '0', // 30 Dec 2026: the separate 12% drop list (engine/dip12.js); DIP12=0 turns it off
   buy04: process.env.BUY04 !== '0', // 30 Dec 2026: the separate 0.4% orders (engine/buy04.js); BUY04=0 turns them off
   timeStopMin: 60,
   // S1.3 — from the walk-forward lab (31 Oct): only the dip setup showed an edge before costs.
