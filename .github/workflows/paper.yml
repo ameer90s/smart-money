@@ -1,13 +1,13 @@
-name: paper-three
+name: paper-klossi
 
-# Only on this branch: a push here adds the finished sessions to the silent record on paper-three. No alert, nothing in the app, nothing on main or data.
+# Only on this branch: a push here adds the finished sessions to the silent record on paper-klossi. No alert, nothing in the app, nothing on main or data.
 on:
   push:
-    branches: [exp/three-paper]
+    branches: [exp/klossi-paper]
 permissions:
   contents: write
 concurrency:
-  group: smart-money-paper-three
+  group: smart-money-paper-klossi
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -18,11 +18,11 @@ jobs:
         with:
           node-version: 22
       - run: git clone -q --depth 1 --branch data "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
-      - run: node test/paperlist.js && node tools/paper.mjs three
+      - run: node test/paperlist.js && node tools/paper.mjs klossi
         env:
           ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
           ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
           ALPACA_PER_MIN: '60'
           CHECK: '2026-12-21,2026-12-22,2026-12-23,2026-12-24,2026-12-28,2026-12-29'
       - run: |
-          cd out && git init -q -b paper-three && git add -A && git -c user.name=smart-money-bot -c user.email=smart-money-bot@users.noreply.github.com commit -qm "paper record of three [skip ci] [vercel skip]" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" paper-three
+          cd out && git init -q -b paper-klossi && git add -A && git -c user.name=smart-money-bot -c user.email=smart-money-bot@users.noreply.github.com commit -qm "paper record of klossi [skip ci] [vercel skip]" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" paper-klossi
