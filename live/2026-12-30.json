@@ -3,7 +3,7 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-30T11:45:41.538Z",
- "loops": 138,
+ "loops": 144,
  "seen": {
   "CYPH|ORB15": 1798641900000,
   "BB|ORB15": 1798641900000,
@@ -21,7 +21,9 @@
   "RSKD|EMAX": 1798644300000,
   "CYPH|EMAX": 1798644840000,
   "ABT|EMAX": 1798646460000,
-  "TENB|EMAX": 1798648260000
+  "TENB|EMAX": 1798648260000,
+  "ARQQ|EMAX": 1798649580000,
+  "FSLY|EMAX": 1798649580000
  },
  "trades": [
   {
@@ -427,10 +429,48 @@
    "why": [
     "atr"
    ]
+  },
+  {
+   "sym": "ARQQ",
+   "ty": "EMAX",
+   "et": 11.88,
+   "fa": 1798649580000,
+   "seenAt": 1798649642817,
+   "lagMin": 1,
+   "e": 22.57,
+   "R": 0.442,
+   "sp": 0.02,
+   "a5": 0.5455,
+   "atrPct": 2.42,
+   "dS": 16.44,
+   "fails": [],
+   "why": [
+    "price"
+   ]
+  },
+  {
+   "sym": "FSLY",
+   "ty": "EMAX",
+   "et": 11.88,
+   "fa": 1798649580000,
+   "seenAt": 1798649642817,
+   "lagMin": 1,
+   "e": 21.97,
+   "R": 0.197,
+   "sp": 0.02,
+   "a5": 0.199,
+   "atrPct": 0.91,
+   "dS": 8.51,
+   "fails": [],
+   "why": [
+    "price",
+    "support",
+    "atr"
+   ]
   }
  ],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-30T16:53:04.269Z",
+ "lastLoopAt": "2026-12-30T16:59:04.225Z",
  "lastLoopSec": 1
 }
