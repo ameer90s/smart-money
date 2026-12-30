@@ -16,3 +16,9 @@ export function supportDistPct(hourly, day, price) {
   const s = support4h(hourly, day, price);
   return s == null ? null : +(((price - s) / price) * 100).toFixed(2);
 }
+// The stop costs more than maxUsd dollars on a trade of `cap` dollars (0 or unset: never). A plan without a usable entry or stop distance is refused.
+export function farStop(plan, maxUsd, cap = 1000) {
+  if (!(maxUsd > 0)) return false;
+  if (!plan || !(plan.entry > 0) || !(plan.R > 0)) return true;
+  return (plan.R / plan.entry) * cap > maxUsd + 1e-6;
+}

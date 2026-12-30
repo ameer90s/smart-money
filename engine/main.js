@@ -29,7 +29,7 @@ import { finnhub } from './finnhub.js';
 import * as model from './model.js';
 import { qualitySnapshot, briefQuality } from './quality.js';
 import { framesFor, hourlyBefore } from './frames.js';
-import { supportDistPct } from './support.js';
+import { supportDistPct, farStop } from './support.js';
 import { entryCard } from './entrycard.js';
 import * as live from './live.js';
 import { sync as gitSync } from './gitsync.js';
@@ -310,8 +310,9 @@ async function runDay(day, sess) {
       if (cfg.minSupportDistPct && sup4h != null && sup4h < cfg.minSupportDistPct) why.push('support4h');
       let entry = null;
       try { entry = entryCard(it.ctx, setup, { price: it.last, armedAt, now: t, watchedAt: it.addedAt || null }); } catch (e) { warn('entryCard', e); }
-      const accepted = why.every((w) => SOFT.has(w));
       buy04.signal({ sym: it.sym, name: it.name, setup: setup.type, plan: { entry: p.entry, R: p.R }, why: [...why], soft: SOFT, t }).then((o) => o && publishLive(true)).catch(() => {}); // not awaited: it cannot delay or change what follows
+      if (farStop(p, cfg.maxStopUsd)) why.push('farStop'); // after buy04: that list has its own 10$ stop and keeps its signals
+      const accepted = why.every((w) => SOFT.has(w));
       const weak = why.filter((w) => SOFT.has(w));
       const profile = matchProfile(cfg, { setup: setup.type, plan: p, minAfterOpen: it.ctx.minAfterOpen, feats: it.feats, regime });
       const sig = { id: `${day}-${it.sym}-${setup.type}-${t}`, day, sym: it.sym, setup: setup.type, predEv: simpleEv({ setup: setup.type, minAfterOpen: it.ctx.minAfterOpen, ext: setup.ext, chg: it.feats && it.feats.chg }), label: setup.label, firedAt: t, firedNy: ny(t).hm, plan: p, accepted, why, score: it.score, minAfterOpen: it.ctx.minAfterOpen, regime, state: mstate, ...(se.n ? { stateEv: se.ev, stateN: se.n } : {}), ...(stateBad ? { stateBad: true } : {}), ...(tuned ? { tuned: tuned.id } : {}), ...(dyn ? { dyn: dyn.id } : {}), ...(extCap ? { extCap: extCap.id } : {}), ...(conf ? { conf: conf.id } : {}), feats: it.feats, ...(qual ? { quality: briefQuality(qual) } : {}), ...(frames ? { frames } : {}), ...(sup4h != null ? { sup4h } : {}), ...(entry ? { entry } : {}), pro: { pass: pro.pass, fails: pro.fails }, ...(pro.chase ? { chase: pro.chase } : {}), version: VERSION, ...(weak.length ? { weak } : {}), ...(pausedByUser ? { pausedByUser: true } : {}), ...(profile ? { profile } : {}) };
