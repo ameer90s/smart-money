@@ -1,1 +1,1 @@
-for x in 2026-11-10:MUX:14 2026-11-06:MCHP:14 2026-10-06:PCVX:13; do IFS=: read d t h <<< "$x"; cp -r data data-$d; (DATA_DIR=data-$d SIM_START="${d}T${h}:34:50Z" SIM_SPEED=12 timeout 2300 node tools/look.mjs $d $t > $d.txt 2>&1; echo done $d) & done; wait; cat 2026-*.txt | tee look.json
+node tools/sp.mjs

@@ -1,0 +1,4 @@
+import fs from 'node:fs'; import { execSync } from 'node:child_process'; import { alpaca } from '../engine/alpaca.js'; import { medianSpread } from '../engine/buy04.js';
+const J = JSON.parse(fs.readFileSync('data/days/2026-12-30/signals.json')), o = [];
+for (const s of J.filter((x) => x.accepted)) { const q = (await alpaca.quotes(s.sym, new Date(s.firedAt - 120000).toISOString(), new Date(s.firedAt).toISOString(), 'sip')).filter((x) => x.ap > x.bp && x.bp > 0), l = q[q.length - 1]; const a = (await alpaca.quotes(s.sym, new Date(s.firedAt + 10000).toISOString(), new Date(s.firedAt + 40000).toISOString(), 'sip')).find((x) => x.ap > x.bp && x.bp > 0); o.push({ sym: s.sym, ny: s.firedNy, entry: s.plan.entry, stop: s.plan.stop, med: medianSpread(q), last: l && +(100 * (l.ap / l.bp - 1)).toFixed(3), buy10s: a && a.ap }); }
+fs.writeFileSync('look.json', JSON.stringify(o)); console.log(JSON.stringify(o));
