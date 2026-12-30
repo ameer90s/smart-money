@@ -20,3 +20,6 @@ export function supportDistPct(hourly, day, price) {
 export function farStop(plan, maxPct) {
   return !!(maxPct > 0 && plan && plan.entry > 0 && plan.R > 0 && (plan.R / plan.entry) * 100 > maxPct + 1e-9);
 }
+
+// ORB15 and EMAX: the quoted spread is more than maxPct of the price (30 Dec). Unknown spread: not judged here, the planner's own check does.
+export const wideSpread = (type, plan, maxPct) => !!(maxPct && (type === 'ORB15' || type === 'EMAX') && plan && plan.spread > 0 && plan.entry > 0 && (100 * plan.spread) / plan.entry > maxPct + 1e-9);

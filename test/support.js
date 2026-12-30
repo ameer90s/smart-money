@@ -14,4 +14,9 @@ assert.equal(farStop({ entry: 100, R: 3.01 }, 3), true);
 assert.equal(farStop({ entry: 20, R: 0.4 }, 3), false);
 assert.equal(farStop({ entry: 100, R: 9 }, 0), false);
 assert.equal(farStop(null, 3), false);
+{
+  const { wideSpread } = await import('../engine/support.js'); const P = (spread) => ({ entry: 50, spread });
+  assert.equal(DEFAULTS.tightSpreadPct, 0.15); assert.equal(wideSpread('ORB15', P(0.08), 0.15), true); assert.equal(wideSpread('EMAX', P(0.075), 0.15), false);
+  assert.equal(wideSpread('DIP', P(0.5), 0.15), false); assert.equal(wideSpread('ORB15', P(null), 0.15), false); assert.equal(wideSpread('ORB15', P(1), 0), false);
+}
 console.log('support checks passed');

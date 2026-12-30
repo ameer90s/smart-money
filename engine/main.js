@@ -29,7 +29,7 @@ import { finnhub } from './finnhub.js';
 import * as model from './model.js';
 import { qualitySnapshot, briefQuality } from './quality.js';
 import { framesFor, hourlyBefore } from './frames.js';
-import { supportDistPct, farStop } from './support.js';
+import { supportDistPct, farStop, wideSpread } from './support.js';
 import { entryCard } from './entrycard.js';
 import * as live from './live.js';
 import { sync as gitSync } from './gitsync.js';
@@ -303,6 +303,7 @@ async function runDay(day, sess) {
       try { sup4h = supportDistPct(await hourlyBefore(it.sym, day), day, p.entry); } catch (e) { warn('support4h', e); }
       if (cfg.minSupportDistPct && sup4h != null && sup4h < cfg.minSupportDistPct) why.push('support4h');
       if (farStop(p, cfg.maxStopPct)) why.push('farStop');
+      if (wideSpread(setup.type, p, cfg.tightSpreadPct)) why.push('wideSpread');
       let entry = null;
       try { entry = entryCard(it.ctx, setup, { price: it.last, armedAt, now: t, watchedAt: it.addedAt || null }); } catch (e) { warn('entryCard', e); }
       const accepted = why.every((w) => SOFT.has(w));

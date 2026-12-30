@@ -44,6 +44,9 @@ export const DEFAULTS = {
   // A penny spread on a low-priced stock is a big percent but a tiny part of the risk; of 14 live signals the gate rejected, the 4 that
   // failed only the percent rule all ran (+0.29 to +2.74R) while those that failed the R rule were mostly losers. Percent keeps only an extreme guard.
   spreadGuardPct: 0.5,
+  // 30 Dec 2026: ORB15 and EMAX also need a spread of at most 0.15% of the price. Their signals of Feb 2024 - Dec 2026 at the quoted prices, with the
+  // live exit plan, 1000$ a trade after commission: -8822$ (2925 trades) as it was, -4491$ (2107) with the 3% stop limit, -1874$ (1265) with both. 0 turns it off.
+  tightSpreadPct: Number(process.env.TIGHT_SPREAD_PCT ?? 0.15),
   // 1 Dec 2026: Pro Scalper rule set, recorded on every signal as sig.pro ({ pass, fails }) and sig.chase (move since the
   // name entered the watchlist). Shadow only (proScalperGate false): it never blocks; set true to make it a hard gate.
   proScalperGate: false,
