@@ -5,6 +5,7 @@
 // The rule was picked after seeing those years, so the live record is its real test.
 // 28 Dec 2026 (user): only when the stock trades with a tight spread. With the bid and ask of those days the rule as first built turned
 // $1000 into about $900 (102 trades); with a spread of at most 0.40% in the 30 seconds before the touch it made 48 trades, 42 winners, $1713.
+// On the Shariah list as cut on 19 Dec (16 of the stocks it traded are out): 41 trades, 34 winners, $1000 to $1375 (2024 +81, 2025 +227, 2026 +11).
 // The entry is the ask.
 // 30 Dec 2026 (user: publish it on its own): a third, separate list of recommendations. Its trades live in days/<day>/dip12recs.json, on their own account
 // of 1000$ that profits and losses stay in. The program's recommendations, limits, results and learning do not see it, nor does the 0.4% list, and it does not see them.
@@ -30,7 +31,7 @@ export const RULE = {
   lateMs: 150000,      // a touch found later than this (e.g. after a restart) is only logged
   minCash: 60, maxSpread: 0.40, spreadSec: 30, // median bid-ask spread (% of the ask) of the seconds before the touch
   pollMs: 5000, maxNear: 4,
-  hist: { n: 48, wins: 42, avgUsd: 11.1, avgWin: 18, avgLoss: -37.4, stops: 0 },
+  hist: { n: 41, wins: 34, avgUsd: 7.8, avgWin: 18, avgLoss: -41.9, stops: 0 }, // on today's Shariah list (19 Dec)
 };
 
 // The pool: opening volume (first five minutes) against the usual, as in the lab.
@@ -110,20 +111,20 @@ export class Book {
     this.send({ title: `🟧 هبوط 12% · اشترِ ${sym}`, message: `قائمة منفصلة عن توصيات البرنامج\nدخول ${fmt(plan.entry)} (لا تشترِ فوق ${fmt(plan.maxBuy)})\nالهدف ${fmt(plan.targets[0].price)} بيع كامل (+${RULE.target}%)\nوقف الطوارئ ${fmt(plan.stop)} (−${RULE.stop}%)\nإذا ما وصل: البيع ${uae(this.flatMs)}`, priority: 5, tags: ['large_orange_square'] });
     return rec;
   }
-  closeRec(r, p, why, t) {
+  closeRec(r, p, why, t, what) {
     const S = r.plan.sizing, net = +(S.shares * (p - r.plan.entry) - S.fees).toFixed(2);
     Object.assign(r, { status: 'closed', closedAt: t, exit: +p.toFixed(4), exitReason: why, result: { net } });
     r.timeline.push({ t, what: why, note: `الصافي ${money(net)}` }); this.col.upsert(r); this.flush();
-    this.send({ title: `🟧 ${r.sym}: ${why}`, message: `بيع ${fmt(p)} · الصافي ${money(net)}`, priority: 5, tags: [net >= 0 ? 'white_check_mark' : 'x'] });
+    this.send({ title: `🟧 ${r.sym}: ${why}، ${what}`, message: `بيع ${fmt(p)} · الصافي ${money(net)}`, priority: 5, tags: [net >= 0 ? 'white_check_mark' : 'x'] });
   }
   onPrice(sym, p, t) {
     for (const r of this.active().filter((x) => x.sym === sym)) {
       r.last = p; r.maxP = Math.max(r.maxP, p); r.minP = Math.min(r.minP, p); this.col.dirty = true;
-      if (p <= r.plan.stop) this.closeRec(r, r.plan.stop, 'ضرب وقف الطوارئ', t);
-      else if (p >= r.plan.targets[0].price) this.closeRec(r, r.plan.targets[0].price, 'وصل الهدف، بِع الكل', t);
+      if (p <= r.plan.stop) this.closeRec(r, r.plan.stop, 'ضرب وقف الطوارئ', t, 'اطلع');
+      else if (p >= r.plan.targets[0].price) this.closeRec(r, r.plan.targets[0].price, 'وصل الهدف', t, 'بِع الكل');
     }
   }
-  flatten(t = now()) { for (const r of this.active()) this.closeRec(r, r.last, 'آخر الجلسة، بِع الحين', t); }
+  flatten(t = now()) { for (const r of this.active()) this.closeRec(r, r.last, 'آخر الجلسة', t, 'بِع الحين'); }
 }
 
 // How many DROP12 recommendations this NY week already has (from the saved day files plus today's).
