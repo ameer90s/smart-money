@@ -3,7 +3,7 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-30T11:45:41.538Z",
- "loops": 126,
+ "loops": 132,
  "seen": {
   "CYPH|ORB15": 1798641900000,
   "BB|ORB15": 1798641900000,
@@ -431,6 +431,6 @@
  ],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-30T16:41:04.279Z",
- "lastLoopSec": 2
+ "lastLoopAt": "2026-12-30T16:47:04.217Z",
+ "lastLoopSec": 1
 }
