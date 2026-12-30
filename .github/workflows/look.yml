@@ -14,10 +14,10 @@ jobs:
         with:
           node-version: 22
       - run: git clone -q --depth 1 --branch data "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
-      - run: for d in 2026-12-23 2026-11-10 2026-12-28 2026-12-29; do cp -r data data-$d; (DATA_DIR=data-$d SIM_START="${d}T14:34:00Z" SIM_SPEED=40 timeout 1500 node tools/look.mjs $d > $d.txt 2>&1; echo done $d) & done; wait; cat 2026-*.txt; cat 2026-*.txt > look.json
+      - run: for d in 2026-12-23 2026-11-10; do cp -r data data-$d; (DATA_DIR=data-$d SIM_START="${d}T14:34:50Z" SIM_SPEED=10 timeout 2300 node tools/look.mjs $d > $d.txt 2>&1; echo done $d) & done; wait; cat 2026-*.txt; cat 2026-*.txt > look.json
         env:
           ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
           ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
-          ALPACA_PER_MIN: '200'
+          ALPACA_PER_MIN: '500'
       - run: |
           mkdir out && cp look.json out/ && cd out && git init -q -b look-out && git add -A && git -c user.name=b -c user.email=b@users.noreply.github.com commit -qm "look [skip ci] [vercel skip]" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" look-out
