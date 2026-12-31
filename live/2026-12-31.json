@@ -3,7 +3,7 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-31T11:45:38.265Z",
- "loops": 138,
+ "loops": 144,
  "seen": {
   "IE|ORB15": 1798728840000,
   "SILC|EMAX": 1798729020000,
@@ -16,7 +16,8 @@
   "BB|EMAX": 1798729920000,
   "ASM|ORB15": 1798730340000,
   "BB|ORB15": 1798732620000,
-  "TGB|EMAX": 1798735500000
+  "TGB|EMAX": 1798735500000,
+  "IE|EMAX": 1798736100000
  },
  "trades": [
   {
@@ -324,10 +325,32 @@
     "price",
     "atr"
    ]
+  },
+  {
+   "sym": "IE",
+   "ty": "EMAX",
+   "et": 11.92,
+   "fa": 1798736100000,
+   "seenAt": 1798736163854,
+   "lagMin": 1.1,
+   "e": 6.26,
+   "R": 0.042,
+   "sp": 0.01,
+   "a5": 0.0835,
+   "atrPct": 1.33,
+   "dS": 11.98,
+   "fails": [
+    "spread"
+   ],
+   "why": [
+    "fails",
+    "price",
+    "atr"
+   ]
   }
  ],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-31T16:53:05.093Z",
+ "lastLoopAt": "2026-12-31T16:59:05.061Z",
  "lastLoopSec": 1
 }
