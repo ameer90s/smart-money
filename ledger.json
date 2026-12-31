@@ -268,6 +268,68 @@
     "stop15t3": -17.45
    },
    "day": "2026-12-30"
+  },
+  {
+   "sym": "FCX",
+   "ty": "EMAX",
+   "et": 10.07,
+   "fa": 1798729440000,
+   "seenAt": 1798729500945,
+   "lagMin": 1,
+   "e": 56.96,
+   "R": 0.745,
+   "sp": 0.02,
+   "a5": 1.4903,
+   "atrPct": 2.62,
+   "dS": 11.52,
+   "fails": [],
+   "livePrice": 56.97,
+   "real": {
+    "entered": true,
+    "entry": 56.97,
+    "maxBuy": 57.109,
+    "x": {
+     "pct": -0.961,
+     "hit": 0,
+     "stopped": false,
+     "closes": 1,
+     "reason": "timestop",
+     "r1": false,
+     "stop1": true
+    },
+    "usd": -11.96,
+    "cmp": {
+     "step": -15.69,
+     "labProgram": -11.96,
+     "user": -11.68,
+     "full15": -15.69,
+     "stop15t3": -17.35
+    }
+   },
+   "stopPrice": 56.21,
+   "targets": [
+    58.21,
+    60,
+    61.12
+   ],
+   "x": {
+    "pct": -0.798,
+    "hit": 0,
+    "stopped": false,
+    "closes": 1,
+    "reason": "timestop",
+    "r1": false,
+    "stop1": true
+   },
+   "usd": -10.33,
+   "cmp": {
+    "step": -15.52,
+    "labProgram": -10.33,
+    "user": -11.68,
+    "full15": -15.52,
+    "stop15t3": -17.35
+   },
+   "day": "2026-12-31"
   }
  ],
  "replay": [
