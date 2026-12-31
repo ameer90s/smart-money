@@ -52,7 +52,7 @@ export async function follow(sym, x, z, min, flat, quote) {
     const t = ms(b.t); if (t + 60000 <= x.boughtAt || t >= flat || !live()) continue;
     if (t >= x.boughtAt) best = Math.max(best, b.h / buy - 1);
     const hs = Math.max(...Object.values(L).filter((p) => !p.sell).map((p) => p.stop)), next = L.plan.armed || L.plan.sell ? up5 : up1; // quotes are read only in the minutes where something can happen
-    if (b.l > hs * 1.006 && b.h < next * 0.998) continue;
+    if (b.l > hs * 1.003 && b.h < next * 0.998) continue;
     for (const q of (await quote(sym, Math.max(t, x.boughtAt), Math.min(t + 60000, flat))).filter((q) => fine(q) && pct(q) <= 1)) {
       for (const [k, p] of Object.entries(L)) { if (p.sell) continue; const T = ms(q.t);
         if (q.bp <= p.stop) { out(p, q.bp, T, p.armed ? 'even' : 'stop'); continue; }
@@ -70,7 +70,7 @@ export async function squeezeDay(day, symbols, dailyOf, api, { close = '16:00', 
   const five = await api.bars(Object.keys(know), { timeframe: '5Min', start: isoNy(day, '04:00'), end: isoNy(day, '09:24'), feed: 'sip' }), recs = [], quote = (s, a, b) => (b <= a ? [] : api.quotes(s, at(a), at(b), 'sip'));
   for (const s of Object.keys(know).sort()) {
     const k = know[s], z = shape(five[s] || [], day, k.range); if (!z) continue; const r = { sym: s, wanted: wanted(k), upper: +z.hi.toFixed(4), lower: +z.lo.toFixed(4), stop: +(z.lo * (1 - R.under)).toFixed(4), width: z.width, yesterday: +(k.move * 100).toFixed(2), far: +(k.far * 100).toFixed(1) }; recs.push(r);
-    r.ref = (five[s] || []).slice(-1)[0].c; const min = (await api.bars([s], { timeframe: '1Min', start: isoNy(day, '09:30'), end: at(flat), feed: 'sip' }))[s] || [], x = await entry(s, day, z, min, quote);
+    r.ref = (five[s] || []).slice(-1)[0].c; if (!r.wanted) { r.skip = 'day condition'; continue; } const min = (await api.bars([s], { timeframe: '1Min', start: isoNy(day, '09:30'), end: at(flat), feed: 'sip' }))[s] || [], x = await entry(s, day, z, min, quote);
     if (x.skip) { r.skip = x.skip; continue; } const f = await follow(s, x, z, min, flat, quote); if (!f) { r.skip = 'no close quote'; continue; } Object.assign(r, x, f);
   }
   return { day, recs };

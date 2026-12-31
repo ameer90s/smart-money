@@ -23,6 +23,6 @@ jobs:
           ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
           ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
           ALPACA_PER_MIN: '60'
-          CHECK: '2026-11-10..2026-12-30'
+          CHECK: '2026-12-10..2026-12-30'
       - run: |
           cd out && git init -q -b paper-squeeze && git add -A && git -c user.name=smart-money-bot -c user.email=smart-money-bot@users.noreply.github.com commit -qm "paper record of the squeeze [skip ci] [vercel skip]" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" paper-squeeze
