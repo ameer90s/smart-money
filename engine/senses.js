@@ -7,7 +7,7 @@ export async function runSenses() {
     const q = k++, [d, L] = req[q], S = [...new Set(L.map((x) => x[1]))].sort(), O = Date.parse(isoNy(d, '09:30')), close = fallbackSession(d)?.close || '16:00', E = Date.parse(isoNy(d, close)) - 300000;
     try {
       const news = [], bars = {}, qx = {}; let tk;
-      do { const r = await get('/v1beta1/news', { symbols: S.join(','), start: at(O - 86400000), end: at(O + 12600000), limit: '50', sort: 'asc', include_content: 'false', ...(tk ? { page_token: tk } : {}) }); news.push(...(r.news || [])); tk = r.next_page_token; } while (tk);
+      do { const r = await get('/v1beta1/news', { symbols: S.join(','), start: at(O - 86400000), end: at(O + 12600000), limit: '50', sort: 'asc', include_content: 'false', ...(tk ? { page_token: tk } : {}) }); if (only && !tk) log(`news ${d} ${S.join(',')} ${JSON.stringify(r).slice(0, 700)}`); news.push(...(r.news || [])); tk = r.next_page_token; } while (tk);
       do { const r = await get('/v2/stocks/bars', { symbols: S.join(','), timeframe: '1Min', start: at(O), end: at(E - 60000), feed: 'sip', adjustment: 'raw', limit: '10000', ...(tk ? { page_token: tk } : {}) }); for (const s in r.bars || {}) (bars[s] = bars[s] || []).push(...r.bars[s]); tk = r.next_page_token; } while (tk);
       for (const s of S) { const z = await get(`/v2/stocks/${encodeURIComponent(s)}/quotes`, { start: at(E - 120000), end: at(E), feed: 'sip', limit: '50', sort: 'desc' }), e = (z.quotes || []).find(ok); qx[s] = e ? [e.bp, e.ap] : null; path[d + ' ' + s] = (bars[s] || []).map((b) => [Math.round((Date.parse(b.t) - O) / 60000), b.o, b.h, b.l, b.c]); }
       for (const [m, s] of L) {
