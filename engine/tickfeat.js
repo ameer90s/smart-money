@@ -19,7 +19,7 @@ export async function get(path, q) {
     await slot();
     try {
       const r = await fetch(`${ENV.alpacaData}${path}?${new URLSearchParams(q)}`, { headers: H, signal: AbortSignal.timeout(30000) });
-      const lim = +r.headers.get('x-ratelimit-limit'); if (lim) perMin = Math.max(150, Math.min(6000, Math.floor(lim * 0.7)));
+      const lim = +r.headers.get('x-ratelimit-limit'); if (lim) perMin = Math.max(150, Math.min(6000, Math.floor(lim * 0.25)));
       if (r.status === 429 || r.status >= 500) { await sleep(3000 * (i + 1)); continue; }
       if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 120)}`);
       return await r.json();
