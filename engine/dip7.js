@@ -13,10 +13,10 @@ function publish(files) {
   const url = execFileSync('git', ['remote', 'get-url', 'origin'], { cwd: ENV.dataDir }).toString().trim();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'out-'));
   const g = (args) => execFileSync('git', ['-c', 'user.name=smart-money-bot', '-c', 'user.email=smart-money-bot@users.noreply.github.com', ...args], { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'] });
-  g(['init', '-q', '-b', 'research-out']);
+  g(['init', '-q', '-b', 'research-y20']);
   for (const [name, buf] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), buf);
   g(['add', '-A']); g(['commit', '-q', '-m', 'research output [skip ci] [vercel skip]']);
-  g(['push', '-q', '-f', url, 'research-out']);
+  g(['push', '-q', '-f', url, 'research-y20']);
 }
 export async function runDip7() {
   const ev = JSON.parse(fs.readFileSync(new URL('./ev7.json', import.meta.url), 'utf8')), out = {}, sp = []; let k = 0;
