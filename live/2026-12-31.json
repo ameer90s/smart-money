@@ -3,13 +3,16 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-31T11:45:38.265Z",
- "loops": 30,
+ "loops": 36,
  "seen": {
   "IE|ORB15": 1798728840000,
   "SILC|EMAX": 1798729020000,
   "SILC|ORB15": 1798729080000,
   "FCX|EMAX": 1798729440000,
-  "HBM|EMAX": 1798729440000
+  "HBM|EMAX": 1798729440000,
+  "ASM|EMAX": 1798729560000,
+  "TGB|ORB15": 1798729620000,
+  "CRML|ORB15": 1798729800000
  },
  "trades": [
   {
@@ -180,10 +183,69 @@
     "price",
     "support"
    ]
+  },
+  {
+   "sym": "ASM",
+   "ty": "EMAX",
+   "et": 10.1,
+   "fa": 1798729560000,
+   "seenAt": 1798729621009,
+   "lagMin": 1,
+   "e": 3.94,
+   "R": 0.05,
+   "sp": 0.01,
+   "a5": 0.0953,
+   "atrPct": 2.42,
+   "dS": 2.88,
+   "fails": [
+    "spread"
+   ],
+   "why": [
+    "fails",
+    "price",
+    "support"
+   ]
+  },
+  {
+   "sym": "TGB",
+   "ty": "ORB15",
+   "et": 10.12,
+   "fa": 1798729620000,
+   "seenAt": 1798729681052,
+   "lagMin": 1,
+   "e": 7.26,
+   "R": 0.18,
+   "sp": 0.01,
+   "a5": 0.3101,
+   "atrPct": 4.27,
+   "dS": 15.43,
+   "fails": [],
+   "why": [
+    "price"
+   ]
+  },
+  {
+   "sym": "CRML",
+   "ty": "ORB15",
+   "et": 10.17,
+   "fa": 1798729800000,
+   "seenAt": 1798729861129,
+   "lagMin": 1,
+   "e": 3.88,
+   "R": 0.187,
+   "sp": 0.01,
+   "a5": 0.1943,
+   "atrPct": 5.01,
+   "dS": 9.54,
+   "fails": [],
+   "why": [
+    "price",
+    "support"
+   ]
   }
  ],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-31T15:05:01.892Z",
+ "lastLoopAt": "2026-12-31T15:11:01.761Z",
  "lastLoopSec": 1
 }
