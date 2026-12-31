@@ -3,7 +3,7 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-31T11:45:38.265Z",
- "loops": 72,
+ "loops": 78,
  "seen": {
   "IE|ORB15": 1798728840000,
   "SILC|EMAX": 1798729020000,
@@ -285,6 +285,6 @@
  ],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-31T15:47:02.867Z",
+ "lastLoopAt": "2026-12-31T15:53:03.075Z",
  "lastLoopSec": 1
 }
