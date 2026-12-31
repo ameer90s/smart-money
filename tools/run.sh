@@ -1,1 +1,1 @@
-node tools/sq.mjs
+node tools/nw.mjs

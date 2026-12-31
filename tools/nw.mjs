@@ -1,3 +1,10 @@
-import fs from 'node:fs'; import { alpaca as A } from '../engine/alpaca.js'; const o = {};
-for (const [d, s, f, u] of [['28', 'DRTS', '2026-12-24', '2026-12-28T14:50'], ['29', 'CRML', '2026-12-26', '2026-12-29T14:55'], ['30', 'ARQQ', '2026-12-28', '2026-12-30T14:46'], ['30', 'AVPT', '2026-12-28', '2026-12-30T15:02']]) { const r = await A.news([s], f + 'T00:00:00Z', 50); o[s] = (r.news || r).filter((n) => n.created_at < u + '|').map((n) => [n.created_at, n.headline, n.symbols.length]); }
-fs.writeFileSync('look.json', JSON.stringify(o));
+import { get } from '../engine/tickfeat.js';
+import fs from 'node:fs';
+const o = [], t = async (n, q) => { try { const r = await get('/v1beta1/news', q); const l = `${n}: ${(r.news || []).length} ${(r.news || [])[0]?.created_at || ''} ${(r.news || [])[0]?.headline?.slice(0, 50) || ''}`; o.push(l); console.log(l); } catch (e) { o.push(n + ' ERR ' + e.message); console.log(n, 'ERR', e.message); } };
+await t('NVDA dec27-24 asc', { symbols: 'NVDA', start: '2024-12-26T14:30:00Z', end: '2024-12-27T18:00:00Z', limit: '50', sort: 'asc' });
+await t('NVDA month', { symbols: 'NVDA', start: '2024-12-01T00:00:00Z', end: '2024-12-31T00:00:00Z', limit: '50' });
+await t('no symbol dec27-24', { start: '2024-12-26T14:30:00Z', end: '2024-12-27T18:00:00Z', limit: '50' });
+await t('NVDA latest', { symbols: 'NVDA', limit: '50' });
+await t('latest', { limit: '10' });
+await t('NVDA june 2021', { symbols: 'NVDA', start: '2021-06-01T00:00:00Z', end: '2021-06-10T00:00:00Z', limit: '50' });
+fs.writeFileSync('look.json', JSON.stringify(o)); process.exit(0);
