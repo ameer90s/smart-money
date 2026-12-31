@@ -1,1 +1,1 @@
-node tools/dd.mjs
+node tools/cy.mjs
