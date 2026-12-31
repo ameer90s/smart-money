@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import zlib from 'node:zlib'; import { get } from './tickfeat.js'; import { isoNy, fallbackSession } from './clock.js'; import { log, warn } from './log.js';
 const at = (t) => new Date(t).toISOString(), ok = (q) => q.bp > 0 && q.ap > q.bp && q.ap / q.bp < 1.1, bad_ = new Set(['Z', 'U', '4', 'W', 'B', '7', 'V', 'C', 'N', 'R', 'H', 'P', 'G']), med = (a) => (a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : null);
 export async function runSenses() {
-  const only = 6, all = JSON.parse(fs.readFileSync(new URL('./senses.json', import.meta.url), 'utf8')), req = only ? all.filter((_, i) => i % Math.floor(all.length / only) === 0).slice(0, only) : all, t0 = Date.now(), out = [], path = {}; let k = 0, bad = 0;
+  const only = 0, all = JSON.parse(fs.readFileSync(new URL('./senses.json', import.meta.url), 'utf8')), req = only ? all.filter((_, i) => i % Math.floor(all.length / only) === 0).slice(0, only) : all, t0 = Date.now(), out = [], path = {}; let k = 0, bad = 0;
   await Promise.all(Array.from({ length: 10 }, async () => { while (k < req.length && Date.now() - t0 < 200 * 60000) {
     const q = k++, [d, L] = req[q], S = [...new Set(L.map((x) => x[1]))].sort(), O = Date.parse(isoNy(d, '09:30')), close = fallbackSession(d)?.close || '16:00', E = Date.parse(isoNy(d, close)) - 300000;
     try {
