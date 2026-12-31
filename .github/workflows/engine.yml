@@ -28,7 +28,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: smart-money-engine${{ github.event.inputs.mode == 'lab' && '-lab' || '' }}
+  group: smart-money-engine${{ github.event.inputs.mode == 'lab' && '-lab-y19' || '' }}
   cancel-in-progress: false
 
 jobs:
@@ -69,6 +69,7 @@ jobs:
           REPORT_DAY: ${{ github.event.inputs.report_day }}
           APP_URL: ${{ vars.APP_URL }}
           DATA_DIR: data
+          ALPACA_PER_MIN: '900'
           GIT_SYNC: '1'
           RUNNER_NAME: github-actions
           REASON_FILE: /tmp/engine_reason

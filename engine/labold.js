@@ -671,7 +671,7 @@ export async function runLab(universe, cfg, { days = 90, testDays = 30, budgetMs
   const list = tradable(universe, false);
   const syms = list.map((x) => x.s);
   const advOf = Object.fromEntries(list.map((x) => [x.s, x.adv]));
-  const today = '2022-12-31'; // 26 Dec: older sessions never used before, as an unseen test (ends 2026-04-10)
+  const today = '2019-12-31'; // 26 Dec: older sessions never used before, as an unseen test (ends 2026-04-10)
   const cal = await alpaca.calendar(addDays(today, -Math.ceil(days * 1.6) - 7), addDays(today, -1));
   const sessions = cal.filter((c) => c.date < today).slice(-days);
   const testSet = new Set(sessions.slice(-testDays).map((c) => c.date));
