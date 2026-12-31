@@ -4,7 +4,7 @@ export async function runVw() {
   const { s: S, r: req } = JSON.parse(fs.readFileSync(new URL('./vreq.json', import.meta.url), 'utf8')), t0 = Date.now(), files = {}, parts = {}; let k = 0, bad = 0, n = 0;
   const B = 144, W = 2 + 2 + B * 5;   // int16: day, stock, price scale (float32), then o h l c in 1/10000 of the reference and log volume
   await Promise.all(Array.from({ length: 12 }, async () => {
-    while (k < req.length && Date.now() - t0 < 85 * 60000) {
+    while (k < req.length && Date.now() - t0 < 150 * 60000) {
       const q = k++, [d, ix] = req[q], T = Date.parse(isoNy(d, '04:00')), got = {};
       try {
         for (let j = 0; j < ix.length; j += 80) { const g = ix.slice(j, j + 80); let token;
