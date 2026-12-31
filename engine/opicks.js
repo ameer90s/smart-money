@@ -1,6 +1,6 @@
 // Research (31 Dec): minute prices of the whole session and the real bid and ask at the open for the picks of the opening model.
 import fs from 'node:fs'; import zlib from 'node:zlib'; import { get } from './tickfeat.js'; import { isoNy } from './clock.js'; import { log, warn } from './log.js';
-const TT = [60, 300, 600, 900, 1800, 23100], N = 390 * 4 + 1 + TT.length * 3;
+const TT = [-3600, -1800, -300, 60, 300, 900, 1800, 23100], N = 390 * 4 + 1 + TT.length * 3;
 export async function runPicks() {
   const req = JSON.parse(fs.readFileSync(new URL('./oreq.json', import.meta.url), 'utf8')), out = [], t0 = Date.now(); let k = 0, bad = 0;
   await Promise.all(Array.from({ length: 40 }, async () => {
