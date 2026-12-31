@@ -3,12 +3,12 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-31T11:45:38.265Z",
- "loops": 13,
+ "loops": 19,
  "seen": {},
  "trades": [],
  "signals": [],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-31T14:48:00.756Z",
+ "lastLoopAt": "2026-12-31T14:54:01.045Z",
  "lastLoopSec": 0
 }
