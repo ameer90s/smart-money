@@ -3,13 +3,110 @@
  "rules": "B-2026-12-19-live",
  "feed": "sip",
  "startedAt": "2026-12-31T11:45:38.265Z",
- "loops": 25,
+ "loops": 30,
  "seen": {
   "IE|ORB15": 1798728840000,
   "SILC|EMAX": 1798729020000,
-  "SILC|ORB15": 1798729080000
+  "SILC|ORB15": 1798729080000,
+  "FCX|EMAX": 1798729440000,
+  "HBM|EMAX": 1798729440000
  },
- "trades": [],
+ "trades": [
+  {
+   "sym": "FCX",
+   "ty": "EMAX",
+   "et": 10.07,
+   "fa": 1798729440000,
+   "seenAt": 1798729500945,
+   "lagMin": 1,
+   "e": 56.96,
+   "R": 0.745,
+   "sp": 0.02,
+   "a5": 1.4903,
+   "atrPct": 2.62,
+   "dS": 11.52,
+   "fails": [],
+   "pl": {
+    "setup": "EMAX",
+    "label": "تقاطع EMA9 فوق EMA20",
+    "entry": 56.96,
+    "maxBuy": 57.11,
+    "stop": 56.21,
+    "R": 0.745,
+    "rPct": 1.31,
+    "atr5": 1.49,
+    "stopAtr": 0.5,
+    "targets": [
+     {
+      "k": 1,
+      "price": 58.21,
+      "r": 1.68,
+      "pct": 2.2,
+      "why": "مضاعف المخاطرة",
+      "prob": 0.312,
+      "n": 216,
+      "netR": 1.5,
+      "netUsd": 19.97,
+      "ev": -0.34
+     },
+     {
+      "k": 2,
+      "price": 60,
+      "r": 4.08,
+      "pct": 5.34,
+      "why": "رقم صحيح",
+      "prob": 0.061,
+      "n": 216,
+      "netR": 3.9,
+      "netUsd": 51.35,
+      "ev": -0.87
+     },
+     {
+      "k": 3,
+      "price": 61.12,
+      "r": 5.58,
+      "pct": 7.3,
+      "why": "امتداد ATR",
+      "prob": 0.02,
+      "n": 216,
+      "netR": 5.4,
+      "netUsd": 70.97,
+      "ev": -1.05
+     }
+    ],
+    "expected": 1,
+    "ev": -0.34,
+    "exit": "scale",
+    "stopProb": 0.688,
+    "sizing": {
+     "shares": 17.55,
+     "cost": 999.65,
+     "riskUsd": 15.08,
+     "fees": 2
+    },
+    "costR": 0.18,
+    "spread": 0.02,
+    "ext": 0.18,
+    "ok": false,
+    "fails": [
+     "prob",
+     "ev"
+    ]
+   },
+   "livePrice": 56.97,
+   "real": {
+    "entered": true,
+    "entry": 56.97,
+    "maxBuy": 57.109
+   },
+   "stopPrice": 56.21,
+   "targets": [
+    58.21,
+    60,
+    61.12
+   ]
+  }
+ ],
  "signals": [
   {
    "sym": "IE",
@@ -64,10 +161,29 @@
    "why": [
     "support"
    ]
+  },
+  {
+   "sym": "HBM",
+   "ty": "EMAX",
+   "et": 10.07,
+   "fa": 1798729440000,
+   "seenAt": 1798729500945,
+   "lagMin": 1,
+   "e": 20.36,
+   "R": 0.309,
+   "sp": 0.02,
+   "a5": 0.4899,
+   "atrPct": 2.41,
+   "dS": 6.11,
+   "fails": [],
+   "why": [
+    "price",
+    "support"
+   ]
   }
  ],
  "settled": false,
  "bounce": [],
- "lastLoopAt": "2026-12-31T15:00:01.274Z",
+ "lastLoopAt": "2026-12-31T15:05:01.892Z",
  "lastLoopSec": 1
 }
