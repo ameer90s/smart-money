@@ -2,7 +2,7 @@
 import os,json,gzip,numpy as np,pandas as pd,warnings;warnings.filterwarnings('ignore')
 from wide import *
 import feat
-DATA=os.environ.get('DATA','datam');B=feat.B;RT=np.dtype([('s','<u2'),('m','<u2'),('p','<f4',4),('v','<f4'),('n','<f4')])
+DATA=os.environ.get('DATA','datam');SINCE=os.environ.get('SINCE','2024-12');B=feat.B;RT=np.dtype([('s','<u2'),('m','<u2'),('p','<f4',4),('v','<f4'),('n','<f4')])
 EX=[(t,s,None) for t in(.01,.02,.04,.08,None) for s in(None,.03,.015,.01)]+[(None,s,h) for h in(30,120) for s in(None,.015)];EXN=[('+%g%%'%(t*100) if t else 'sell after %d min'%h if h else 'sell before the close')+(', stop %g%%'%(s*100) if s else ', no stop') for t,s,h in EX]
 def raw(d,nS):
     a=np.frombuffer(gzip.open(f'{DATA}/m-{d}.gz').read(),RT);P=np.full((nS,960,4),np.nan,'f4');V=np.zeros((nS,960),'f4');N=np.zeros((nS,960),'f4');a=a[a['m']<960];P[a['s'],a['m']]=a['p'];V[a['s'],a['m']]=a['v'];N[a['s'],a['m']]=a['n'];return P,V,N
@@ -50,4 +50,4 @@ def day(d,prev,SY,DF,DD,late=False,grid=False):
     if late: X=np.c_[X,1000*(now/en-1),100*(cx[ar,j30]/en-1),100*(cn[ar,j30]/en-1)].astype('f4');NM=NM+['trade: so far $','trade: highest since','trade: lowest since']
     return X,(Y2 if late else Y),Y,A[r,t].astype('u1'),M,NM,SN
 def ready():
-    feat.DATA=DATA;J=json.load(open(f'{DATA}/days.json'));DF,DD=feat.daily();return np.array(J['s']),J['d'],DF[DF.index.get_level_values(1)>='2024-12'],DD[DD.index.get_level_values(1)>='2024-12']
+    feat.DATA=DATA;J=json.load(open(f'{DATA}/days.json'));DF,DD=feat.daily();return np.array(J['s']),J['d'],DF[DF.index.get_level_values(1)>=SINCE],DD[DD.index.get_level_values(1)>=SINCE]
