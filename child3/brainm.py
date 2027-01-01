@@ -121,12 +121,14 @@ def run(arm,seed,out,J=3):
     global NMS
     t0=time.time();late=arm=='late';SY,DS,DF,DD=featm.ready();ctx=(SY,DF,DD);prev=dict(zip(DS[1:],DS[:-1]));DS=DS[1:];MO=sorted({d[:7] for d in DS});E=None;c=None;rep=[];store=None;os.makedirs(out,exist_ok=True);r=np.random.default_rng(seed);skip='';nmon=int(os.environ.get('MONTHS','99'))
     if os.environ.get('WAKE'):
-        z=pickle.load(gzip.open(os.environ['WAKE']));c,E,skip,store,rep=z['child'],z['E'],z['until'],z['store'],z['rep'];NMS=(c.NM,c.SN);A=c.A;u=np.triu_indices(c.F5)
+        z=pickle.load(gzip.open(os.environ['WAKE']));c,E,skip,store,rep=z['child'],z['E'],z['until'],z['store'],z['rep'];NMS=(c.NM,c.SN);A=c.A;c.OOS=[dict(p=h['p'],y=h['y'].astype('f4'),d=h['d']) for h in c.OOS];print('woke up after',skip,'rules',int((c.state==2).sum()),'last seal',c.hash,flush=True)
         if c.memory:
+            u=np.triu_indices(c.F5)
             def un(p,f): W=np.zeros((c.F5,c.F5),'f4');W[u]=f(p.astype('f4'));W.T[u]=W[u];return W
             A.N=un(A.N,lambda z:z);A.a=[un(z,lambda z:z*64) for z in A.a];A.q=[un(z,lambda z:z*z) for z in A.q]
     for mi,mo in enumerate(MO[:nmon]):
-        if mo<=skip: continue
+        if mo<=skip or os.environ.get('LESSON',mo)!=mo: continue
+        assert mi==0 or c is not None,'a lesson needs the mind of the lesson before'
         ds=[d for d in DS if d[:7]==mo];E,(Q,Y,Yfull,S,M)=month(ds,prev,ctx,E,late,J);d=pd.factorize(M.d)[0];n=len(Q);tt=M.t.values;tf=time.time()-t0
         if arm=='mixed':   # outcomes dealt again among the stocks of the same minute
             g=d*1000+tt;o=np.lexsort((r.random(n),g));b=np.argsort(g,kind='stable');Y=Y.copy();Y[b]=Y[o];Yfull=Y
@@ -167,6 +169,12 @@ def run(arm,seed,out,J=3):
                 lv=C5[Q[v['i']]];ix=np.flatnonzero(lv>=0)*5+lv[lv>=0];t2=np.triu(T[np.ix_(ix,ix)]);u=np.unravel_index(t2.argmin(),t2.shape);v['warn']=[c.name(ix[q]) for q in u];v['warn_t']=round(float(t2.min()),2);v['nwarn']=int((t2<-3).sum());v['ngood']=int((t2>3).sum());zr=c.act(Q[v['i']][None])[0]>0;v['rules_bad']=[c.nname(q) for q in np.flatnonzero(zr&(c.state==2)&(c.say<0))[:5]];v['rules_good']=[c.nname(q) for q in np.flatnonzero(zr&(c.state==2)&(c.say>0))[:5]]
                 for a,b in np.argwhere(t2<-2)[:3000]: q=c.nb.setdefault(tuple(sorted({int(ix[a]),int(ix[b])})),[0,0]);q[0 if v['got']<=0 else 1]+=1
                 c.EMB.append(c.inp(Q[[v['i']]],S[[v['i']]],mem[[v['i']]])[0].astype('f2'));c.EY.append(v['got'])
+        audit=None
+        if c.memory and not first:
+            zz=c.act(Q);ya=np.clip(np.nan_to_num(Y[:,18]),-60,80);ya=ya-ya.mean();W=np.stack([zz[i].T@ya[i] for i in D]);nn=zz.sum(0);tm=W.sum(0)/np.sqrt((W*W).sum(0)+1e3)*c.say;res={}
+            for nm_,q in(('rules',(c.state==2)&(nn>=30)),('notes',(c.state==1)&(nn>=30))): res[nm_]=dict(tested=int(q.sum()),held=round(float((tm[q]>0).mean()),3) if q.any() else None,strongly=round(float((tm[q]>2).mean()),3) if q.any() else None,against=round(float((tm[q]<-2).mean()),3) if q.any() else None)
+            q=np.flatnonzero((c.state>0)&(nn>=30));o=q[np.argsort(tm[q])];sh=lambda z:dict(rule=c.nname(z),says='good' if c.say[z]>0 else 'bad',proven=bool(c.state[z]==2),cases=int(nn[z]),dollars=round(float(W[:,z].sum()/nn[z]),2),t=round(float(tm[z]),1));audit=dict(**res,wrong=[sh(z) for z in o[:12]],right=[sh(z) for z in o[::-1][:12]]);del zz
+        line['audit']=audit
         sur=np.nan_to_num(np.nanmean(abs(np.nan_to_num(P)/25-YT),1),nan=0.)
         if not first:
             for i in D: study(i,c.act(Q[i]) if c.memory else None)
@@ -182,10 +190,12 @@ def run(arm,seed,out,J=3):
         grown=c.grow(Q,np.clip(np.nan_to_num(Y[:,18]),-60,80),d) if c.memory else (0,0)
         p=sur**2+1e-2;kp=np.unique(np.r_[r.choice(n,min(n,50000),False,p/p.sum()),r.choice(n,min(n,40000),False),[v['i'] for v in dec]].astype(int));new=dict(Q=Q[kp],S=S[kp],m=mem[kp],Y=YT[kp],B=BT[kp],w=sur[kp]**.5+.3);store=new if store is None or arm=='forget' else {q:np.concatenate([store[q],new[q]]) for q in new};store['w']=store['w'].copy();store['w'][bad[:0]]=1
         kk=np.flatnonzero(k);kk=kk if len(kk)<250000 else np.sort(r.choice(kk,250000,False));c.OOS=c.OOS[-5:]+[dict(p=P[kk].astype('f2'),y=np.nan_to_num(Y[kk]).astype('f4'),d=d[kk])];top=c.trust();c.dec+=[{q:v[q] for q in v if q!='i'} for v in dec];line.update(notes=int((c.state==1).sum()),rules=int((c.state==2).sum()),joined=int((c.L2[:,0]>=0).sum()),grown=grown,deep=int(((c.lit>=0).sum(1)>2).sum()),fallen=dict(c.fallen),next=c.policy,near=top,secs=round(time.time()-t0),feat=round(tf));rep.append(line);print(json.dumps(line),flush=True)
-        json.dump(dict(arm=arm,seed=seed,months=rep,decisions=c.dec,rules=[dict(rule=c.nname(z),says='good' if c.say[z]>0 else 'bad',state=int(c.state[z]),source=['link','his own losers','deeper link','deeper, his own losers'][c.src[z]],cases=int(c.live[z,0]),days=int(c.live[z,3]),dollars=round(float(c.live[z,1]/max(c.live[z,0],1)),2)) for z in np.flatnonzero(c.state>0)],joined=[[c.nname(a),c.nname(b)] for a,b in c.L2 if a>=0]),open(f'{out}/{arm}{seed}.json','w'),default=lambda x:x.item() if hasattr(x,'item') else str(x))
-        if late and not first: np.savez_compressed(f'{out}/late-{mo}.npz',p=P[:,[4,6,14,16,18]].astype('f2'),d=M.d.values.astype('U10'),s=M.s.values.astype('U8'),t=tt)
+        json.dump(dict(arm=arm,seed=seed,lesson=mo,months=rep,decisions=c.dec,rules=[dict(rule=c.nname(z),says='good' if c.say[z]>0 else 'bad',state=int(c.state[z]),source=['link','his own losers','deeper link','deeper, his own losers'][c.src[z]],cases=int(c.live[z,0]),days=int(c.live[z,3]),dollars=round(float(c.live[z,1]/max(c.live[z,0],1)),2)) for z in np.flatnonzero(c.state>0)],joined=[[c.nname(a),c.nname(b)] for a,b in c.L2 if a>=0]),open(f'{out}/{arm}{seed}.json','w'),default=lambda x:x.item() if hasattr(x,'item') else str(x))
+        if late and not first: np.savez_compressed(f'{out}/late-{mo}.npz',y=Y[:,[4,6,14,16,18]].astype('f2'),p=P[:,[4,6,14,16,18]].astype('f2'),d=M.d.values.astype('U10'),s=M.s.values.astype('U8'),t=tt)
         if os.environ.get('SAVE'): keep(c,E,mo,store,rep,f'{out}/{arm}{seed}-brain.pkl.gz')
 def keep(c,E,mo,store,rep,f):
-    import copy;x=copy.copy(c);A=copy.copy(c.A);u=np.triu_indices(c.F5);A.N=A.N[u].astype('f2');A.a=[(z[u]/64).astype('f2') for z in A.a];A.q=[np.sqrt(z[u]).astype('f2') for z in A.q];x.A=A;x.OOS=c.OOS[-3:];x.nb={k:v for k,v in c.nb.items() if sum(v)>=4};q=store['w']/store['w'].sum();i=np.random.default_rng(0).choice(len(q),min(len(q),60000),False,q)
-    with gzip.open(f,'wb',3) as g: pickle.dump(dict(child=x,E=E,until=mo,store={k:v[i] for k,v in store.items()},rep=rep),g)
+    import copy;x=copy.copy(c);x.OOS=[dict(p=h['p'],y=h['y'].astype('f2'),d=h['d']) for h in c.OOS];i=np.arange(len(store['w']))
+    if c.memory: A=copy.copy(c.A);u=np.triu_indices(c.F5);A.N=A.N[u].astype('f2');A.a=[(z[u]/64).astype('f2') for z in A.a];A.q=[np.sqrt(z[u]).astype('f2') for z in A.q];x.A=A
+    if len(i)>500000: q=store['w']/store['w'].sum();i=np.sort(np.random.default_rng(0).choice(len(q),500000,False,q))
+    with gzip.open(f,'wb',1) as g: pickle.dump(dict(child=x,E=E,until=mo,store={k:v[i] for k,v in store.items()},rep=rep),g,protocol=4)
 if __name__=='__main__': run(sys.argv[1],int(sys.argv[2]),os.environ.get('RES','resm'),int(os.environ.get('J','3')))

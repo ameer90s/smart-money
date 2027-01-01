@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        who: [full 1, full 2, forget 1, mixed 1, mixed 2, late 1]
+        who: [abs 1, abs 2, rel 1, rel 2, mixedrel 1, mixedabs 1]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -47,7 +47,7 @@ jobs:
           path: child3/datam
           key: child-minutes-${{ hashFiles('child3/pullm.mjs', 'child3/vreq.json.gz') }}
           fail-on-cache-miss: true
-      - run: cd child3 && mkdir -p resm && (while true; do sleep 300; free -m | sed -n 2p; done &) ; J=3 SAVE=${{ matrix.who == 'full 1' && '1' || '' }} python -u brainm.py ${{ matrix.who }} 2>&1 | tee "resm/$(echo ${{ matrix.who }} | tr -d ' ').log"
+      - run: cd child3 && mkdir -p resm && (while true; do sleep 300; free -m | sed -n 2p; done &) ; python -u lesson.py 2025-01 ${{ matrix.who }} 2>&1 | tee "resm/$(echo ${{ matrix.who }} | tr -d ' ').log"
       - if: always()
         run: echo "N=$(echo ${{ matrix.who }} | tr -d ' ')" >> $GITHUB_ENV
       - if: always()
@@ -66,4 +66,4 @@ jobs:
           path: m
           merge-multiple: true
       - run: |
-          cd m && for f in *brain.pkl.gz; do [ -f "$f" ] && split -b 90M "$f" "$f.part" && rm "$f"; done; ls -la && git init -q -b child-memory && git add -A && git -c user.name=smart-money-bot -c user.email=smart-money-bot@users.noreply.github.com commit -qm "the child's memory: brain, notebook, sealed diary [skip ci] [vercel skip]" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" child-memory
+          git clone -q --depth 1 --branch child-memory "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" old && mkdir -p old/lessons && cp m/* old/lessons/ && cd old && rm -rf .git && git init -q -b child-memory && git add -A && git -c user.name=smart-money-bot -c user.email=smart-money-bot@users.noreply.github.com commit -qm "the child's memory: brain, notebook, sealed diary [skip ci] [vercel skip]" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" child-memory
