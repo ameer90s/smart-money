@@ -1,0 +1,89 @@
+{
+ "notes": [
+  {
+   "idea": "ORB15 and EMAX after the stock has already run: bought high over VWAP",
+   "if": [
+    [
+     "story: over VWAP",
+     4
+    ],
+    [
+     "story: from the open",
+     4
+    ]
+   ]
+  },
+  {
+   "idea": "wide spread",
+   "if": [
+    [
+     "story: spread",
+     4
+    ],
+    [
+     "5m: volume last",
+     0
+    ]
+   ]
+  },
+  {
+   "idea": "four conditions of rule J: wide Bollinger with high ATR",
+   "if": [
+    [
+     "5m: Bollinger width",
+     4
+    ],
+    [
+     "5m: ATR",
+     4
+    ]
+   ]
+  },
+  {
+   "idea": "VWAP band squeeze before the open",
+   "if": [
+    [
+     "5m: Bollinger squeeze",
+     0
+    ],
+    [
+     "story: VWAP place in bands",
+     4
+    ]
+   ]
+  },
+  {
+   "idea": "late buying at the top of the day",
+   "if": [
+    [
+     "story: under the high of the day",
+     0
+    ],
+    [
+     "story: day range used",
+     4
+    ]
+   ]
+  },
+  {
+   "idea": "slow late fall",
+   "if": [
+    [
+     "story: candles since the high of the day",
+     4
+    ],
+    [
+     "5m: volume last",
+     0
+    ]
+   ]
+  }
+ ],
+ "calculation": [
+  "bought at the open with a spread known a minute later: every entry here is the NEXT candle, and test_future hides the future and compares",
+  "used the close of the signal minute or the whole day's volume before it happened: same test",
+  "chose the best of hundreds of forms on the same years: every decision here is written and hashed before its outcome",
+  "judged from a few days or trades: 100 later cases on 20 days before a note is a rule",
+  "threw the brain away after each lesson: the brain is saved and loaded"
+ ]
+}

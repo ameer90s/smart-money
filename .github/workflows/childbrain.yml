@@ -1,0 +1,82 @@
+name: child-brain
+
+# Only on this branch: the child walks 2018-2025 day by day and its brain and notebook are kept on the child-memory branch. Nothing on main, no alert, nothing in the app.
+on:
+  push:
+    branches: [exp/child]
+permissions:
+  contents: write
+concurrency:
+  group: child-brain
+  cancel-in-progress: true
+env:
+  OPENBLAS_NUM_THREADS: '4'
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy pandas scipy joblib && cd child3 && python test_child.py
+      - id: raw
+        uses: actions/cache@v4
+        with:
+          path: child3/data
+          key: child-raw-${{ hashFiles('child3/pull.mjs', 'child3/vreq.json.gz') }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: steps.raw.outputs.cache-hit != 'true'
+        run: cd child3 && node --max-old-space-size=6000 pull.mjs && ls -la data
+        env:
+          ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
+          ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
+      - id: q
+        uses: actions/cache@v4
+        with:
+          path: child3/q
+          key: child-q-${{ hashFiles('child3/pull.mjs', 'child3/vreq.json.gz', 'child3/feat.py', 'child3/wide.py', 'child3/ti7.py', 'child3/build.py') }}
+      - if: steps.q.outputs.cache-hit != 'true'
+        run: cd child3 && J=2 OPENBLAS_NUM_THREADS=2 python build.py && rm -f data/dl.pkl && ls -la q && df -h . && free -m
+  live:
+    needs: data
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        who: [full 1, full 2, forget 1, mixed 1, mixed 2, late 1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy pandas scipy joblib
+      - uses: actions/cache/restore@v4
+        with:
+          path: child3/q
+          key: child-q-${{ hashFiles('child3/pull.mjs', 'child3/vreq.json.gz', 'child3/feat.py', 'child3/wide.py', 'child3/ti7.py', 'child3/build.py') }}
+          fail-on-cache-miss: true
+      - run: cd child3 && mkdir -p res && SAVE=${{ startsWith(matrix.who, 'full') && '1' || '' }} python -u brain.py ${{ matrix.who }} 2>&1 | tee "res/$(echo ${{ matrix.who }} | tr -d ' ').log"
+      - if: always()
+        run: echo "N=$(echo ${{ matrix.who }} | tr -d ' ')" >> $GITHUB_ENV
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res-${{ env.N }}
+          path: child3/res
+          retention-days: 7
+  keep:
+    needs: live
+    if: always() && needs.data.result != 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: m
+          merge-multiple: true
+      - run: |
+          cd m && ls -la && git init -q -b child-memory && git add -A && git -c user.name=smart-money-bot -c user.email=smart-money-bot@users.noreply.github.com commit -qm "the child's memory: brain, notebook, sealed diary [skip ci] [vercel skip]" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" child-memory
