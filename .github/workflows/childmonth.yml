@@ -1,0 +1,69 @@
+name: child-month
+
+# Only on this branch: the child studies one month, is examined on the next, learns from his mistakes, and goes on. Nothing on main, no alert, nothing in the app.
+on:
+  push:
+    branches: [exp/child]
+permissions:
+  contents: write
+concurrency:
+  group: child-month
+  cancel-in-progress: true
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - id: raw
+        uses: actions/cache@v4
+        with:
+          path: child3/datam
+          key: child-minutes-${{ hashFiles('child3/pullm.mjs', 'child3/vreq.json.gz') }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: steps.raw.outputs.cache-hit != 'true'
+        run: cd child3 && node --max-old-space-size=12000 pullm.mjs && du -sh datam && df -h .
+        env:
+          ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
+          ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
+  live:
+    needs: data
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        who: [full 1, full 2, forget 1, mixed 1, mixed 2, late 1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy pandas scipy joblib
+      - uses: actions/cache/restore@v4
+        with:
+          path: child3/datam
+          key: child-minutes-${{ hashFiles('child3/pullm.mjs', 'child3/vreq.json.gz') }}
+          fail-on-cache-miss: true
+      - run: cd child3 && mkdir -p resm && (while true; do sleep 300; free -m | sed -n 2p; done &) ; J=3 SAVE=${{ matrix.who == 'full 1' && '1' || '' }} python -u brainm.py ${{ matrix.who }} 2>&1 | tee "resm/$(echo ${{ matrix.who }} | tr -d ' ').log"
+      - if: always()
+        run: echo "N=$(echo ${{ matrix.who }} | tr -d ' ')" >> $GITHUB_ENV
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: month-${{ env.N }}
+          path: child3/resm
+          retention-days: 7
+  keep:
+    needs: live
+    if: always() && needs.data.result != 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: m
+          merge-multiple: true
+      - run: |
+          cd m && for f in *brain.pkl.gz; do [ -f "$f" ] && split -b 90M "$f" "$f.part" && rm "$f"; done; ls -la && git init -q -b child-memory && git add -A && git -c user.name=smart-money-bot -c user.email=smart-money-bot@users.noreply.github.com commit -qm "the child's memory: brain, notebook, sealed diary [skip ci] [vercel skip]" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" child-memory

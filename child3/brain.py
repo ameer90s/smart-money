@@ -17,7 +17,7 @@ class Net:
         return a if keep else h
     def step(s,X,Y,B,lr,drop=.2,dec=3e-4):   # Y: dollars of the nine ways out; B: won or not
         if drop: X=X*((s.r.random((1,X.shape[1]))>drop)/(1-drop)).astype('f4')
-        a=s.f(X,True);o=a[-1];e=np.clip(np.nan_to_num(o[:,:9]-Y),-1.5,1.5);q=np.nan_to_num(1/(1+np.exp(-np.clip(o[:,9:],-20,20)))-B)*.5;g=(np.c_[e,q]/len(X)).astype('f4');gW=[];gb=[]
+        a=s.f(X,True);o=a[-1];K=Y.shape[1];e=np.clip(np.nan_to_num(o[:,:K]-Y),-1.5,1.5);q=np.nan_to_num(1/(1+np.exp(-np.clip(o[:,K:],-20,20)))-B)*.5;g=(np.c_[e,q]/len(X)).astype('f4');gW=[];gb=[]
         for i in range(len(s.W)-1,-1,-1):
             gW.append(a[i].T@g);gb.append(g.sum(0))
             if i: g=(g@s.W[i].T)*(a[i]>0)
