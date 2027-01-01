@@ -8,7 +8,7 @@ def raw(d,nS):
     a=np.frombuffer(gzip.open(f'{DATA}/m-{d}.gz').read(),RT);P=np.full((nS,960,4),np.nan,'f4');V=np.zeros((nS,960),'f4');N=np.zeros((nS,960),'f4');a=a[a['m']<960];P[a['s'],a['m']]=a['p'];V[a['s'],a['m']]=a['v'];N[a['s'],a['m']]=a['n'];return P,V,N
 def fill(P):
     c=pd.DataFrame(P[:,:,3]).ffill(axis=1).bfill(axis=1).values.astype(float);return [np.where(np.isfinite(P[:,:,z]),P[:,:,z],c).astype(float) for z in range(3)]+[c]
-def day(d,prev,SY,DF,DD,late=False):
+def day(d,prev,SY,DF,DD,late=False,grid=False):
     nS=len(SY);P,V,N=raw(d,nS);J=DF.reindex(pd.MultiIndex.from_product([SY,[d]]));half=np.isfinite(P[-2,545:715,3]).sum()<20;END=535 if half else 715;adr=J.adr.values;ok=np.isfinite(P[:,325:335,3]).any(1)&np.isfinite(adr)&(adr>0)&np.isfinite(J.m20.values);ok[-2:]=True;I=np.flatnonzero(ok);P=P[I];V=V[I].astype(float);N=N[I].astype(float);J=J.iloc[I];n=len(I);o1,h1,l1,c1=fill(P);ref=c1[:,330].copy()
     for x in(o1,h1,l1,c1): x/=ref[:,None]
     adr=adr[I];L_=J.ladv.values[:,None]
@@ -30,7 +30,11 @@ def day(d,prev,SY,DF,DD,late=False):
     G.update({'story: '+k:np.asarray(x,'f4') for k,x in K.items()});mk={}
     for z,k in((n-2,'SPY'),(n-1,'QQQ')):
         mk.update({f'{k} '+a[4:]:x[z] for a,x in G.items() if a.startswith('5m: ')});mk.update({f'{k} '+a[7:]:x[z] for a,x in G.items() if a[7:] in('from the open','over yesterday close','over VWAP','day range used','daily m5','daily m20','daily m60','daily hi52','gap','premarket range')})
-    dj=DD.reindex(pd.MultiIndex.from_product([SY[I],[d]])).values;NM=list(G)+list(DD.columns)+list(mk);last=(END-40)//5;A=np.zeros((n,144,len(SN)),bool)
+    dj=DD.reindex(pd.MultiIndex.from_product([SY[I],[d]])).values;NM=list(G)+list(DD.columns)+list(mk)
+    if grid:
+        pz=P[:,:720,0].astype(float)/ref[:,None];lc=pd.DataFrame(c1[:,:720]);qz=pd.DataFrame(pz).bfill(axis=1).fillna(lc).values   # a minute without a trade has no price of its own: he gets the next real one, never the stale one
+        return dict(q=qz.astype('f4'),G=G,dj=dj.astype('f4'),mk=mk,S=S,SN=SN,NM=NM,o=o1.astype('f4'),h=h1.astype('f4'),l=l1.astype('f4'),c=c1.astype('f4'),v=V.astype('f4'),spr=SPR.astype('f4'),adr=adr,sy=SY[I],END=END,ref=ref)
+    last=(END-40)//5;A=np.zeros((n,144,len(SN)),bool)
     for z,k in enumerate(SN): s=S[k].copy();s[:,:66]=0;s[:,last:]=0;s[-2:]=0;fi=s.argmax(1);has=s.any(1);A[np.flatnonzero(has),fi[has],z]=1
     r,t=np.nonzero(A.any(2));m0=(t+1)*5;k=np.isfinite(P[r,:,3][np.arange(len(r))[:,None],m0[:,None]+np.arange(-5,0)]).any(1);r,t,m0=r[k],t[k],m0[k];E=len(r);Gs=list(G.values());ms=np.stack(list(mk.values()),1).astype('f4');get=lambda r,t:np.concatenate([np.stack([x[r,t] for x in Gs],1).astype('f4'),dj[r].astype('f4'),ms[t]],1)
     hs=SPR[r,t]/2;en=o1[r,m0]*(1+hs);H=390;ii=m0[:,None]+np.arange(H)[None];oob=ii>=END;ii=np.minimum(ii,END-1);rr=r[:,None];ph_=(h1[rr,ii]*(1-hs[:,None])).astype('f4');pl_=(l1[rr,ii]*(1-hs[:,None])).astype('f4');po=(o1[rr,ii]*(1-hs[:,None])).astype('f4');pc=(c1[rr,ii]*(1-hs[:,None])).astype('f4');cx=np.maximum.accumulate(ph_,1);cn=np.minimum.accumulate(pl_,1);ln=np.minimum(END-m0,H)-1;ar=np.arange(E);Y=np.zeros((E,len(EX)),'f4');j30=np.minimum(30,ln);Y2=np.full((E,len(EX)),np.nan,'f4') if late else None;now=pc[ar,j30]
