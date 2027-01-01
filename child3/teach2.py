@@ -66,8 +66,13 @@ def main(mo,arm,seed):
         for n,e in(('twins',E1),('refused',E2)): mod[n]=Stock(D,seed+70).study(rows,e);F[n]=opinion(mod[n],rows,te)
         line=dict(week=f'{ds[D.d[te[0]]]}..{ds[D.d[te[-1]]]}');
         for n,h,two in(('0 as he was','plain',False),('1 twins','twins',False),('1+2 twins and two opinions','twins',True),('1+2+3 and the losers he refused','refused',True)):
-            cp=cutpoints(D,H[h],two);f=F[h];P=f['s']+f['c'];yes=(f['c'][:,16]>=cp[0])&((f['r'] if two else P.max(1))>=cp[1]);tr,nv=first(D,te,yes,P);J.setdefault(n,[]).append((tr,nv));line[n]=dict(count(tr,nv,len(np.unique(D.d[te]))),cut=cp[2:],same_minute=round(within(f['s'][:,16],Y[te,16]>0,D.g[te]),4),twins=round(twin(D,te,f['s'][:,16]),4),twins_cheap=round(twin(D,te[M.sp.values[te]<=.3],f['s'][M.sp.values[te]<=.3][:,16]),4),clock=round(float(np.corrcoef(f['c'][:,16],D.yc[te,16])[0,1]),3) if two else None)
-            print(line['week'],n,line[n],round(time.time()-t0),flush=True)
+            f=F[h];P=f['s']+f['c'];g=D.g[te];pm=P.max(1)   # he goes on trading every day: in each minute his best stock; the opinion on the time compares this minute with the seventy before it
+            yes=pm>=pd.Series(pm).groupby(g).transform('max').values-1e-9
+            if two: u,fi=np.unique(g,return_index=True);cm=pd.Series(f['c'][fi,16]);ok=(cm>=cm.shift().rolling(70,min_periods=10).quantile(.6)).values|(np.arange(len(u))<10);yes&=ok[np.searchsorted(u,g)]
+            tr,nv=first(D,te,yes,P);J.setdefault(n,[]).append((tr,nv));w_=tr.w.values;kk=tr.k.values;avg=np.array([D.Y[D.g0[x]:D.g0[x]+D.gn[x],v].mean() for x,v in zip(kk,w_)]);cost=2+10*D.M.sp.values[kk];cav=np.array([2+10*D.M.sp.values[D.g0[x]:D.g0[x]+D.gn[x]].mean() for x in kk])
+            line[n]=dict(count(tr,nv,len(np.unique(D.d[te]))),random_same_minute=round(float(avg.mean()),2),before_cost=round(float((tr.y+cost).mean()),2),random_before_cost=round(float((avg+cav).mean()),2),days=len(np.unique(D.d[te])),same_minute=round(within(f['s'][:,16],Y[te,16]>0,D.g[te]),4),twins=round(twin(D,te,f['s'][:,16]),4),trades=[[int(D.d[x]),M.s[x],int(D.t[x]),int(v),round(float(y),1),round(float(cs),1),round(float(av),1)] for x,v,y,cs,av in zip(kk,w_,tr.y,cost,avg)])
+            pr={k_:v_ for k_,v_ in line[n].items() if k_!='trades'}
+            print(line['week'],n,pr,round(time.time()-t0),flush=True)
         # what the refused losers taught: against winners alike in cost and movement, on the weeks he studied, and whether it held in the week he did not
         def tw(k0):
             r5=np.random.default_rng(7);b=k0[Y[k0,16]<=0];i=r5.choice(b,min(len(b),30000),False);u,qq=near(D,i,r5);qq=np.where((Y[u,16]>0)&np.isin(u,k0),qq,999);z=qq.argmin(0);ok=qq[z,np.arange(len(i))]<=8;a_,c_=Q[i[ok]].astype('f4'),Q[u[z,np.arange(len(z))][ok]].astype('f4');a_[a_==255]=np.nan;c_[c_==255]=np.nan;x=a_-c_;dd=D.d[i[ok]];m=np.stack([np.nanmean(x[dd==v],0) for v in np.unique(dd)]);m=np.nan_to_num(m);return m.mean(0)/(m.std(0)/np.sqrt(len(m))+.05),m.mean(0),len(x)
