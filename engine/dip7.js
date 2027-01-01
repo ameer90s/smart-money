@@ -177,4 +177,4 @@ export async function runMyTrades() {
   publish({ 'mytr.json.gz': zlib.gzipSync(JSON.stringify({ bars, qs })) }); log(`mytr done ${Object.keys(bars).length}`);
 }
 
-export async function runFlow(cfg) { const { runSecs } = await import('./secs.js'); const r = await runSecs(cfg); publish(r.files || { [r.name]: r.data }); log(`flow done ${r.n} bad ${r.bad}`); }
+export async function runFlow(cfg) { const { runDrops } = await import('./drops.js'); const r = await runDrops(cfg); publish(r.files || { [r.name]: r.data }); log(`flow done ${r.n} bad ${r.bad}`); }
