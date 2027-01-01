@@ -4,10 +4,11 @@ on:
     branches: [exp/look]
 permissions:
   contents: write
+  actions: read
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,5 +20,6 @@ jobs:
           ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
           ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
           ALPACA_PER_MIN: '500'
+          GH_TOKEN: ${{ github.token }}
       - run: |
           mkdir out && cp look.json out/ && cd out && git init -q -b look-out && git add -A && git -c user.name=b -c user.email=b@users.noreply.github.com commit -qm "look [skip ci] [vercel skip]" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" look-out
