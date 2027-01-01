@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        who: [real 1, real 2, real 3, mixed 1, mixed 2]
+        who: [jan real 1, jan real 2, jan real 3, jan mixed 1, jan mixed 2, feb real 1, feb real 2, feb real 3, feb mixed 1, feb mixed 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -47,7 +47,7 @@ jobs:
           path: child3/datam
           key: child-minutes-${{ hashFiles('child3/pullm.mjs', 'child3/vreq.json.gz') }}
           fail-on-cache-miss: true
-      - run: cd child3 && mkdir -p resm && (while true; do sleep 300; free -m | sed -n 2p; done &) ; python -u teach2.py 2025-01 ${{ matrix.who }} 2>&1 | tee "resm/$(echo ${{ matrix.who }} | tr -d ' ').log"
+      - run: cd child3 && mkdir -p resm && (while true; do sleep 300; free -m | sed -n 2p; done &) ; python -u teach3.py ${{ matrix.who }} 2>&1 | tee "resm/$(echo ${{ matrix.who }} | tr -d ' ').log"
       - if: always()
         run: echo "N=$(echo ${{ matrix.who }} | tr -d ' ')" >> $GITHUB_ENV
       - if: always()
