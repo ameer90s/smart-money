@@ -1,6 +1,6 @@
 name: child-month
 
-# Only on this branch: lesson 5, the exam he sat becomes study, then the next two weeks once. Nothing on main, no alert, nothing in the app.
+# Only on this branch: the exam of 18-31 March again with his confidence calibrated on his own earlier trades, then the losing trades are opened. Nothing on main, no alert, nothing in the app.
 on:
   push:
     branches: [exp/child]
@@ -98,7 +98,7 @@ jobs:
           pattern: book-*
           path: child3/book
           merge-multiple: true
-      - run: cd child3 && ls book | wc -l && df -h . && mkdir -p resm && (while true; do sleep 600; free -m | sed -n 2p; done &) ; git clone -q --depth 1 --branch child-memory https://github.com/${{ github.repository }}.git mem && BRAINS=mem/lessons STORE=$PWD/store W=4 OPENBLAS_NUM_THREADS=1 LIVED=2026-01-01 PAST=3:2025-02-18:2025-03-03,4:2025-03-04:2025-03-17 python -W ignore -u own4.py ${{ matrix.who }} 2025-03-18:2025-03-31 5 2>&1 | tee "resm/L5-$(echo ${{ matrix.who }} | tr -d ' ').log"
+      - run: cd child3 && ls book | wc -l && df -h . && mkdir -p resm && (while true; do sleep 600; free -m | sed -n 2p; done &) ; git clone -q --depth 1 --branch child-memory https://github.com/${{ github.repository }}.git mem && BRAINS=mem/lessons STORE=$PWD/store W=4 OPENBLAS_NUM_THREADS=1 LIVED=2026-01-01 python -W ignore -u own5.py ${{ matrix.who }} 2>&1 | tee "resm/L5b-$(echo ${{ matrix.who }} | tr -d ' ').log"
       - if: always()
         run: echo "N=$(echo ${{ matrix.who }} | tr -d ' ')" >> $GITHUB_ENV
       - if: always()
