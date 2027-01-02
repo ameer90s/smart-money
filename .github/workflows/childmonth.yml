@@ -1,6 +1,6 @@
 name: child-month
 
-# Only on this branch: the child's school of two years and his exam. Nothing on main, no alert, nothing in the app.
+# Only on this branch: lesson 4, the exam he sat becomes study, then the next two weeks once. Nothing on main, no alert, nothing in the app.
 on:
   push:
     branches: [exp/child]
@@ -67,7 +67,7 @@ jobs:
       - if: matrix.part != 'lived'
         run: cd child3 && DATA=data2y SINCE=2022-12 SCHOOL=2023-01-03:2024-12-31 W=3 OPENBLAS_NUM_THREADS=1 python -W ignore -u books.py ${{ matrix.part }} 8 && du -sh book && ls book | wc -l
       - if: matrix.part == 'lived'
-        run: cd child3 && DATA=datam SINCE=2024-12 SCHOOL=2025-01-02:2025-02-14 W=3 OPENBLAS_NUM_THREADS=1 python -W ignore -u books.py 0 1 && du -sh book && ls book | wc -l
+        run: cd child3 && DATA=datam SINCE=2024-12 SCHOOL=2025-01-02:2025-03-03 W=3 OPENBLAS_NUM_THREADS=1 python -W ignore -u books.py 0 1 && du -sh book && ls book | wc -l
       - uses: actions/upload-artifact@v4
         with:
           name: book-${{ matrix.part }}
@@ -98,7 +98,7 @@ jobs:
           pattern: book-*
           path: child3/book
           merge-multiple: true
-      - run: cd child3 && ls book | wc -l && df -h . && mkdir -p resm && (while true; do sleep 600; free -m | sed -n 2p; done &) ; git clone -q --depth 1 --branch child-memory https://github.com/${{ github.repository }}.git mem && BRAINS=mem/lessons STORE=$PWD/store W=4 OPENBLAS_NUM_THREADS=1 python -W ignore -u own3.py ${{ matrix.who }} 2025-02-18:2025-03-03 2>&1 | tee "resm/L3-$(echo ${{ matrix.who }} | tr -d ' ').log"
+      - run: cd child3 && ls book | wc -l && df -h . && mkdir -p resm && (while true; do sleep 600; free -m | sed -n 2p; done &) ; git clone -q --depth 1 --branch child-memory https://github.com/${{ github.repository }}.git mem && BRAINS=mem/lessons STORE=$PWD/store W=4 OPENBLAS_NUM_THREADS=1 LIVED=2026-01-01 python -W ignore -u own4.py ${{ matrix.who }} 2025-03-04:2025-03-17 4 2>&1 | tee "resm/L4-$(echo ${{ matrix.who }} | tr -d ' ').log"
       - if: always()
         run: echo "N=$(echo ${{ matrix.who }} | tr -d ' ')" >> $GITHUB_ENV
       - if: always()
