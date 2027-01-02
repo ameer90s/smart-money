@@ -1,0 +1,14 @@
+lived 542 2023-01-03 2025-03-03 | now studies 10 2025-03-04 2025-03-17 | exam 10 2025-03-18 2025-03-31 142 s
+mended 11 of 12 [(-0.0093, [[-0.0018, 1.0]]), (-0.0132, [[-0.0053, 1.0]]), (-0.0194, [[-0.0188, 0.4]]), (-0.0687, [[-0.07, 1.0], [-0.0707, 0.4], [-0.0693, 0.4]]), (-0.004, [[-0.0199, 0.4], [-0.0018, 1.0]]), (-0.0559, [[-0.015, 1.0]]), (-0.0363, [[-0.0295, 1.0]]), (-0.0409, [[-0.0345, 1.0]]), (-0.0178, [[-0.0137, 1.0]]), (-0.0358, [[-0.0325, 1.0]]), (-0.0304, [[-0.0188, 1.0]]), (-0.0311, [[-0.0235, 1.0]])] 295 s
+EXAM 2025-03-18 after: n 6 won 1 total 49 sep -0.0082 | before: n 6 won 3 total -27 sep -0.0014 | council -95 -0.0267 | everything -4.82 348 s
+EXAM 2025-03-19 after: n 10 won 6 total 95 sep 0.0683 | before: n 6 won 2 total -179 sep 0.0425 | council -112 0.0564 | everything -1.14 385 s
+EXAM 2025-03-20 after: n 6 won 2 total -288 sep -0.0185 | before: n 6 won 2 total 14 sep -0.0114 | council -353 -0.0385 | everything -5.51 422 s
+EXAM 2025-03-21 after: n 7 won 6 total 129 sep 0.1055 | before: n 10 won 8 total 211 sep 0.1005 | council 292 0.1633 | everything -3.3 459 s
+EXAM 2025-03-24 after: n 9 won 5 total 15 sep 0.0445 | before: n 14 won 8 total 84 sep 0.043 | council 9 0.0638 | everything -3.63 496 s
+EXAM 2025-03-25 after: n 6 won 4 total 87 sep 0.008 | before: n 6 won 0 total -72 sep -0.013 | council -32 0.023 | everything -5.8 533 s
+EXAM 2025-03-26 after: n 11 won 2 total -577 sep -0.0293 | before: n 10 won 1 total -576 sep -0.0418 | council -305 -0.0227 | everything -7.84 570 s
+EXAM 2025-03-27 after: n 6 won 5 total 229 sep -0.0114 | before: n 6 won 1 total -57 sep 0.0015 | council -121 -0.0491 | everything -4.35 607 s
+EXAM 2025-03-28 after: n 7 won 0 total -264 sep -0.0856 | before: n 6 won 2 total -73 sep -0.0963 | council -118 -0.1099 | everything -8.09 643 s
+EXAM 2025-03-31 after: n 10 won 7 total 228 sep 0.0398 | before: n 10 won 8 total 155 sep 0.0334 | council 192 -0.0092 | everything -2.29 680 s
+looked again at lesson 3 900 s
+looked again at lesson 4 1118 s

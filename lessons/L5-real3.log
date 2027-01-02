@@ -1,0 +1,14 @@
+lived 542 2023-01-03 2025-03-03 | now studies 10 2025-03-04 2025-03-17 | exam 10 2025-03-18 2025-03-31 141 s
+mended 10 of 12 [(-0.0079, [[-0.0096, 0.4], [-0.0129, 0.4], [-0.0101, 0.4]]), (-0.0029, [[-0.0008, 1.0]]), (-0.0163, [[0.0279, 1.0]]), (-0.0052, [[-0.0035, 1.0]]), (-0.0044, [[-0.0051, 1.0], [-0.0035, 0.4]]), (0.0108, [[0.0201, 0.4]]), (-0.0016, [[0.0184, 1.0]]), (-0.0096, [[0.002, 1.0]]), (0.0064, [[0.0069, 1.0]]), (-0.0112, [[-0.0136, 0.4], [-0.0017, 1.0]]), (0.0173, [[0.0162, 0.4], [0.0172, 0.4], [0.0162, 0.4]]), (-0.0084, [[0.0049, 1.0]])] 267 s
+EXAM 2025-03-18 after: n 7 won 3 total -30 sep -0.009 | before: n 6 won 0 total -91 sep 0.0042 | council -27 -0.0014 | everything -4.62 330 s
+EXAM 2025-03-19 after: n 7 won 6 total 25 sep 0.0292 | before: n 9 won 6 total 53 sep 0.0294 | council 114 0.057 | everything 0.84 374 s
+EXAM 2025-03-20 after: n 6 won 2 total -237 sep 0.0008 | before: n 6 won 2 total -11 sep 0.0064 | council -392 -0.0027 | everything -6.26 420 s
+EXAM 2025-03-21 after: n 6 won 4 total 215 sep 0.037 | before: n 10 won 4 total 6 sep 0.0529 | council 32 0.0922 | everything -2.63 465 s
+EXAM 2025-03-24 after: n 6 won 3 total -41 sep 0.0208 | before: n 6 won 5 total 65 sep 0.0302 | council 17 0.0363 | everything -1.99 510 s
+EXAM 2025-03-25 after: n 10 won 4 total -56 sep 0.0169 | before: n 6 won 4 total 23 sep 0.0416 | council -4 0.0434 | everything -6.59 555 s
+EXAM 2025-03-26 after: n 6 won 3 total -45 sep 0.0035 | before: n 6 won 2 total -42 sep 0.0106 | council -136 -0.0068 | everything -8.35 601 s
+EXAM 2025-03-27 after: n 6 won 3 total 91 sep -0.0043 | before: n 10 won 2 total -91 sep 0.0012 | council 11 0.0174 | everything -5.41 646 s
+EXAM 2025-03-28 after: n 10 won 1 total -223 sep -0.0285 | before: n 7 won 1 total -151 sep -0.0418 | council -123 -0.032 | everything -8.34 692 s
+EXAM 2025-03-31 after: n 7 won 6 total 206 sep 0.0129 | before: n 10 won 7 total 65 sep 0.0193 | council 99 0.0295 | everything 2.13 738 s
+looked again at lesson 3 1012 s
+looked again at lesson 4 1280 s

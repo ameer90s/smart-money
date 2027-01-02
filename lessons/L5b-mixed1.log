@@ -1,0 +1,30 @@
+3 2025-02-18 {'plain': (10, 8, 117, 'family', (91, 98))} opened 479 103 s
+3 2025-02-19 {'plain': (10, 3, 3, 'family', (90, -101))} opened 480 115 s
+3 2025-02-20 {'plain': (6, 3, -6, 'family', (92, 297))} opened 488 127 s
+3 2025-02-21 {'plain': (6, 1, -63, 'family', (90, -1088))} opened 480 139 s
+3 2025-02-24 {'plain': (9, 2, -127, 'family', (96, -940))} opened 485 151 s
+3 2025-02-25 {'plain': (6, 2, -27, 'family', (98, -30))} opened 488 162 s
+3 2025-02-26 {'plain': (10, 4, -46, 'family', (99, -224))} opened 490 174 s
+3 2025-02-27 {'plain': (6, 0, -138, 'family', (94, -1989))} opened 479 186 s
+3 2025-02-28 {'plain': (10, 7, 92, 'family', (94, 584))} opened 487 197 s
+3 2025-03-03 {'plain': (6, 0, -208, 'family', (91, -2585))} opened 477 209 s
+4 2025-03-04 {'plain': (6, 1, -63, 'family', (81, 482))} opened 456 248 s
+4 2025-03-05 {'plain': (6, 4, 36, 'family', (92, 527))} opened 483 260 s
+4 2025-03-06 {'plain': (9, 3, -41, 'family', (98, -606))} opened 486 272 s
+4 2025-03-07 {'plain': (6, 3, 1, 'family', (90, 38))} opened 478 283 s
+4 2025-03-10 {'plain': (6, 0, -123, 'family', (95, -1130))} opened 488 295 s
+4 2025-03-11 {'plain': (10, 5, -18, 'family', (90, 413))} opened 479 306 s
+4 2025-03-12 {'plain': (6, 3, 6, 'family', (85, -35))} opened 469 318 s
+4 2025-03-13 {'plain': (6, 3, 0, 'family', (96, -493))} opened 487 329 s
+4 2025-03-14 {'plain': (6, 1, -14, 'family', (83, 28))} opened 475 341 s
+4 2025-03-17 {'plain': (6, 5, 10, 'family', (83, 36))} opened 468 353 s
+5 2025-03-18 {'plain': (6, 1, -45, 'family', (88, -393)), 'calibrated': (6, 1, -45, 'family', (88, -393))} opened 475 403 s
+5 2025-03-19 {'plain': (6, 4, 0, 'family', (92, 83)), 'calibrated': (6, 4, 0, 'family', (92, 83))} opened 485 425 s
+5 2025-03-20 {'plain': (7, 1, -25, 'family', (84, -272)), 'calibrated': (7, 1, -25, 'family', (84, -272))} opened 469 447 s
+5 2025-03-21 {'plain': (6, 2, 8, 'family', (86, 116)), 'calibrated': (6, 2, 8, 'family', (86, 116))} opened 467 470 s
+5 2025-03-24 {'plain': (10, 7, 36, 'family', (99, 80)), 'calibrated': (10, 7, 36, 'family', (99, 80))} opened 486 493 s
+5 2025-03-25 {'plain': (10, 3, -94, 'family', (97, -210)), 'calibrated': (10, 3, -94, 'family', (97, -210))} opened 486 516 s
+5 2025-03-26 {'plain': (6, 3, -13, 'family', (90, -580)), 'calibrated': (6, 3, -13, 'family', (90, -580))} opened 483 539 s
+5 2025-03-27 {'plain': (10, 8, 58, 'family', (94, 247)), 'calibrated': (10, 8, 58, 'family', (94, 247))} opened 483 561 s
+5 2025-03-28 {'plain': (6, 0, -67, 'family', (101, -766)), 'calibrated': (6, 0, -67, 'family', (101, -766))} opened 499 584 s
+5 2025-03-31 {'plain': (10, 10, 176, 'family', (92, 1071)), 'calibrated': (10, 10, 176, 'family', (92, 1071))} opened 474 607 s

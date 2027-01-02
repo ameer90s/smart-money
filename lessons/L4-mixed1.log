@@ -1,0 +1,12 @@
+lived 532 2023-01-03 2025-02-14 | now studies 10 2025-02-18 2025-03-03 | exam 10 2025-03-04 2025-03-17 83 s
+mended 8 of 12 [(0.0092, [[0.0056, 0.4], [0.0024, 0.4], [0.0054, 0.4]]), (0.0062, [[0.0067, 0.4]]), (-0.0177, [[-0.0182, 0.4], [-0.0189, 0.4], [-0.0181, 0.4]]), (0.006, [[0.0044, 0.4], [0.005, 0.4], [0.0051, 0.4]]), (0.0018, [[0.0042, 1.0]]), (0.0046, [[0.0083, 0.4]]), (0.0012, [[-0.0, 0.4], [0.0017, 0.4]]), (0.016, [[0.015, 0.4], [0.0139, 0.4], [0.0143, 0.4]]), (0.0008, [[0.0004, 0.4], [-0.0014, 0.4], [0.0034, 1.0]]), (-0.0109, [[-0.0107, 0.4]]), (-0.0044, [[-0.0097, 0.4], [0.0035, 0.4]]), (-0.0108, [[0.007, 1.0]])] 165 s
+EXAM 2025-03-04 after: n 6 won 2 total -16 sep 0.0073 | before: n 6 won 1 total -34 sep 0.0121 | council 72 0.0002 | everything 2.5 190 s
+EXAM 2025-03-05 after: n 6 won 4 total 50 sep 0.0071 | before: n 10 won 9 total 105 sep 0.0079 | council 80 0.0011 | everything 3.67 205 s
+EXAM 2025-03-06 after: n 9 won 3 total -43 sep -0.0025 | before: n 10 won 4 total -65 sep 0.0006 | council -49 -0.0048 | everything -7.8 220 s
+EXAM 2025-03-07 after: n 6 won 3 total 1 sep 0.0091 | before: n 6 won 3 total 9 sep 0.0196 | council -5 0.0083 | everything 3.67 236 s
+EXAM 2025-03-10 after: n 7 won 2 total -71 sep -0.0028 | before: n 10 won 0 total -215 sep -0.0027 | council -101 -0.0023 | everything -9.12 252 s
+EXAM 2025-03-11 after: n 10 won 5 total -12 sep -0.0066 | before: n 6 won 4 total 51 sep 0.0071 | council 20 -0.0267 | everything 4.47 267 s
+EXAM 2025-03-12 after: n 6 won 5 total 54 sep -0.0001 | before: n 6 won 4 total 3 sep 0.0054 | council -59 0.0022 | everything -3.41 282 s
+EXAM 2025-03-13 after: n 10 won 3 total -84 sep -0.0018 | before: n 7 won 1 total -78 sep 0.0005 | council -30 0.0043 | everything -8.47 298 s
+EXAM 2025-03-14 after: n 6 won 1 total -12 sep 0.0064 | before: n 6 won 3 total -4 sep 0.0042 | council 12 0.0153 | everything -3.55 313 s
+EXAM 2025-03-17 after: n 8 won 6 total 16 sep -0.003 | before: n 6 won 4 total 13 sep -0.0029 | council -15 -0.017 | everything 0.42 329 s

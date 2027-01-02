@@ -1,0 +1,14 @@
+lived 542 2023-01-03 2025-03-03 | now studies 10 2025-03-04 2025-03-17 | exam 10 2025-03-18 2025-03-31 107 s
+mended 10 of 12 [(0.0087, [[0.0088, 0.4]]), (0.0128, [[0.012, 0.4], [0.0121, 0.4], [0.0104, 0.4]]), (-0.0083, [[-0.0066, 1.0]]), (-0.0095, [[-0.0071, 1.0]]), (0.0084, [[0.0132, 1.0]]), (-0.0053, [[0.0011, 1.0]]), (-0.003, [[0.0066, 1.0]]), (0.0099, [[0.0053, 0.4], [0.0057, 1.0], [0.0077, 0.4]]), (0.0046, [[0.0125, 1.0]]), (-0.0026, [[0.0, 1.0]]), (0.009, [[0.0029, 0.4], [0.0127, 0.4]]), (-0.0007, [[-0.0026, 1.0], [-0.003, 0.4], [0.0096, 1.0]])] 221 s
+EXAM 2025-03-18 after: n 6 won 3 total -13 sep 0.001 | before: n 8 won 2 total -32 sep 0.0037 | council -35 -0.0059 | everything -4.62 253 s
+EXAM 2025-03-19 after: n 6 won 3 total -15 sep 0.0055 | before: n 6 won 3 total 20 sep 0.0061 | council 3 0.0138 | everything 0.84 273 s
+EXAM 2025-03-20 after: n 6 won 1 total -1 sep 0.0063 | before: n 6 won 1 total -25 sep 0.0033 | council -14 0.0225 | everything -6.26 293 s
+EXAM 2025-03-21 after: n 7 won 4 total 11 sep 0.0135 | before: n 7 won 2 total -3 sep 0.0109 | council 19 0.0323 | everything -2.63 313 s
+EXAM 2025-03-24 after: n 10 won 5 total -15 sep -0.0007 | before: n 10 won 7 total 40 sep -0.0011 | council -18 -0.0157 | everything -1.99 333 s
+EXAM 2025-03-25 after: n 7 won 2 total -51 sep -0.0122 | before: n 6 won 1 total -49 sep -0.0122 | council -12 -0.0169 | everything -6.59 353 s
+EXAM 2025-03-26 after: n 6 won 2 total -19 sep -0.0049 | before: n 6 won 2 total -45 sep -0.0055 | council -42 0.0064 | everything -8.35 373 s
+EXAM 2025-03-27 after: n 10 won 9 total 74 sep 0.0096 | before: n 10 won 9 total 28 sep 0.0082 | council 37 0.0268 | everything -5.41 392 s
+EXAM 2025-03-28 after: n 6 won 0 total -59 sep -0.0072 | before: n 6 won 2 total -21 sep -0.0097 | council -82 0.0111 | everything -8.34 412 s
+EXAM 2025-03-31 after: n 10 won 10 total 171 sep 0.0034 | before: n 10 won 10 total 150 sep 0.0009 | council 93 -0.0133 | everything 2.13 432 s
+looked again at lesson 3 563 s
+looked again at lesson 4 689 s

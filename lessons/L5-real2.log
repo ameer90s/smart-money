@@ -1,0 +1,14 @@
+lived 542 2023-01-03 2025-03-03 | now studies 10 2025-03-04 2025-03-17 | exam 10 2025-03-18 2025-03-31 141 s
+mended 11 of 12 [(0.0082, [[0.0091, 0.4]]), (-0.0106, [[-0.0116, 1.0], [-0.0117, 0.4], [-0.012, 0.4]]), (-0.0111, [[-0.006, 1.0]]), (-0.0063, [[-0.0036, 1.0]]), (-0.0172, [[0.0156, 1.0]]), (-0.0081, [[-0.0047, 1.0]]), (0.0094, [[0.006, 0.4], [0.0105, 0.4]]), (-0.0074, [[-0.0018, 1.0]]), (-0.0185, [[-0.0169, 1.0]]), (0.0118, [[0.011, 0.4], [0.0153, 0.4]]), (0.0082, [[0.0144, 1.0]]), (-0.0005, [[0.0022, 1.0]])] 260 s
+EXAM 2025-03-18 after: n 6 won 1 total 15 sep -0.0031 | before: n 6 won 2 total 81 sep 0.0203 | council -34 -0.0167 | everything -4.82 328 s
+EXAM 2025-03-19 after: n 13 won 5 total -168 sep 0.027 | before: n 11 won 6 total -47 sep 0.0341 | council -59 0.0309 | everything -0.41 376 s
+EXAM 2025-03-20 after: n 6 won 2 total -26 sep -0.0255 | before: n 10 won 3 total -352 sep -0.0174 | council -378 -0.0629 | everything -6.35 425 s
+EXAM 2025-03-21 after: n 6 won 1 total -29 sep 0.0795 | before: n 6 won 3 total 286 sep 0.097 | council 73 0.1396 | everything -3.75 474 s
+EXAM 2025-03-24 after: n 11 won 6 total 36 sep 0.0345 | before: n 6 won 1 total -17 sep 0.0401 | council -55 0.0498 | everything -2.67 523 s
+EXAM 2025-03-25 after: n 20 won 2 total -250 sep 0.0306 | before: n 18 won 4 total -261 sep 0.0417 | council -74 0.0606 | everything -6.44 571 s
+EXAM 2025-03-26 after: n 13 won 1 total -571 sep 0.0137 | before: n 9 won 3 total -309 sep 0.0139 | council -285 0.0219 | everything -7.71 620 s
+EXAM 2025-03-27 after: n 6 won 3 total 73 sep -0.0163 | before: n 6 won 2 total -14 sep -0.0079 | council -78 -0.0599 | everything -5.52 669 s
+EXAM 2025-03-28 after: n 6 won 1 total -133 sep -0.1027 | before: n 6 won 1 total -107 sep -0.0754 | council -117 -0.18 | everything -7.51 717 s
+EXAM 2025-03-31 after: n 17 won 13 total 275 sep 0.0124 | before: n 17 won 14 total 444 sep 0.0178 | council 437 0.0049 | everything 0.96 766 s
+looked again at lesson 3 1052 s
+looked again at lesson 4 1334 s

@@ -1,0 +1,14 @@
+lived 542 2023-01-03 2025-03-03 | now studies 10 2025-03-04 2025-03-17 | exam 10 2025-03-18 2025-03-31 85 s
+mended 8 of 12 [(-0.0005, [[-0.0027, 0.4], [0.0008, 0.4]]), (-0.0059, [[-0.0079, 0.4], [-0.0044, 0.4]]), (-0.0022, [[-0.0044, 0.4], [-0.0023, 0.4], [0.0028, 1.0]]), (0.0011, [[-0.0009, 0.4], [0.0005, 1.0], [0.0, 0.4]]), (0.011, [[0.0125, 1.0]]), (0.0027, [[0.004, 1.0]]), (0.0251, [[0.0202, 0.4], [0.019, 0.4], [0.0241, 0.4]]), (0.0143, [[0.0044, 0.4], [0.002, 0.4], [0.0092, 0.4]]), (-0.0087, [[-0.0069, 1.0]]), (-0.0046, [[-0.0025, 1.0]]), (0.01, [[0.0106, 1.0]]), (-0.0082, [[-0.0087, 0.4], [-0.0091, 0.4], [-0.0099, 0.4]])] 235 s
+EXAM 2025-03-18 after: n 6 won 1 total -11 sep -0.0061 | before: n 6 won 2 total -26 sep -0.0051 | council -15 -0.01 | everything -4.62 260 s
+EXAM 2025-03-19 after: n 7 won 4 total -14 sep 0.006 | before: n 9 won 3 total -1 sep 0.0187 | council 9 0.0401 | everything 0.84 275 s
+EXAM 2025-03-20 after: n 6 won 1 total -9 sep -0.0042 | before: n 6 won 1 total -17 sep -0.0057 | council -22 -0.0176 | everything -6.26 290 s
+EXAM 2025-03-21 after: n 9 won 3 total -7 sep -0.003 | before: n 9 won 4 total 15 sep 0.0062 | council 3 0.0117 | everything -2.63 305 s
+EXAM 2025-03-24 after: n 8 won 3 total -26 sep -0.0085 | before: n 9 won 1 total -37 sep -0.014 | council -11 -0.0129 | everything -1.99 321 s
+EXAM 2025-03-25 after: n 6 won 2 total -2 sep 0.009 | before: n 7 won 3 total -6 sep 0.007 | council -12 0.0232 | everything -6.59 336 s
+EXAM 2025-03-26 after: n 6 won 2 total -34 sep 0.0128 | before: n 7 won 2 total -42 sep 0.0123 | council -28 0.041 | everything -8.35 352 s
+EXAM 2025-03-27 after: n 6 won 3 total 21 sep -0.001 | before: n 6 won 3 total 25 sep -0.006 | council 43 -0.0006 | everything -5.41 367 s
+EXAM 2025-03-28 after: n 7 won 1 total -71 sep -0.0066 | before: n 7 won 1 total -56 sep -0.0113 | council -55 -0.0228 | everything -8.34 383 s
+EXAM 2025-03-31 after: n 6 won 6 total 58 sep -0.0004 | before: n 6 won 6 total 63 sep -0.0002 | council 61 -0.0028 | everything 2.13 398 s
+looked again at lesson 3 498 s
+looked again at lesson 4 599 s
