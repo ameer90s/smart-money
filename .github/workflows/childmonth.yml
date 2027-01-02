@@ -1,6 +1,6 @@
 name: child-month
 
-# Only on this branch: lesson 6. 18-31 March becomes study, his confidence is calibrated and the trades opened for him join his memory, then 1-14 April 2025 once. Nothing on main, no alert, nothing in the app.
+# Only on this branch: lesson 7. The same child born with every window open and nobody asleep, the whole school again, then 1-14 April 2025 again; and two checks with a hidden cause to prove that the brothers can find one. Nothing on main, no alert, nothing in the app.
 on:
   push:
     branches: [exp/child]
@@ -81,7 +81,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        who: [real 1, real 2, real 3, mixed 1, mixed 2]
+        who: [real 1, real 2, real 3, mixed 1, mixed 2, planted 1, planted 2, shut 1, shut 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -98,7 +98,7 @@ jobs:
           pattern: book-*
           path: child3/book
           merge-multiple: true
-      - run: cd child3 && ls book | wc -l && df -h . && mkdir -p resm && (while true; do sleep 600; free -m | sed -n 2p; done &) ; git clone -q --depth 1 --branch child-memory https://github.com/${{ github.repository }}.git mem && BRAINS=mem/lessons STORE=$PWD/store W=4 OPENBLAS_NUM_THREADS=1 LIVED=2026-01-01 python -W ignore -u own6.py ${{ matrix.who }} 2025-04-01:2025-04-14 2>&1 | tee "resm/L6-$(echo ${{ matrix.who }} | tr -d ' ').log"
+      - run: cd child3 && ls book | wc -l && df -h . && mkdir -p resm && (while true; do sleep 600; free -m | sed -n 2p; done &) ; git clone -q --depth 1 --branch child-memory https://github.com/${{ github.repository }}.git mem && BRAINS=mem/lessons STORE=$PWD/store W=4 OPENBLAS_NUM_THREADS=1 LIVED=2026-01-01 python -W ignore -u own7.py ${{ matrix.who }} 2025-04-01:2025-04-14 2>&1 | tee "resm/L7-$(echo ${{ matrix.who }} | tr -d ' ').log"
       - if: always()
         run: echo "N=$(echo ${{ matrix.who }} | tr -d ' ')" >> $GITHUB_ENV
       - if: always()
@@ -118,4 +118,4 @@ jobs:
           path: m
           merge-multiple: true
       - run: |
-          git clone -q --depth 1 --branch child-memory "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" old && mkdir -p old/lessons && cp m/* old/lessons/ && cd old && rm -rf .git && git init -q -b child-memory && git add -A && git -c user.name=smart-money-bot -c user.email=smart-money-bot@users.noreply.github.com commit -qm "the child's memory: brain, notebook, sealed diary [skip ci] [vercel skip]" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" child-memory
+          git clone -q --depth 1 --branch child-memory "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" old && mkdir -p old/lessons && cp m/* old/lessons/ && cd old && for f in $(find lessons -size +95M); do split -b 90M $f $f.part && rm $f; done && rm -rf .git && git init -q -b child-memory && git add -A && git -c user.name=smart-money-bot -c user.email=smart-money-bot@users.noreply.github.com commit -qm "the child's memory: brain, notebook, sealed diary [skip ci] [vercel skip]" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" child-memory
