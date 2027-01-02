@@ -1,0 +1,381 @@
+{
+ "list": "klossi",
+ "name": "كلوسي",
+ "from": "2026-12-30",
+ "at": "2027-01-02T06:06:24.584Z",
+ "total": {
+  "sessions": 2,
+  "signals": 8,
+  "n": 1,
+  "wins": 1,
+  "usd": 26.64,
+  "worst": 26.64,
+  "trades": [
+   {
+    "day": "2026-12-30",
+    "sym": "IONQ",
+    "setup": "ORB15",
+    "ny": "09:49",
+    "boughtAt": 1798642173188,
+    "buy": 33.17,
+    "stop": 32.28,
+    "stopPct": 2.51,
+    "sell": 34.12,
+    "soldAt": 1798664100000,
+    "exit": "close",
+    "usd": 26.64
+   }
+  ]
+ },
+ "days": [
+  {
+   "day": "2026-12-30",
+   "signals": 6,
+   "rows": [
+    {
+     "sym": "ARQQ",
+     "setup": "ORB15",
+     "ny": "09:45",
+     "spread": 0.883,
+     "state": "trendUp",
+     "facts": {
+      "spread": false,
+      "market": true,
+      "candle": true,
+      "support": true,
+      "spy": true,
+      "qqq": false,
+      "high": true
+     },
+     "points": 5,
+     "skip": "rule"
+    },
+    {
+     "sym": "IONQ",
+     "setup": "ORB15",
+     "ny": "09:49",
+     "spread": 0.06,
+     "state": "trendUp",
+     "facts": {
+      "spread": true,
+      "market": true,
+      "candle": true,
+      "support": true,
+      "spy": true,
+      "qqq": false,
+      "high": true
+     },
+     "points": 5,
+     "taken": true
+    },
+    {
+     "sym": "CYPH",
+     "setup": "ORB15",
+     "ny": "09:50",
+     "spread": 1.29,
+     "state": "trendUp",
+     "facts": {
+      "spread": false,
+      "market": true,
+      "candle": true,
+      "support": false,
+      "spy": true,
+      "qqq": false,
+      "high": true
+     },
+     "points": 4,
+     "skip": "rule"
+    },
+    {
+     "sym": "S",
+     "setup": "ORB15",
+     "ny": "09:50",
+     "spread": 0.075,
+     "state": "trendUp",
+     "facts": {
+      "spread": true,
+      "market": true,
+      "candle": true,
+      "support": true,
+      "spy": true,
+      "qqq": false,
+      "high": true
+     },
+     "points": 5,
+     "skip": "busy"
+    },
+    {
+     "sym": "AVPT",
+     "setup": "ORB15",
+     "ny": "10:01",
+     "spread": 0.143,
+     "state": "range",
+     "facts": {
+      "spread": true,
+      "market": true,
+      "candle": true,
+      "support": true,
+      "spy": false,
+      "qqq": false,
+      "high": true
+     },
+     "points": 4,
+     "skip": "rule"
+    },
+    {
+     "sym": "MITK",
+     "setup": "EMAX",
+     "ny": "10:23",
+     "spread": 0.662,
+     "state": "range",
+     "facts": {
+      "spread": false,
+      "market": true,
+      "candle": true,
+      "support": true,
+      "spy": false,
+      "qqq": false,
+      "high": false
+     },
+     "points": 3,
+     "skip": "rule"
+    }
+   ],
+   "trades": [
+    {
+     "sym": "IONQ",
+     "setup": "ORB15",
+     "ny": "09:49",
+     "boughtAt": 1798642173188,
+     "buy": 33.17,
+     "stop": 32.28,
+     "stopPct": 2.51,
+     "sell": 34.12,
+     "soldAt": 1798664100000,
+     "exit": "close",
+     "usd": 26.64
+    }
+   ]
+  },
+  {
+   "day": "2026-12-31",
+   "signals": 2,
+   "rows": [
+    {
+     "sym": "SILC",
+     "setup": "EMAX",
+     "ny": "09:57",
+     "spread": 0.724,
+     "state": "trendDown",
+     "facts": {
+      "spread": false,
+      "market": false,
+      "candle": true,
+      "support": true,
+      "spy": false,
+      "qqq": true,
+      "high": true
+     },
+     "points": 4,
+     "skip": "rule"
+    },
+    {
+     "sym": "TGB",
+     "setup": "ORB15",
+     "ny": "10:10",
+     "spread": 0.138,
+     "state": "choppy",
+     "facts": {
+      "spread": true,
+      "market": false,
+      "candle": true,
+      "support": false,
+      "spy": false,
+      "qqq": true,
+      "high": true
+     },
+     "points": 3,
+     "skip": "rule"
+    }
+   ],
+   "trades": []
+  }
+ ],
+ "check": {
+  "total": {
+   "sessions": 6,
+   "signals": 7,
+   "n": 0,
+   "wins": 0,
+   "usd": 0,
+   "worst": null,
+   "trades": []
+  },
+  "days": [
+   {
+    "day": "2026-12-21",
+    "signals": 0,
+    "rows": [],
+    "trades": []
+   },
+   {
+    "day": "2026-12-22",
+    "signals": 0,
+    "rows": [],
+    "trades": []
+   },
+   {
+    "day": "2026-12-23",
+    "signals": 0,
+    "rows": [],
+    "trades": []
+   },
+   {
+    "day": "2026-12-24",
+    "signals": 0,
+    "rows": [],
+    "trades": []
+   },
+   {
+    "day": "2026-12-28",
+    "signals": 3,
+    "rows": [
+     {
+      "sym": "DRTS",
+      "setup": "ORB15",
+      "ny": "09:49",
+      "spread": 0.503,
+      "state": "trendDown",
+      "facts": {
+       "spread": false,
+       "market": false,
+       "candle": true,
+       "support": true,
+       "spy": false,
+       "qqq": true,
+       "high": true
+      },
+      "points": 4,
+      "skip": "rule"
+     },
+     {
+      "sym": "ANF",
+      "setup": "ORB15",
+      "ny": "09:52",
+      "spread": 0.179,
+      "state": "trendDown",
+      "facts": {
+       "spread": false,
+       "market": false,
+       "candle": true,
+       "support": true,
+       "spy": false,
+       "qqq": true,
+       "high": true
+      },
+      "points": 4,
+      "skip": "rule"
+     },
+     {
+      "sym": "MP",
+      "setup": "EMAX",
+      "ny": "11:29",
+      "spread": 0.047,
+      "state": "range",
+      "facts": {
+       "spread": true,
+       "market": true,
+       "candle": true,
+       "support": true,
+       "spy": false,
+       "qqq": true,
+       "high": false
+      },
+      "points": 4,
+      "skip": "rule"
+     }
+    ],
+    "trades": []
+   },
+   {
+    "day": "2026-12-29",
+    "signals": 4,
+    "rows": [
+     {
+      "sym": "CRML",
+      "setup": "ORB15",
+      "ny": "09:54",
+      "spread": 0.23,
+      "state": "trendDown",
+      "facts": {
+       "spread": false,
+       "market": false,
+       "candle": true,
+       "support": false,
+       "spy": true,
+       "qqq": true,
+       "high": true
+      },
+      "points": 4,
+      "skip": "rule"
+     },
+     {
+      "sym": "CYPH",
+      "setup": "EMAX",
+      "ny": "10:16",
+      "spread": 1.043,
+      "state": "trendDown",
+      "facts": {
+       "spread": false,
+       "market": false,
+       "candle": true,
+       "support": false,
+       "spy": false,
+       "qqq": true,
+       "high": true
+      },
+      "points": 3,
+      "skip": "rule"
+     },
+     {
+      "sym": "MP",
+      "setup": "EMAX",
+      "ny": "10:30",
+      "spread": 0.068,
+      "state": "choppy",
+      "facts": {
+       "spread": true,
+       "market": false,
+       "candle": true,
+       "support": true,
+       "spy": false,
+       "qqq": true,
+       "high": true
+      },
+      "points": 4,
+      "skip": "rule"
+     },
+     {
+      "sym": "UTI",
+      "setup": "ORB15",
+      "ny": "10:46",
+      "spread": 0.382,
+      "state": "range",
+      "facts": {
+       "spread": false,
+       "market": true,
+       "candle": false,
+       "support": true,
+       "spy": false,
+       "qqq": true,
+       "high": true
+      },
+      "points": 4,
+      "skip": "rule"
+     }
+    ],
+    "trades": []
+   }
+  ]
+ }
+}
