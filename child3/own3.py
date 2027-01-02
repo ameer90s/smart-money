@@ -7,6 +7,7 @@ import own,own2,featm,books
 from own import *
 from own2 import xs
 from books import Book,Full,DT,KX,NM,SN
+from scipy.stats import rankdata
 F=len(NM);FK=len(KX);GRP=np.array([group(k) for k in NM]);LIM=float(os.environ.get('MINUTES','270'))*60
 NEW=dict(kin=(0,1.5,0),notes=(300,3000,'log'),reach=(15,500,'log'),proof=(0,1,0),even=(0,1,0));own.RNG.update(NEW);RV=own.REV+['reach','even']
 C3={};LIVED=os.environ.get('LIVED','2025-01-01')   # from here on his older brothers have lived these days already: nobody is ranked by them
@@ -176,14 +177,27 @@ def teach3(B,r,w=80):
             if r.random()<.08: c.gate[z]=1-c.gate[z]
         B[bad]=c;ch.append([gd,bad])
     return ch
+# ---------- can he tell a winner from a loser (user, 2 Jan: in every report). Both are shown to him at the same minute; winner = bought then and held to the close it pays after the cost. 50 of 100 is luck
+def ability(D,H):
+    w=(1000*(D.o[:,-1:]/D.o[:,:-1]-1)-D.cost)>0;n=D.n;q=np.argsort(np.argsort(D.adr))*10//n;ms=range(0,D.M-10,5);a=[];t=[];hi=[];lo=[];al=[]
+    def pairs(h,y):
+        k=int(y.sum());m=len(y)-k
+        if not k or not m: return 0.,0
+        r=rankdata(h);return float(r[y].sum()-k*(k+1)/2),k*m
+    for m in ms:
+        h=H[:,m];y=w[:,m];a.append(pairs(h,y));t+=[pairs(h[q==z],y[q==z]) for z in range(10)];o=np.argsort(-h);hi.append(y[o[:n//10]].mean());lo.append(y[o[-(n//10):]].mean());al.append(y.mean())
+    f=lambda x:100*sum(v[0] for v in x)/max(1,sum(v[1] for v in x));return dict(any=f(a),twins=f(t),high=100*float(np.mean(hi)),low=100*float(np.mean(lo)),allwin=100*float(np.mean(al)))
+def blindpick(D,T):   # the same minutes bought and sold, but any stock: what chance would have given in his place
+    if not len(T): return [0,0.,0.]
+    x=[1000*(D.o[:,b]*(1-D.sp[:,b]/2)/(D.o[:,a]*(1+D.sp[:,a]/2))-1)-2 for _,a,b in T];return [len(T),float(np.mean([(v>0).mean() for v in x]))*100,float(np.mean([v.mean() for v in x]))]
 # ---------- the exam: nothing is learned here
 ED=np.array([0,.1,.15,.2,.25,.3,.35,.4,.45,.5,.6,.7,1.01])
 def exam(a):
     s,d,mix,new,who=a;D=day3(d,mix,True);H=s.allm(D);V,C=opinion(s,D,H,new);T=trade3(s,D,H,V,C);R=s.targets(D,H)[1];net=R-D.cost;win=net>0;y=np.array([t[3] for t in T]) if T else np.zeros(0);top=V>=np.quantile(V[:,::5],.995);hold=1000*(D.o[:,-1:]/D.o[:,:-1]-1)
     res=dict(d=d,n=len(T),sure=sum(t[9] for t in T),total=float(y.sum()),won=int((y>0).sum()),said=float(np.mean([t[8] for t in T])) if T else None,top=float(net[top].mean()),topwin=float(win[top].mean()),topsaid=float(C[top].mean()),sk=sk3(H[:,::3],R[:,::3],False),skr=sk3(H[:,::3],R[:,::3],True),skh=sk3(H[:,::3],hold[:,::3],True),base=float(net.mean()),basewin=float(win.mean()))
-    bought={t[0] for t in T};no=np.array([i for i in range(D.n) if i not in bought]);bm=V[no][:,:D.M-10].argmax(1);rn=net[no,bm];res['refused']=[int((rn>0).sum()),int((rn<=0).sum())];res['trades']=[[str(D.sy[t[0]]),t[1],t[2]]+[round(x,3) for x in t[3:]] for t in T];bi=np.digitize(C[:,::3],ED)-1;w=win[:,::3];res['match']=[[int((bi==k).sum()),round(float(C[:,::3][bi==k].mean()),3),round(float(w[bi==k].mean()),3)] if (bi==k).any() else [0,0,0] for k in range(12)];newth(s,V,True);return s.th,res,H.astype('f2'),V.astype('f2'),C.astype('f2')
+    bought={t[0] for t in T};no=np.array([i for i in range(D.n) if i not in bought]);bm=V[no][:,:D.M-10].argmax(1);rn=net[no,bm];res['refused']=[int((rn>0).sum()),int((rn<=0).sum())];res['trades']=[[str(D.sy[t[0]]),t[1],t[2]]+[round(x,3) for x in t[3:]] for t in T];bi=np.digitize(C[:,::3],ED)-1;w=win[:,::3];res['match']=[[int((bi==k).sum()),round(float(C[:,::3][bi==k].mean()),3),round(float(w[bi==k].mean()),3)] if (bi==k).any() else [0,0,0] for k in range(12)];newth(s,V,True);res['ability']=ability(D,H);res['blind']=blindpick(D,[t[:3] for t in T]);return s.th,res,H.astype('f2'),V.astype('f2'),C.astype('f2')
 def council(s,d,mix,HV):   # all the brothers together, one opinion each
-    D=day3(d,mix,True);H,V,C=[np.mean([x[k].astype('f4') for x in HV],0) for k in range(3)];T=trade3(s,D,H,V,C);R=s.targets(D,H)[1];net=R-D.cost;y=np.array([t[3] for t in T]) if T else np.zeros(0);top=V>=np.quantile(V[:,::5],.995);hold=1000*(D.o[:,-1:]/D.o[:,:-1]-1);newth(s,V,True);return dict(d=d,n=len(T),total=float(y.sum()),won=int((y>0).sum()),top=float(net[top].mean()),skr=sk3(H[:,::3],R[:,::3],True),skh=sk3(H[:,::3],hold[:,::3],True),trades=[[str(D.sy[t[0]]),t[1],t[2]]+[round(x,3) for x in t[3:]] for t in T])
+    D=day3(d,mix,True);H,V,C=[np.mean([x[k].astype('f4') for x in HV],0) for k in range(3)];T=trade3(s,D,H,V,C);R=s.targets(D,H)[1];net=R-D.cost;y=np.array([t[3] for t in T]) if T else np.zeros(0);top=V>=np.quantile(V[:,::5],.995);hold=1000*(D.o[:,-1:]/D.o[:,:-1]-1);newth(s,V,True);return dict(ability=ability(D,H),blind=blindpick(D,[t[:3] for t in T]),d=d,n=len(T),total=float(y.sum()),won=int((y>0).sum()),top=float(net[top].mean()),skr=sk3(H[:,::3],R[:,::3],True),skh=sk3(H[:,::3],hold[:,::3],True),trades=[[str(D.sy[t[0]]),t[1],t[2]]+[round(x,3) for x in t[3:]] for t in T])
 def main(arm,seed,ex):
     t0=time.time();os.makedirs(ST,exist_ok=True);RES=os.environ.get('RES','resm');os.makedirs(RES,exist_ok=True);BR=os.environ.get('BRAINS','');N=int(os.environ.get('BROTHERS','12'));mix=seed if arm=='mixed' else None;r=np.random.default_rng(3000+seed+(50 if mix else 0));old=[]
     if BR: old=pickle.load(open(f'{BR}/own-L2-{arm}{seed}-brains.pkl','rb'))['B']

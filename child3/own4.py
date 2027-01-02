@@ -22,6 +22,18 @@ def main(arm,seed,ex,n):
             a,c=z[:len(B)],z[len(B):];cs=council(co,d,mix,[x[2:] for x in a]);out['exam']['council'].append(cs)
             for nm,zz,L in(('after',a,lead),('before',c,olead)): out['exam'][nm].append(dict(d=d,leader=L,trades=zz[L][1]['trades'],brothers=[{q:v for q,v in x[1].items() if q!='trades'} for x in zz]))
             f=lambda zz,k:round(float(np.mean([x[1][k] for x in zz])),4);print('EXAM',d,'after: n',a[lead][1]['n'],'won',a[lead][1]['won'],'total',round(a[lead][1]['total']),'sep',f(a,'skr'),'| before: n',c[olead][1]['n'],'won',c[olead][1]['won'],'total',round(c[olead][1]['total']),'sep',f(c,'skr'),'| council',round(cs['total']),round(cs['skr'],4),'| everything',round(a[lead][1]['base'],2),round(time.time()-t0),'s',flush=True)
+        # the exams already sat, looked at again only to measure how well he tells winners from losers (same brains, same days, nothing learned)
+        out['past']=[]
+        for q in [x for x in os.environ.get('PAST','').split(',') if x]:
+            l,a,b=q.split(':');Q=pickle.load(open(f"{os.environ['BRAINS']}/own-L{l}-{arm}{seed}-brains.pkl",'rb'))['B'];J=json.load(open(f"{os.environ['BRAINS']}/own-L{l}-{arm}{seed}.json"))['exam']['after'];ds=[x for x in DS[1:] if a<=x<=b];p.map(books.whole,[(d,prev[d],(SY,DF,DD)) for d in ds],chunksize=1)
+            for b_ in Q: read_notes(b_,mix)
+            for d,L in zip(ds,J):
+                assert L['d']==d;z=p.map(exam,[(b_,d,mix,True,'past') for b_ in Q],chunksize=1)
+                for b_,x in zip(Q,z): b_.th=x[0]
+                D=day3(d,mix,True);ix={str(x):i for i,x in enumerate(D.sy)};out['past'].append(dict(lesson=int(l),d=d,leader=L['leader'],ability=[x[1]['ability'] for x in z],skr=[x[1]['skr'] for x in z],was=[x['skr'] for x in L['brothers']],blind=blindpick(D,[(ix[t[0]],t[1],t[2]) for t in L['trades']]),won=sum(t[3]>0 for t in L['trades']),total=sum(t[3] for t in L['trades'])))
+                for f in os.listdir(ST):
+                    if f.startswith(d): os.remove(f'{ST}/{f}')
+            print('looked again at lesson',l,round(time.time()-t0),'s',flush=True)
     json.dump(out,open(f'{RES}/own-L{n}-{arm}{seed}.json','w'),default=lambda x:x.item() if hasattr(x,'item') else str(x))
     for b in B: b.bank=None
     pickle.dump(dict(B=B,E=books.E,NM=NM,SN=SN,until=xd[0],school=[sess[0],sess[-1]]),open(f'{RES}/own-L{n}-{arm}{seed}-brains.pkl','wb'))
