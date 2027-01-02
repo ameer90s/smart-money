@@ -1,0 +1,2170 @@
+{
+ "list": "squeeze",
+ "name": "VWAP squeeze",
+ "from": "2026-12-31",
+ "at": "2027-01-02T06:08:25.004Z",
+ "stocks": 1104,
+ "total": {
+  "plan": {
+   "n": 0,
+   "wins": 0,
+   "even": 0,
+   "losses": 0,
+   "usd": 0,
+   "perTrade": null,
+   "worst": null
+  },
+  "sell1": {
+   "n": 0,
+   "wins": 0,
+   "even": 0,
+   "losses": 0,
+   "usd": 0,
+   "perTrade": null,
+   "worst": null
+  },
+  "hold": {
+   "n": 0,
+   "wins": 0,
+   "even": 0,
+   "losses": 0,
+   "usd": 0,
+   "perTrade": null,
+   "worst": null
+  }
+ },
+ "days": [
+  {
+   "day": "2026-12-31",
+   "recs": [
+    {
+     "sym": "INOD",
+     "wanted": true,
+     "upper": 30.1336,
+     "lower": 29.9521,
+     "stop": 29.6526,
+     "width": 0.604,
+     "yesterday": 1.54,
+     "far": -75.8,
+     "ref": 29.9562,
+     "skip": "no quote"
+    }
+   ]
+  }
+ ],
+ "check": {
+  "total": {
+   "plan": {
+    "n": 8,
+    "wins": 1,
+    "even": 4,
+    "losses": 3,
+    "usd": -13.69,
+    "perTrade": -1.71,
+    "worst": -27.86
+   },
+   "sell1": {
+    "n": 8,
+    "wins": 4,
+    "even": 1,
+    "losses": 3,
+    "usd": -27.45,
+    "perTrade": -3.43,
+    "worst": -27.86
+   },
+   "hold": {
+    "n": 8,
+    "wins": 2,
+    "even": 1,
+    "losses": 5,
+    "usd": -43.49,
+    "perTrade": -5.44,
+    "worst": -27.86
+   }
+  },
+  "days": [
+   {
+    "day": "2026-12-10",
+    "recs": [
+     {
+      "sym": "FFIV",
+      "wanted": false,
+      "upper": 401.3072,
+      "lower": 400.2437,
+      "stop": 396.2413,
+      "width": 0.265,
+      "yesterday": -2.72,
+      "far": -17,
+      "ref": 401.31,
+      "skip": "day condition"
+     },
+     {
+      "sym": "ICHR",
+      "wanted": true,
+      "upper": 25.89,
+      "lower": 25.8246,
+      "stop": 25.5663,
+      "width": 0.253,
+      "yesterday": 1.58,
+      "far": -76.8,
+      "ref": 25.96,
+      "skip": "lower first"
+     },
+     {
+      "sym": "MOD",
+      "wanted": false,
+      "upper": 251.85,
+      "lower": 251.3591,
+      "stop": 248.8455,
+      "width": 0.195,
+      "yesterday": 22.7,
+      "far": -22.4,
+      "ref": 251.46,
+      "skip": "day condition"
+     },
+     {
+      "sym": "PATH",
+      "wanted": false,
+      "upper": 9.7137,
+      "lower": 9.6819,
+      "stop": 9.5851,
+      "width": 0.328,
+      "yesterday": -5.41,
+      "far": -49.9,
+      "ref": 9.7,
+      "skip": "day condition"
+     },
+     {
+      "sym": "SLS",
+      "wanted": false,
+      "upper": 17.5132,
+      "lower": 17.3961,
+      "stop": 17.2222,
+      "width": 0.671,
+      "yesterday": 5.51,
+      "far": -29.2,
+      "ref": 17.4285,
+      "skip": "day condition"
+     },
+     {
+      "sym": "SMTC",
+      "wanted": false,
+      "upper": 102.8792,
+      "lower": 101.9062,
+      "stop": 100.8871,
+      "width": 0.95,
+      "yesterday": 4.08,
+      "far": -48.5,
+      "ref": 101.5,
+      "skip": "day condition"
+     }
+    ]
+   },
+   {
+    "day": "2026-12-11",
+    "recs": [
+     {
+      "sym": "ADSK",
+      "wanted": false,
+      "upper": 231.1319,
+      "lower": 230.5905,
+      "stop": 228.2846,
+      "width": 0.235,
+      "yesterday": -2.73,
+      "far": -24.3,
+      "ref": 231.3,
+      "skip": "day condition"
+     },
+     {
+      "sym": "AMGN",
+      "wanted": false,
+      "upper": 472.0585,
+      "lower": 471.3495,
+      "stop": 466.636,
+      "width": 0.15,
+      "yesterday": -2.13,
+      "far": -3.5,
+      "ref": 471.67,
+      "skip": "day condition"
+     },
+     {
+      "sym": "AZN",
+      "wanted": false,
+      "upper": 184.6815,
+      "lower": 184.3711,
+      "stop": 182.5274,
+      "width": 0.168,
+      "yesterday": -2.41,
+      "far": -13.5,
+      "ref": 184.43,
+      "skip": "day condition"
+     },
+     {
+      "sym": "BURL",
+      "wanted": false,
+      "upper": 215.7533,
+      "lower": 214.9959,
+      "stop": 212.8459,
+      "width": 0.352,
+      "yesterday": -3.56,
+      "far": -43.5,
+      "ref": 216.5,
+      "skip": "day condition"
+     },
+     {
+      "sym": "DECK",
+      "wanted": false,
+      "upper": 75.4338,
+      "lower": 75.1758,
+      "stop": 74.424,
+      "width": 0.343,
+      "yesterday": -4.83,
+      "far": -39,
+      "ref": 75.1903,
+      "skip": "day condition"
+     },
+     {
+      "sym": "DINO",
+      "wanted": false,
+      "upper": 83.0929,
+      "lower": 82.8186,
+      "stop": 81.9905,
+      "width": 0.331,
+      "yesterday": -2,
+      "far": -33.4,
+      "ref": 83.05,
+      "skip": "day condition"
+     },
+     {
+      "sym": "HRL",
+      "wanted": false,
+      "upper": 19.1468,
+      "lower": 19.0923,
+      "stop": 18.9013,
+      "width": 0.285,
+      "yesterday": -1.8,
+      "far": -28.3,
+      "ref": 19.1279,
+      "skip": "day condition"
+     },
+     {
+      "sym": "LSCC",
+      "wanted": false,
+      "upper": 139.5003,
+      "lower": 138.4153,
+      "stop": 137.0311,
+      "width": 0.781,
+      "yesterday": -1.92,
+      "far": -12.9,
+      "ref": 139.5,
+      "skip": "day condition"
+     },
+     {
+      "sym": "MOD",
+      "wanted": false,
+      "upper": 252.7076,
+      "lower": 252.3148,
+      "stop": 249.7917,
+      "width": 0.156,
+      "yesterday": 0.8,
+      "far": -21.7,
+      "ref": 252.59,
+      "skip": "day condition"
+     },
+     {
+      "sym": "NN",
+      "wanted": false,
+      "upper": 9.4069,
+      "lower": 9.3066,
+      "stop": 9.2135,
+      "width": 1.072,
+      "yesterday": -5.34,
+      "far": -61.5,
+      "ref": 9.29,
+      "skip": "day condition"
+     },
+     {
+      "sym": "PLXS",
+      "wanted": false,
+      "upper": 189.2533,
+      "lower": 189.0414,
+      "stop": 187.151,
+      "width": 0.112,
+      "yesterday": -5.53,
+      "far": -39.3,
+      "ref": 189.3,
+      "skip": "day condition"
+     },
+     {
+      "sym": "SA",
+      "wanted": false,
+      "upper": 22.0249,
+      "lower": 21.9103,
+      "stop": 21.6912,
+      "width": 0.522,
+      "yesterday": -9.88,
+      "far": -46.7,
+      "ref": 22.16,
+      "skip": "day condition"
+     },
+     {
+      "sym": "SAIL",
+      "wanted": false,
+      "upper": 23.5167,
+      "lower": 23.4736,
+      "stop": 23.2389,
+      "width": 0.183,
+      "yesterday": -2.34,
+      "far": -16.1,
+      "ref": 23.47,
+      "skip": "day condition"
+     },
+     {
+      "sym": "SARO",
+      "wanted": false,
+      "upper": 28.6593,
+      "lower": 28.6412,
+      "stop": 28.3548,
+      "width": 0.063,
+      "yesterday": -3.34,
+      "far": -17,
+      "ref": 28.63,
+      "skip": "day condition"
+     },
+     {
+      "sym": "TXG",
+      "wanted": false,
+      "upper": 58.7546,
+      "lower": 58.4164,
+      "stop": 57.8322,
+      "width": 0.577,
+      "yesterday": -7.79,
+      "far": -43.1,
+      "ref": 58.35,
+      "skip": "day condition"
+     }
+    ]
+   },
+   {
+    "day": "2026-12-14",
+    "recs": [
+     {
+      "sym": "AAPL",
+      "wanted": false,
+      "upper": 339.8518,
+      "lower": 339.3352,
+      "stop": 335.9418,
+      "width": 0.152,
+      "yesterday": -0.81,
+      "far": -6.1,
+      "ref": 339.9,
+      "skip": "day condition"
+     },
+     {
+      "sym": "ALB",
+      "wanted": true,
+      "upper": 79.3011,
+      "lower": 79.0279,
+      "stop": 78.2376,
+      "width": 0.345,
+      "yesterday": 0.58,
+      "far": -64.4,
+      "ref": 78.75,
+      "firedAt": 1797258643829,
+      "spread": 0.402,
+      "ask": 79.98,
+      "boughtAt": 1797258659991,
+      "buy": 79.98,
+      "plan": {
+       "stop": 80.13996,
+       "armed": 1797259516273,
+       "sell": 80.1,
+       "soldAt": 1797266049264,
+       "exit": "even",
+       "usd": -0.5
+      },
+      "sell1": {
+       "stop": 78.23759063473916,
+       "sell": 80.78,
+       "soldAt": 1797259516273,
+       "exit": "target1",
+       "usd": 8
+      },
+      "hold": {
+       "stop": 78.23759063473916,
+       "sell": 78.56,
+       "soldAt": 1797281700000,
+       "exit": "close",
+       "usd": -19.75
+      },
+      "best": 2.24
+     },
+     {
+      "sym": "APH",
+      "wanted": false,
+      "upper": 74.8415,
+      "lower": 74.5734,
+      "stop": 73.8277,
+      "width": 0.359,
+      "yesterday": 1.75,
+      "far": -17.1,
+      "ref": 74.54,
+      "skip": "day condition"
+     },
+     {
+      "sym": "ASST",
+      "wanted": false,
+      "upper": 8.748,
+      "lower": 8.6735,
+      "stop": 8.5868,
+      "width": 0.855,
+      "yesterday": -8.19,
+      "far": -73.3,
+      "ref": 8.6315,
+      "skip": "day condition"
+     },
+     {
+      "sym": "COP",
+      "wanted": false,
+      "upper": 129.7026,
+      "lower": 129.5174,
+      "stop": 128.2223,
+      "width": 0.143,
+      "yesterday": -5.05,
+      "far": -16.8,
+      "ref": 129.5,
+      "skip": "day condition"
+     },
+     {
+      "sym": "CSCO",
+      "wanted": false,
+      "upper": 117.9225,
+      "lower": 117.5824,
+      "stop": 116.4066,
+      "width": 0.289,
+      "yesterday": 1.29,
+      "far": -9.8,
+      "ref": 117.74,
+      "skip": "day condition"
+     },
+     {
+      "sym": "DVN",
+      "wanted": false,
+      "upper": 41.3954,
+      "lower": 41.2772,
+      "stop": 40.8644,
+      "width": 0.286,
+      "yesterday": -5.04,
+      "far": -22.4,
+      "ref": 41.2,
+      "skip": "day condition"
+     },
+     {
+      "sym": "EQT",
+      "wanted": false,
+      "upper": 49.482,
+      "lower": 49.3953,
+      "stop": 48.9014,
+      "width": 0.175,
+      "yesterday": -3.34,
+      "far": -27.9,
+      "ref": 49.35,
+      "skip": "day condition"
+     },
+     {
+      "sym": "FRO",
+      "wanted": false,
+      "upper": 43.9844,
+      "lower": 43.8268,
+      "stop": 43.3886,
+      "width": 0.359,
+      "yesterday": -6.48,
+      "far": -25.1,
+      "ref": 43.76,
+      "skip": "day condition"
+     },
+     {
+      "sym": "GLW",
+      "wanted": true,
+      "upper": 102.4158,
+      "lower": 101.742,
+      "stop": 100.7246,
+      "width": 0.66,
+      "yesterday": 0.83,
+      "far": -62.5,
+      "ref": 102.02,
+      "skip": "lower first"
+     },
+     {
+      "sym": "INTU",
+      "wanted": false,
+      "upper": 279.7223,
+      "lower": 278.6615,
+      "stop": 275.8749,
+      "width": 0.38,
+      "yesterday": -0.65,
+      "far": -59.3,
+      "ref": 280,
+      "skip": "day condition"
+     },
+     {
+      "sym": "IOVA",
+      "wanted": false,
+      "upper": 6.5318,
+      "lower": 6.5028,
+      "stop": 6.4378,
+      "width": 0.444,
+      "yesterday": -1.81,
+      "far": -57.7,
+      "ref": 6.5,
+      "skip": "day condition"
+     },
+     {
+      "sym": "Q",
+      "wanted": true,
+      "upper": 106.4092,
+      "lower": 105.8122,
+      "stop": 104.7541,
+      "width": 0.563,
+      "yesterday": 2.76,
+      "far": -40.1,
+      "ref": 106.7,
+      "skip": "lower first"
+     },
+     {
+      "sym": "SQM",
+      "wanted": false,
+      "upper": 47.9953,
+      "lower": 47.8804,
+      "stop": 47.4016,
+      "width": 0.24,
+      "yesterday": -0.9,
+      "far": -51.9,
+      "ref": 47.98,
+      "skip": "day condition"
+     },
+     {
+      "sym": "TER",
+      "wanted": false,
+      "upper": 225.4875,
+      "lower": 223.8805,
+      "stop": 221.6417,
+      "width": 0.715,
+      "yesterday": 6.78,
+      "far": -53.7,
+      "ref": 224.6,
+      "skip": "day condition"
+     },
+     {
+      "sym": "UMC",
+      "wanted": true,
+      "upper": 12.6997,
+      "lower": 12.6555,
+      "stop": 12.529,
+      "width": 0.349,
+      "yesterday": 0.61,
+      "far": -54.6,
+      "ref": 12.7487,
+      "firedAt": 1797258600228,
+      "spread": 0.157,
+      "ask": 12.75,
+      "boughtAt": 1797258611390,
+      "buy": 12.69,
+      "plan": {
+       "stop": 12.71538,
+       "armed": 1797259502989,
+       "sell": 12.71,
+       "soldAt": 1797263716845,
+       "exit": "even",
+       "usd": -0.42
+      },
+      "sell1": {
+       "stop": 12.528963427549986,
+       "sell": 12.82,
+       "soldAt": 1797259502989,
+       "exit": "target1",
+       "usd": 8.24
+      },
+      "hold": {
+       "stop": 12.528963427549986,
+       "sell": 12.52,
+       "soldAt": 1797267026901,
+       "exit": "stop",
+       "usd": -15.4
+      },
+      "best": 1.54
+     },
+     {
+      "sym": "WPM",
+      "wanted": false,
+      "upper": 131.8898,
+      "lower": 131.3408,
+      "stop": 130.0274,
+      "width": 0.417,
+      "yesterday": 0.46,
+      "far": -19.5,
+      "ref": 132.22,
+      "skip": "day condition"
+     }
+    ]
+   },
+   {
+    "day": "2026-12-15",
+    "recs": [
+     {
+      "sym": "ADI",
+      "wanted": false,
+      "upper": 330.7203,
+      "lower": 328.9789,
+      "stop": 325.6891,
+      "width": 0.528,
+      "yesterday": -3.48,
+      "far": -26.7,
+      "ref": 328.31,
+      "skip": "day condition"
+     },
+     {
+      "sym": "CPRT",
+      "wanted": false,
+      "upper": 32.8473,
+      "lower": 32.7716,
+      "stop": 32.4439,
+      "width": 0.231,
+      "yesterday": 2.19,
+      "far": -21.7,
+      "ref": 32.85,
+      "skip": "day condition"
+     },
+     {
+      "sym": "CSW",
+      "wanted": false,
+      "upper": 279.1548,
+      "lower": 278.6447,
+      "stop": 275.8583,
+      "width": 0.183,
+      "yesterday": -2.18,
+      "far": -21.9,
+      "ref": 278.5,
+      "skip": "day condition"
+     },
+     {
+      "sym": "CYPH",
+      "wanted": false,
+      "upper": 9.344,
+      "lower": 9.2345,
+      "stop": 9.1421,
+      "width": 1.179,
+      "yesterday": -6.68,
+      "far": -77.7,
+      "ref": 9.21,
+      "skip": "day condition"
+     },
+     {
+      "sym": "DINO",
+      "wanted": false,
+      "upper": 82.3292,
+      "lower": 81.9796,
+      "stop": 81.1598,
+      "width": 0.426,
+      "yesterday": -0.43,
+      "far": -36.9,
+      "ref": 82.47,
+      "skip": "day condition"
+     },
+     {
+      "sym": "MCHP",
+      "wanted": false,
+      "upper": 57.3523,
+      "lower": 57.0574,
+      "stop": 56.4868,
+      "width": 0.516,
+      "yesterday": -4.77,
+      "far": -46.5,
+      "ref": 57.2,
+      "skip": "day condition"
+     },
+     {
+      "sym": "MOD",
+      "wanted": false,
+      "upper": 253.6113,
+      "lower": 253.455,
+      "stop": 250.9204,
+      "width": 0.062,
+      "yesterday": -0.02,
+      "far": -21.7,
+      "ref": 253.41,
+      "skip": "day condition"
+     },
+     {
+      "sym": "NAT",
+      "wanted": false,
+      "upper": 6.1636,
+      "lower": 6.1351,
+      "stop": 6.0737,
+      "width": 0.463,
+      "yesterday": -5.8,
+      "far": -30.5,
+      "ref": 6.1618,
+      "skip": "day condition"
+     },
+     {
+      "sym": "NTSK",
+      "wanted": false,
+      "upper": 33.3386,
+      "lower": 33.1334,
+      "stop": 32.802,
+      "width": 0.617,
+      "yesterday": -2.09,
+      "far": -13,
+      "ref": 33,
+      "skip": "day condition"
+     }
+    ]
+   },
+   {
+    "day": "2026-12-16",
+    "recs": [
+     {
+      "sym": "AMPX",
+      "wanted": false,
+      "upper": 7.0971,
+      "lower": 7.0422,
+      "stop": 6.9718,
+      "width": 0.776,
+      "yesterday": -0.29,
+      "far": -71.4,
+      "ref": 7.06,
+      "skip": "day condition"
+     },
+     {
+      "sym": "ASST",
+      "wanted": false,
+      "upper": 8.0393,
+      "lower": 7.9628,
+      "stop": 7.8832,
+      "width": 0.956,
+      "yesterday": -1.2,
+      "far": -74.3,
+      "ref": 7.95,
+      "skip": "day condition"
+     },
+     {
+      "sym": "FSLY",
+      "wanted": false,
+      "upper": 19.2623,
+      "lower": 19.1895,
+      "stop": 18.9976,
+      "width": 0.379,
+      "yesterday": 8.67,
+      "far": -46,
+      "ref": 19.23,
+      "skip": "day condition"
+     },
+     {
+      "sym": "HAWK",
+      "wanted": false,
+      "upper": 19.3456,
+      "lower": 19.2523,
+      "stop": 19.0598,
+      "width": 0.483,
+      "yesterday": -0.1,
+      "far": -46.3,
+      "ref": 19.29,
+      "skip": "day condition"
+     },
+     {
+      "sym": "HRL",
+      "wanted": false,
+      "upper": 18.6571,
+      "lower": 18.5975,
+      "stop": 18.4115,
+      "width": 0.32,
+      "yesterday": -0.32,
+      "far": -29.5,
+      "ref": 18.6,
+      "skip": "day condition"
+     },
+     {
+      "sym": "IBM",
+      "wanted": false,
+      "upper": 265.1676,
+      "lower": 264.9954,
+      "stop": 262.3454,
+      "width": 0.065,
+      "yesterday": -1.89,
+      "far": -20.1,
+      "ref": 265,
+      "skip": "day condition"
+     },
+     {
+      "sym": "KTOS",
+      "wanted": false,
+      "upper": 32.7673,
+      "lower": 32.6307,
+      "stop": 32.3044,
+      "width": 0.418,
+      "yesterday": -0.31,
+      "far": -75.8,
+      "ref": 32.65,
+      "skip": "day condition"
+     },
+     {
+      "sym": "MSTR",
+      "wanted": false,
+      "upper": 55.8602,
+      "lower": 55.3688,
+      "stop": 54.8151,
+      "width": 0.884,
+      "yesterday": -3.88,
+      "far": -71.2,
+      "ref": 55.09,
+      "skip": "day condition"
+     },
+     {
+      "sym": "PR",
+      "wanted": false,
+      "upper": 18.9924,
+      "lower": 18.9389,
+      "stop": 18.7495,
+      "width": 0.282,
+      "yesterday": -1.78,
+      "far": -28.2,
+      "ref": 18.89,
+      "skip": "day condition"
+     },
+     {
+      "sym": "ZS",
+      "wanted": false,
+      "upper": 263.6663,
+      "lower": 262.393,
+      "stop": 259.7691,
+      "width": 0.484,
+      "yesterday": 1.88,
+      "far": -16.5,
+      "ref": 262.8116,
+      "skip": "day condition"
+     }
+    ]
+   },
+   {
+    "day": "2026-12-17",
+    "recs": [
+     {
+      "sym": "AEHR",
+      "wanted": false,
+      "upper": 51.5037,
+      "lower": 51.0164,
+      "stop": 50.5063,
+      "width": 0.951,
+      "yesterday": 12.15,
+      "far": -67,
+      "ref": 51.35,
+      "skip": "day condition"
+     },
+     {
+      "sym": "AMBA",
+      "wanted": false,
+      "upper": 33.9708,
+      "lower": 33.7982,
+      "stop": 33.4602,
+      "width": 0.509,
+      "yesterday": 4.99,
+      "far": -65.7,
+      "ref": 33.92,
+      "skip": "day condition"
+     },
+     {
+      "sym": "AVGO",
+      "wanted": false,
+      "upper": 368.3407,
+      "lower": 366.6236,
+      "stop": 362.9574,
+      "width": 0.467,
+      "yesterday": 3.07,
+      "far": -27.1,
+      "ref": 367.87,
+      "skip": "day condition"
+     },
+     {
+      "sym": "AXTI",
+      "wanted": false,
+      "upper": 37.2216,
+      "lower": 36.9373,
+      "stop": 36.568,
+      "width": 0.767,
+      "yesterday": 11.3,
+      "far": -75.4,
+      "ref": 37.2,
+      "skip": "day condition"
+     },
+     {
+      "sym": "COHR",
+      "wanted": true,
+      "upper": 270.5996,
+      "lower": 268.9573,
+      "stop": 266.2677,
+      "width": 0.609,
+      "yesterday": 3.1,
+      "far": -41.1,
+      "ref": 269.01,
+      "firedAt": 1797517803793,
+      "spread": 0.144,
+      "ask": 271.15,
+      "boughtAt": 1797517815300,
+      "buy": 270.91,
+      "plan": {
+       "stop": 271.45182,
+       "armed": 1797519034737,
+       "sell": 284.49,
+       "soldAt": 1797526502222,
+       "exit": "target5",
+       "usd": 48.13
+      },
+      "sell1": {
+       "stop": 266.26773579047466,
+       "sell": 273.64,
+       "soldAt": 1797519034737,
+       "exit": "target1",
+       "usd": 8.08
+      },
+      "hold": {
+       "stop": 266.26773579047466,
+       "sell": 284.15,
+       "soldAt": 1797540900000,
+       "exit": "close",
+       "usd": 46.87
+      },
+      "best": 6.73
+     },
+     {
+      "sym": "DUOL",
+      "wanted": false,
+      "upper": 167.9297,
+      "lower": 166.8241,
+      "stop": 165.1559,
+      "width": 0.66,
+      "yesterday": 1.92,
+      "far": -15.1,
+      "ref": 166.01,
+      "skip": "day condition"
+     },
+     {
+      "sym": "NVMI",
+      "wanted": false,
+      "upper": 321.8569,
+      "lower": 320.7831,
+      "stop": 317.5752,
+      "width": 0.334,
+      "yesterday": 5.18,
+      "far": -49.4,
+      "ref": 322,
+      "skip": "day condition"
+     },
+     {
+      "sym": "SUNB",
+      "wanted": false,
+      "upper": 78.5307,
+      "lower": 78.3299,
+      "stop": 77.5466,
+      "width": 0.256,
+      "yesterday": 1.29,
+      "far": -10.4,
+      "ref": 78.41,
+      "skip": "day condition"
+     },
+     {
+      "sym": "TXN",
+      "wanted": false,
+      "upper": 280.2679,
+      "lower": 279.3872,
+      "stop": 276.5933,
+      "width": 0.315,
+      "yesterday": 5.49,
+      "far": -18.2,
+      "ref": 279.8,
+      "skip": "day condition"
+     },
+     {
+      "sym": "UNH",
+      "wanted": false,
+      "upper": 338.6744,
+      "lower": 337.6668,
+      "stop": 334.2901,
+      "width": 0.298,
+      "yesterday": 0.33,
+      "far": -26.6,
+      "ref": 338.99,
+      "skip": "day condition"
+     }
+    ]
+   },
+   {
+    "day": "2026-12-18",
+    "recs": [
+     {
+      "sym": "CEG",
+      "wanted": false,
+      "upper": 265.8919,
+      "lower": 264.777,
+      "stop": 262.1292,
+      "width": 0.42,
+      "yesterday": 6.36,
+      "far": -29.2,
+      "ref": 265.3,
+      "skip": "day condition"
+     },
+     {
+      "sym": "COGT",
+      "wanted": true,
+      "upper": 27.0398,
+      "lower": 26.9467,
+      "stop": 26.6773,
+      "width": 0.345,
+      "yesterday": 3.34,
+      "far": -37.9,
+      "ref": 26.94,
+      "skip": "lower first"
+     },
+     {
+      "sym": "DDOG",
+      "wanted": false,
+      "upper": 202.3826,
+      "lower": 201.7384,
+      "stop": 199.721,
+      "width": 0.319,
+      "yesterday": 8.01,
+      "far": -33.1,
+      "ref": 202.3,
+      "skip": "day condition"
+     },
+     {
+      "sym": "ERO",
+      "wanted": false,
+      "upper": 20.9623,
+      "lower": 20.8313,
+      "stop": 20.623,
+      "width": 0.627,
+      "yesterday": 6.83,
+      "far": -47.9,
+      "ref": 20.84,
+      "skip": "day condition"
+     },
+     {
+      "sym": "FAST",
+      "wanted": false,
+      "upper": 51.9246,
+      "lower": 51.8328,
+      "stop": 51.3144,
+      "width": 0.177,
+      "yesterday": 1.17,
+      "far": -7.9,
+      "ref": 51.94,
+      "skip": "day condition"
+     },
+     {
+      "sym": "FPS",
+      "wanted": false,
+      "upper": 23.3288,
+      "lower": 23.1483,
+      "stop": 22.9168,
+      "width": 0.777,
+      "yesterday": 6.83,
+      "far": -64.2,
+      "ref": 23.4,
+      "skip": "day condition"
+     },
+     {
+      "sym": "GE",
+      "wanted": false,
+      "upper": 331.9686,
+      "lower": 331.5182,
+      "stop": 328.203,
+      "width": 0.136,
+      "yesterday": 3.64,
+      "far": -14.7,
+      "ref": 332.4,
+      "skip": "day condition"
+     },
+     {
+      "sym": "LUV",
+      "wanted": false,
+      "upper": 41.2895,
+      "lower": 41.088,
+      "stop": 40.6771,
+      "width": 0.489,
+      "yesterday": -0.27,
+      "far": -25.4,
+      "ref": 41.41,
+      "skip": "day condition"
+     },
+     {
+      "sym": "ONTO",
+      "wanted": false,
+      "upper": 191.2679,
+      "lower": 190.4512,
+      "stop": 188.5467,
+      "width": 0.428,
+      "yesterday": 10.59,
+      "far": -49.7,
+      "ref": 190,
+      "skip": "day condition"
+     },
+     {
+      "sym": "PG",
+      "wanted": false,
+      "upper": 172.3166,
+      "lower": 172.244,
+      "stop": 170.5216,
+      "width": 0.042,
+      "yesterday": -0.51,
+      "far": -3.6,
+      "ref": 172.4,
+      "skip": "day condition"
+     },
+     {
+      "sym": "SILC",
+      "wanted": false,
+      "upper": 49.9246,
+      "lower": 49.6024,
+      "stop": 49.1064,
+      "width": 0.647,
+      "yesterday": 14.86,
+      "far": -21.2,
+      "ref": 49.5098,
+      "skip": "day condition"
+     },
+     {
+      "sym": "U",
+      "wanted": false,
+      "upper": 47.4659,
+      "lower": 47.3993,
+      "stop": 46.9253,
+      "width": 0.14,
+      "yesterday": 2.02,
+      "far": -15.7,
+      "ref": 47.4,
+      "skip": "day condition"
+     }
+    ]
+   },
+   {
+    "day": "2026-12-21",
+    "recs": [
+     {
+      "sym": "ACN",
+      "wanted": false,
+      "upper": 225.0024,
+      "lower": 224.1517,
+      "stop": 221.9102,
+      "width": 0.379,
+      "yesterday": 3.82,
+      "far": -23.7,
+      "ref": 223.75,
+      "skip": "day condition"
+     },
+     {
+      "sym": "ANET",
+      "wanted": false,
+      "upper": 229.3511,
+      "lower": 227.6682,
+      "stop": 225.3916,
+      "width": 0.736,
+      "yesterday": 2.97,
+      "far": -1.5,
+      "ref": 229.54,
+      "skip": "day condition"
+     },
+     {
+      "sym": "AVAV",
+      "wanted": true,
+      "upper": 138.9697,
+      "lower": 138.304,
+      "stop": 136.921,
+      "width": 0.48,
+      "yesterday": 2.55,
+      "far": -66.4,
+      "ref": 139.0823,
+      "firedAt": 1797863401555,
+      "spread": 0.322,
+      "ask": 140.2,
+      "boughtAt": 1797863417022,
+      "buy": 142.48,
+      "plan": {
+       "stop": 142.76496,
+       "armed": 1797863482469,
+       "sell": 142.65,
+       "soldAt": 1797863514055,
+       "exit": "even",
+       "usd": -0.81
+      },
+      "sell1": {
+       "stop": 136.92095556620063,
+       "sell": 143.95,
+       "soldAt": 1797863482469,
+       "exit": "target1",
+       "usd": 8.32
+      },
+      "hold": {
+       "stop": 136.92095556620063,
+       "sell": 143.46,
+       "soldAt": 1797886500000,
+       "exit": "close",
+       "usd": 4.88
+      },
+      "best": 1.77
+     },
+     {
+      "sym": "AXON",
+      "wanted": false,
+      "upper": 444.0277,
+      "lower": 442.2215,
+      "stop": 437.7993,
+      "width": 0.408,
+      "yesterday": 6.32,
+      "far": -33.7,
+      "ref": 442.01,
+      "skip": "day condition"
+     },
+     {
+      "sym": "BTU",
+      "wanted": false,
+      "upper": 15.8993,
+      "lower": 15.8761,
+      "stop": 15.7174,
+      "width": 0.146,
+      "yesterday": 6.6,
+      "far": -61.5,
+      "ref": 15.9,
+      "skip": "day condition"
+     },
+     {
+      "sym": "CSCO",
+      "wanted": false,
+      "upper": 130.8526,
+      "lower": 130.5509,
+      "stop": 129.2454,
+      "width": 0.231,
+      "yesterday": 4.59,
+      "far": -1,
+      "ref": 130.51,
+      "skip": "day condition"
+     },
+     {
+      "sym": "CSL",
+      "wanted": false,
+      "upper": 401.3468,
+      "lower": 400.4988,
+      "stop": 396.4938,
+      "width": 0.211,
+      "yesterday": 0.82,
+      "far": -7.4,
+      "ref": 402,
+      "skip": "day condition"
+     },
+     {
+      "sym": "FEIM",
+      "wanted": false,
+      "upper": 103.8549,
+      "lower": 103.1504,
+      "stop": 102.1189,
+      "width": 0.681,
+      "yesterday": 7.44,
+      "far": -0.8,
+      "ref": 104.5,
+      "skip": "day condition"
+     },
+     {
+      "sym": "GTLB",
+      "wanted": false,
+      "upper": 52.4291,
+      "lower": 52.1791,
+      "stop": 51.6573,
+      "width": 0.478,
+      "yesterday": 3.75,
+      "far": -12.1,
+      "ref": 52.05,
+      "skip": "day condition"
+     },
+     {
+      "sym": "HYMC",
+      "wanted": false,
+      "upper": 16.6248,
+      "lower": 16.5382,
+      "stop": 16.3728,
+      "width": 0.522,
+      "yesterday": -4.85,
+      "far": -71.6,
+      "ref": 16.5277,
+      "skip": "day condition"
+     },
+     {
+      "sym": "INIO",
+      "wanted": true,
+      "upper": 16.1895,
+      "lower": 16.1126,
+      "stop": 15.9515,
+      "width": 0.476,
+      "yesterday": 2.21,
+      "far": -62.8,
+      "ref": 16.1,
+      "skip": "lower first"
+     },
+     {
+      "sym": "INTU",
+      "wanted": true,
+      "upper": 281.8937,
+      "lower": 280.8258,
+      "stop": 278.0176,
+      "width": 0.38,
+      "yesterday": 1.36,
+      "far": -59.1,
+      "ref": 280.85,
+      "skip": "lower first"
+     },
+     {
+      "sym": "KEYS",
+      "wanted": false,
+      "upper": 334.9524,
+      "lower": 333.3521,
+      "stop": 330.0186,
+      "width": 0.479,
+      "yesterday": 0.67,
+      "far": -14.7,
+      "ref": 333.06,
+      "skip": "day condition"
+     },
+     {
+      "sym": "MRK",
+      "wanted": false,
+      "upper": 136.1481,
+      "lower": 135.9814,
+      "stop": 134.6216,
+      "width": 0.122,
+      "yesterday": -1.36,
+      "far": -13.3,
+      "ref": 135.7,
+      "skip": "day condition"
+     },
+     {
+      "sym": "ONON",
+      "wanted": false,
+      "upper": 28.6173,
+      "lower": 28.5184,
+      "stop": 28.2332,
+      "width": 0.346,
+      "yesterday": -0.59,
+      "far": -44.2,
+      "ref": 28.6,
+      "skip": "day condition"
+     },
+     {
+      "sym": "PRAX",
+      "wanted": false,
+      "upper": 317.4414,
+      "lower": 315.3513,
+      "stop": 312.1978,
+      "width": 0.661,
+      "yesterday": -13.1,
+      "far": -23.1,
+      "ref": 317.94,
+      "skip": "day condition"
+     },
+     {
+      "sym": "UPS",
+      "wanted": false,
+      "upper": 110.08,
+      "lower": 110.0049,
+      "stop": 108.9049,
+      "width": 0.068,
+      "yesterday": 0.68,
+      "far": -10.2,
+      "ref": 109.995,
+      "skip": "day condition"
+     }
+    ]
+   },
+   {
+    "day": "2026-12-22",
+    "recs": [
+     {
+      "sym": "ABSI",
+      "wanted": false,
+      "upper": 8.7319,
+      "lower": 8.6823,
+      "stop": 8.5954,
+      "width": 0.57,
+      "yesterday": 0.34,
+      "far": -28.5,
+      "ref": 8.769,
+      "skip": "day condition"
+     },
+     {
+      "sym": "CIEN",
+      "wanted": true,
+      "upper": 277.8654,
+      "lower": 275.6107,
+      "stop": 272.8546,
+      "width": 0.815,
+      "yesterday": 0.09,
+      "far": -54,
+      "ref": 275.29,
+      "firedAt": 1797949803048,
+      "spread": 0.414,
+      "ask": 279.05,
+      "boughtAt": 1797949815422,
+      "buy": 280,
+      "plan": {
+       "stop": 272.8546329046028,
+       "sell": 272.76,
+       "soldAt": 1797952024352,
+       "exit": "stop",
+       "usd": -27.86
+      },
+      "sell1": {
+       "stop": 272.8546329046028,
+       "sell": 272.76,
+       "soldAt": 1797952024352,
+       "exit": "stop",
+       "usd": -27.86
+      },
+      "hold": {
+       "stop": 272.8546329046028,
+       "sell": 272.76,
+       "soldAt": 1797952024352,
+       "exit": "stop",
+       "usd": -27.86
+      },
+      "best": 0.58
+     },
+     {
+      "sym": "DG",
+      "wanted": false,
+      "upper": 140.8633,
+      "lower": 140.4707,
+      "stop": 139.066,
+      "width": 0.279,
+      "yesterday": -1.57,
+      "far": -12.2,
+      "ref": 140.9597,
+      "skip": "day condition"
+     },
+     {
+      "sym": "FN",
+      "wanted": false,
+      "upper": 357.2469,
+      "lower": 354.3045,
+      "stop": 350.7614,
+      "width": 0.827,
+      "yesterday": -3.2,
+      "far": -49.9,
+      "ref": 355.22,
+      "skip": "day condition"
+     },
+     {
+      "sym": "HD",
+      "wanted": false,
+      "upper": 330.0966,
+      "lower": 329.3371,
+      "stop": 326.0437,
+      "width": 0.23,
+      "yesterday": -1.4,
+      "far": -17.6,
+      "ref": 330,
+      "skip": "day condition"
+     },
+     {
+      "sym": "HL",
+      "wanted": false,
+      "upper": 11.3131,
+      "lower": 11.2657,
+      "stop": 11.153,
+      "width": 0.42,
+      "yesterday": -1.37,
+      "far": -66.2,
+      "ref": 11.31,
+      "skip": "day condition"
+     },
+     {
+      "sym": "HUT",
+      "wanted": false,
+      "upper": 59.0026,
+      "lower": 58.6523,
+      "stop": 58.0658,
+      "width": 0.595,
+      "yesterday": -4.83,
+      "far": -56.8,
+      "ref": 58.95,
+      "skip": "day condition"
+     },
+     {
+      "sym": "QCOM",
+      "wanted": false,
+      "upper": 159.8805,
+      "lower": 159.5991,
+      "stop": 158.0031,
+      "width": 0.176,
+      "yesterday": -2.19,
+      "far": -36.5,
+      "ref": 160.67,
+      "skip": "day condition"
+     },
+     {
+      "sym": "TENB",
+      "wanted": false,
+      "upper": 55.6641,
+      "lower": 55.3027,
+      "stop": 54.7497,
+      "width": 0.651,
+      "yesterday": -2.69,
+      "far": -5.2,
+      "ref": 55.89,
+      "skip": "day condition"
+     }
+    ]
+   },
+   {
+    "day": "2026-12-23",
+    "recs": [
+     {
+      "sym": "AMPL",
+      "wanted": false,
+      "upper": 19.4414,
+      "lower": 19.3529,
+      "stop": 19.1594,
+      "width": 0.456,
+      "yesterday": 0.08,
+      "far": -5.5,
+      "ref": 19.35,
+      "skip": "day condition"
+     },
+     {
+      "sym": "CEG",
+      "wanted": false,
+      "upper": 279.134,
+      "lower": 278.4236,
+      "stop": 275.6393,
+      "width": 0.255,
+      "yesterday": -0.33,
+      "far": -26.1,
+      "ref": 278.54,
+      "skip": "day condition"
+     },
+     {
+      "sym": "HAWK",
+      "wanted": false,
+      "upper": 22.3635,
+      "lower": 22.2072,
+      "stop": 21.9851,
+      "width": 0.701,
+      "yesterday": -3.43,
+      "far": -37.8,
+      "ref": 22.2,
+      "skip": "day condition"
+     },
+     {
+      "sym": "HD",
+      "wanted": false,
+      "upper": 332.5337,
+      "lower": 331.9693,
+      "stop": 328.6496,
+      "width": 0.17,
+      "yesterday": 0.88,
+      "far": -16.9,
+      "ref": 331.99,
+      "skip": "day condition"
+     },
+     {
+      "sym": "TENB",
+      "wanted": false,
+      "upper": 54.9453,
+      "lower": 54.6182,
+      "stop": 54.072,
+      "width": 0.597,
+      "yesterday": -1.83,
+      "far": -7,
+      "ref": 55,
+      "skip": "day condition"
+     }
+    ]
+   },
+   {
+    "day": "2026-12-24",
+    "recs": [
+     {
+      "sym": "APA",
+      "wanted": false,
+      "upper": 41.582,
+      "lower": 41.5118,
+      "stop": 41.0967,
+      "width": 0.169,
+      "yesterday": 0.51,
+      "far": -21.5,
+      "ref": 41.5,
+      "skip": "day condition"
+     },
+     {
+      "sym": "CRWD",
+      "wanted": false,
+      "upper": 259.3933,
+      "lower": 258.3818,
+      "stop": 255.798,
+      "width": 0.391,
+      "yesterday": 1.42,
+      "far": -10.4,
+      "ref": 258.85,
+      "skip": "day condition"
+     },
+     {
+      "sym": "GE",
+      "wanted": false,
+      "upper": 357.7154,
+      "lower": 356.6935,
+      "stop": 353.1266,
+      "width": 0.286,
+      "yesterday": 2.35,
+      "far": -8.4,
+      "ref": 357.85,
+      "skip": "day condition"
+     },
+     {
+      "sym": "GNRC",
+      "wanted": false,
+      "upper": 226.9977,
+      "lower": 226.2369,
+      "stop": 223.9745,
+      "width": 0.336,
+      "yesterday": 1.62,
+      "far": -24.1,
+      "ref": 227,
+      "skip": "day condition"
+     },
+     {
+      "sym": "KTOS",
+      "wanted": false,
+      "upper": 34.1734,
+      "lower": 34.0507,
+      "stop": 33.7102,
+      "width": 0.36,
+      "yesterday": -1.6,
+      "far": -74.7,
+      "ref": 34.02,
+      "skip": "day condition"
+     },
+     {
+      "sym": "PAAS",
+      "wanted": true,
+      "upper": 34.3882,
+      "lower": 34.2937,
+      "stop": 33.9508,
+      "width": 0.275,
+      "yesterday": 1.65,
+      "far": -51.6,
+      "ref": 34.3,
+      "skip": "lower first"
+     },
+     {
+      "sym": "PTRN",
+      "wanted": false,
+      "upper": 21.7715,
+      "lower": 21.6685,
+      "stop": 21.4518,
+      "width": 0.474,
+      "yesterday": 2.28,
+      "far": -27.7,
+      "ref": 21.8,
+      "skip": "day condition"
+     },
+     {
+      "sym": "S",
+      "wanted": false,
+      "upper": 34.5332,
+      "lower": 34.4127,
+      "stop": 34.0685,
+      "width": 0.35,
+      "yesterday": 0.88,
+      "far": -1.8,
+      "ref": 34.41,
+      "skip": "day condition"
+     },
+     {
+      "sym": "STM",
+      "wanted": false,
+      "upper": 45.4012,
+      "lower": 45.3043,
+      "stop": 44.8513,
+      "width": 0.214,
+      "yesterday": -0.07,
+      "far": -44.4,
+      "ref": 45.32,
+      "skip": "day condition"
+     },
+     {
+      "sym": "STRL",
+      "wanted": true,
+      "upper": 300.6109,
+      "lower": 299.6728,
+      "stop": 296.676,
+      "width": 0.313,
+      "yesterday": 1.03,
+      "far": -70.3,
+      "ref": 300.69,
+      "skip": "lower first"
+     },
+     {
+      "sym": "TEM",
+      "wanted": false,
+      "upper": 67.981,
+      "lower": 67.7247,
+      "stop": 67.0474,
+      "width": 0.378,
+      "yesterday": -1.6,
+      "far": -24.6,
+      "ref": 67.68,
+      "skip": "day condition"
+     },
+     {
+      "sym": "VRT",
+      "wanted": true,
+      "upper": 187.3223,
+      "lower": 186.6096,
+      "stop": 184.7436,
+      "width": 0.381,
+      "yesterday": 2.89,
+      "far": -50.8,
+      "ref": 186.7,
+      "skip": "lower first"
+     }
+    ]
+   },
+   {
+    "day": "2026-12-28",
+    "recs": [
+     {
+      "sym": "AXON",
+      "wanted": true,
+      "upper": 436.4624,
+      "lower": 434.4256,
+      "stop": 430.0814,
+      "width": 0.468,
+      "yesterday": 3.92,
+      "far": -33.8,
+      "ref": 434.9627,
+      "skip": "lower first"
+     },
+     {
+      "sym": "CL",
+      "wanted": false,
+      "upper": 96.8551,
+      "lower": 96.7733,
+      "stop": 95.8055,
+      "width": 0.085,
+      "yesterday": 0.52,
+      "far": -5.4,
+      "ref": 96.8,
+      "skip": "day condition"
+     },
+     {
+      "sym": "CSW",
+      "wanted": false,
+      "upper": 288.0101,
+      "lower": 287.2254,
+      "stop": 284.3531,
+      "width": 0.273,
+      "yesterday": 0.77,
+      "far": -18.7,
+      "ref": 288.49,
+      "skip": "day condition"
+     },
+     {
+      "sym": "EXK",
+      "wanted": true,
+      "upper": 8.2896,
+      "lower": 8.251,
+      "stop": 8.1685,
+      "width": 0.466,
+      "yesterday": 0.24,
+      "far": -43.9,
+      "ref": 8.3,
+      "firedAt": 1798468200859,
+      "spread": 0.482,
+      "ask": 8.34,
+      "boughtAt": 1798468211071,
+      "buy": 8.35,
+      "plan": {
+       "stop": 8.168511665543969,
+       "sell": 8.36,
+       "soldAt": 1798491300000,
+       "exit": "close",
+       "usd": -0.8
+      },
+      "sell1": {
+       "stop": 8.168511665543969,
+       "sell": 8.36,
+       "soldAt": 1798491300000,
+       "exit": "close",
+       "usd": -0.8
+      },
+      "hold": {
+       "stop": 8.168511665543969,
+       "sell": 8.36,
+       "soldAt": 1798491300000,
+       "exit": "close",
+       "usd": -0.8
+      },
+      "best": 1.08
+     },
+     {
+      "sym": "FIG",
+      "wanted": true,
+      "upper": 13.9746,
+      "lower": 13.9211,
+      "stop": 13.7819,
+      "width": 0.384,
+      "yesterday": 0.14,
+      "far": -64.1,
+      "ref": 13.955,
+      "skip": "lower first"
+     },
+     {
+      "sym": "FN",
+      "wanted": false,
+      "upper": 339.0063,
+      "lower": 337.7081,
+      "stop": 334.331,
+      "width": 0.384,
+      "yesterday": -1.61,
+      "far": -53.5,
+      "ref": 338.9,
+      "skip": "day condition"
+     },
+     {
+      "sym": "GMAB",
+      "wanted": false,
+      "upper": 52.8745,
+      "lower": 52.824,
+      "stop": 52.2958,
+      "width": 0.095,
+      "yesterday": 0.51,
+      "far": -13.2,
+      "ref": 52.82,
+      "skip": "day condition"
+     },
+     {
+      "sym": "HBM",
+      "wanted": false,
+      "upper": 18.2472,
+      "lower": 18.1999,
+      "stop": 18.0179,
+      "width": 0.259,
+      "yesterday": -0.64,
+      "far": -42,
+      "ref": 18.23,
+      "skip": "day condition"
+     },
+     {
+      "sym": "SILC",
+      "wanted": false,
+      "upper": 47.5514,
+      "lower": 47.1438,
+      "stop": 46.6723,
+      "width": 0.861,
+      "yesterday": -0.95,
+      "far": -20.8,
+      "ref": 47.6767,
+      "skip": "day condition"
+     },
+     {
+      "sym": "SLB",
+      "wanted": false,
+      "upper": 47.2329,
+      "lower": 47.118,
+      "stop": 46.6469,
+      "width": 0.243,
+      "yesterday": 1.4,
+      "far": -22.2,
+      "ref": 47.03,
+      "skip": "day condition"
+     },
+     {
+      "sym": "SMMT",
+      "wanted": false,
+      "upper": 22.394,
+      "lower": 22.3375,
+      "stop": 22.1141,
+      "width": 0.253,
+      "yesterday": -0.53,
+      "far": -22.6,
+      "ref": 22.32,
+      "skip": "day condition"
+     },
+     {
+      "sym": "WTS",
+      "wanted": false,
+      "upper": 357.205,
+      "lower": 356.4913,
+      "stop": 352.9264,
+      "width": 0.2,
+      "yesterday": 1.04,
+      "far": -9.4,
+      "ref": 356.5,
+      "skip": "day condition"
+     }
+    ]
+   },
+   {
+    "day": "2026-12-29",
+    "recs": [
+     {
+      "sym": "ASAN",
+      "wanted": false,
+      "upper": 7.4279,
+      "lower": 7.3783,
+      "stop": 7.3046,
+      "width": 0.67,
+      "yesterday": 0,
+      "far": -47.1,
+      "ref": 7.41,
+      "skip": "day condition"
+     },
+     {
+      "sym": "BSP",
+      "wanted": false,
+      "upper": 43.1465,
+      "lower": 43.0374,
+      "stop": 42.607,
+      "width": 0.253,
+      "yesterday": 4.15,
+      "far": -27.7,
+      "ref": 43.0103,
+      "skip": "day condition"
+     },
+     {
+      "sym": "CMPS",
+      "wanted": false,
+      "upper": 11.4371,
+      "lower": 11.3862,
+      "stop": 11.2724,
+      "width": 0.446,
+      "yesterday": -0.61,
+      "far": -27.9,
+      "ref": 11.4411,
+      "skip": "day condition"
+     },
+     {
+      "sym": "DDOG",
+      "wanted": false,
+      "upper": 195.2516,
+      "lower": 194.2645,
+      "stop": 192.3219,
+      "width": 0.507,
+      "yesterday": -1.17,
+      "far": -35.3,
+      "ref": 195.3,
+      "skip": "day condition"
+     },
+     {
+      "sym": "GE",
+      "wanted": false,
+      "upper": 358.9961,
+      "lower": 358.7809,
+      "stop": 355.1931,
+      "width": 0.06,
+      "yesterday": -0.25,
+      "far": -7.6,
+      "ref": 358.5,
+      "skip": "day condition"
+     },
+     {
+      "sym": "INTU",
+      "wanted": false,
+      "upper": 281.8592,
+      "lower": 280.9117,
+      "stop": 278.1026,
+      "width": 0.337,
+      "yesterday": -1.58,
+      "far": -58.7,
+      "ref": 281.5,
+      "skip": "day condition"
+     },
+     {
+      "sym": "MDB",
+      "wanted": true,
+      "upper": 282.3475,
+      "lower": 281.544,
+      "stop": 278.7286,
+      "width": 0.285,
+      "yesterday": 0.01,
+      "far": -40.4,
+      "ref": 281.3107,
+      "firedAt": 1798554612539,
+      "spread": 0.347,
+      "ask": 283.5,
+      "boughtAt": 1798554622666,
+      "buy": 284,
+      "plan": {
+       "stop": 278.7285941799496,
+       "sell": 278.68,
+       "soldAt": 1798564375226,
+       "exit": "stop",
+       "usd": -20.73
+      },
+      "sell1": {
+       "stop": 278.7285941799496,
+       "sell": 278.68,
+       "soldAt": 1798564375226,
+       "exit": "stop",
+       "usd": -20.73
+      },
+      "hold": {
+       "stop": 278.7285941799496,
+       "sell": 278.68,
+       "soldAt": 1798564375226,
+       "exit": "stop",
+       "usd": -20.73
+      },
+      "best": 0.56
+     },
+     {
+      "sym": "STX",
+      "wanted": true,
+      "upper": 603.2166,
+      "lower": 600.7942,
+      "stop": 594.7863,
+      "width": 0.402,
+      "yesterday": 0.91,
+      "far": -47,
+      "ref": 603.28,
+      "firedAt": 1798554614460,
+      "spread": 0.234,
+      "ask": 605,
+      "boughtAt": 1798554626534,
+      "buy": 608,
+      "plan": {
+       "stop": 594.7862832716302,
+       "sell": 602.71,
+       "soldAt": 1798577700000,
+       "exit": "close",
+       "usd": -10.7
+      },
+      "sell1": {
+       "stop": 594.7862832716302,
+       "sell": 602.71,
+       "soldAt": 1798577700000,
+       "exit": "close",
+       "usd": -10.7
+      },
+      "hold": {
+       "stop": 594.7862832716302,
+       "sell": 602.71,
+       "soldAt": 1798577700000,
+       "exit": "close",
+       "usd": -10.7
+      },
+      "best": 0.72
+     },
+     {
+      "sym": "TRMD",
+      "wanted": false,
+      "upper": 39.6517,
+      "lower": 39.5706,
+      "stop": 39.1749,
+      "width": 0.205,
+      "yesterday": 3.59,
+      "far": -8.8,
+      "ref": 39.61,
+      "skip": "day condition"
+     }
+    ]
+   },
+   {
+    "day": "2026-12-30",
+    "recs": [
+     {
+      "sym": "AXTI",
+      "wanted": false,
+      "upper": 33.1346,
+      "lower": 33.0035,
+      "stop": 32.6735,
+      "width": 0.396,
+      "yesterday": -3.19,
+      "far": -77.1,
+      "ref": 33,
+      "skip": "day condition"
+     },
+     {
+      "sym": "CRWD",
+      "wanted": false,
+      "upper": 272.7896,
+      "lower": 271.3566,
+      "stop": 268.643,
+      "width": 0.527,
+      "yesterday": 1.48,
+      "far": -8.3,
+      "ref": 270.9505,
+      "skip": "day condition"
+     },
+     {
+      "sym": "GMAB",
+      "wanted": false,
+      "upper": 53.1477,
+      "lower": 53.0767,
+      "stop": 52.5459,
+      "width": 0.134,
+      "yesterday": -0.21,
+      "far": -13.2,
+      "ref": 53.12,
+      "skip": "day condition"
+     },
+     {
+      "sym": "JNJ",
+      "wanted": false,
+      "upper": 259.3094,
+      "lower": 258.9568,
+      "stop": 256.3672,
+      "width": 0.136,
+      "yesterday": 0.26,
+      "far": -10.5,
+      "ref": 259,
+      "skip": "day condition"
+     },
+     {
+      "sym": "PPTA",
+      "wanted": false,
+      "upper": 16.041,
+      "lower": 16.0019,
+      "stop": 15.8419,
+      "width": 0.244,
+      "yesterday": -3.97,
+      "far": -57.2,
+      "ref": 16.01,
+      "skip": "day condition"
+     },
+     {
+      "sym": "SNX",
+      "wanted": false,
+      "upper": 246.1412,
+      "lower": 245.7441,
+      "stop": 243.2867,
+      "width": 0.161,
+      "yesterday": -0.4,
+      "far": -18.5,
+      "ref": 246.5,
+      "skip": "day condition"
+     },
+     {
+      "sym": "TGB",
+      "wanted": false,
+      "upper": 5.9887,
+      "lower": 5.9679,
+      "stop": 5.9082,
+      "width": 0.348,
+      "yesterday": -1.66,
+      "far": -39.5,
+      "ref": 5.99,
+      "skip": "day condition"
+     }
+    ]
+   }
+  ]
+ }
+}
